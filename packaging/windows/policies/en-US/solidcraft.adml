@@ -296,6 +296,7 @@ Disabled or Not configured: each person chooses in Preferences.
 In Preferences the setting shows as set by the organization. The person's own choice is kept and comes back when the policy is removed. The change applies the next time SolidCraft starts.</string>
       <string id="Layout_floating">Floating</string>
       <string id="Layout_compact">Compact</string>
+      <string id="Layout_witness">Witness</string>
       <string id="Slicer">Slicer</string>
       <string id="Slicer_Explain">The slicer File, Send to Slicer sends a design to.
 
@@ -353,6 +354,8 @@ In the export dialog the setting shows as set by the organization. The person's 
       <string id="Theme_catppuccin-mocha">Catppuccin Mocha</string>
       <string id="Theme_cga">CGA</string>
       <string id="Theme_clay-dark">Clay Dark</string>
+      <string id="Theme_witness_light">Witness Light</string>
+      <string id="Theme_witness_dark">Witness Dark</string>
       <string id="Theme_clay">Clay</string>
       <string id="Theme_cupertino">Cupertino</string>
       <string id="Theme_graphite">Graphite</string>

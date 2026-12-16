@@ -537,6 +537,17 @@ fn selection_words(selection: &[Sel]) -> Option<String> {
     })
 }
 
+/// The tools of the stage the user is in, with nothing selected.
+fn stage_tools(app: &SolveApp) -> &'static [&'static str] {
+    match stage(app) {
+        Stage::Draw => DRAW,
+        Stage::Assemble => ASSEMBLE,
+        Stage::Make => MAKE,
+        _ if app.session.doc.features.is_empty() => START,
+        _ => SHAPE,
+    }
+}
+
 fn hand_of(app: &SolveApp) -> Option<Hand> {
     let none = || Hand { chip: None, clears: false, tools: Vec::new(), more: false, answers: Vec::new() };
     if let Some(dialog) = &app.dialog {
@@ -579,18 +590,15 @@ fn hand_of(app: &SolveApp) -> Option<Hand> {
     if let Some(chip) = selection_words(&app.session.selection) {
         let mut tools = crate::quick_menu::fitting(app);
         tools.sort_by_key(|item| FIRST.iter().position(|id| *id == item.id).unwrap_or(FIRST.len()));
+        if tools.is_empty() {
+            // Nothing takes just this: the tools of the stage stay, and ask for what they need.
+            tools = items_of(app, stage_tools(app));
+        }
         let more = tools.len() > MOST_TOOLS;
         tools.truncate(MOST_TOOLS);
         return Some(Hand { chip: Some(chip), clears: true, tools, more, answers });
     }
-    let ids = match stage(app) {
-        Stage::Draw => DRAW,
-        Stage::Assemble => ASSEMBLE,
-        Stage::Make => MAKE,
-        _ if app.session.doc.features.is_empty() => START,
-        _ => SHAPE,
-    };
-    Some(Hand { tools: items_of(app, ids), answers, ..none() })
+    Some(Hand { tools: items_of(app, stage_tools(app)), answers, ..none() })
 }
 
 /// Draw the bar, and start or answer what is clicked. Before `dialogs::show`: an answer is for the

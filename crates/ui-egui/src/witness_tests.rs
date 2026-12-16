@@ -63,9 +63,9 @@ fn the_bar_follows_the_work() {
     let answers: Vec<_> = hand_of(&h.app).unwrap().answers.into_iter().map(|(answer, _, _)| answer).collect();
     assert_eq!(answers, [Answer::CancelSketch, Answer::FinishSketch]);
     h.app.run("sketch.cancel", json!({})).unwrap();
-    h.app.run("solid.box", json!({"width": 20, "depth": 20, "height": 10})).unwrap();
+    h.app.run("solid.box", json!({"length": 20, "width": 20, "height": 10, "body_name": "Plate"})).unwrap();
     h.frame();
-    h.app.run("select.all", json!({})).unwrap();
+    h.app.session.selection = vec![Sel::Body { name: "Plate".into() }];
     let hand = hand_of(&h.app).unwrap();
     assert!(hand.clears && hand.chip.is_some() && !hand.tools.is_empty());
     h.app.session.selection.clear();
@@ -104,4 +104,17 @@ fn the_row_shows_one_two_and_four_views() {
         assert_eq!(crate::documents::current_layout(&h.app), layout);
         assert_eq!(crate::documents::visible_view_ids(&h.app).len(), count, "{layout}");
     }
+}
+
+/// An installation with no saved settings starts in the layout; one whose organization set the
+/// layout keeps that.
+#[test]
+fn a_new_installation_starts_in_the_layout() {
+    let mut h = Harness::new();
+    first_run(&mut h.app);
+    assert_eq!((h.app.ui.layout, h.app.preferences.layout), (LayoutMode::Witness, LayoutMode::Witness));
+    let mut managed = Harness::new();
+    managed.app.policy = crate::policy::Policy::from_json(r#"{"Layout": "compact"}"#);
+    first_run(&mut managed.app);
+    assert_ne!(managed.app.preferences.layout, LayoutMode::Witness);
 }

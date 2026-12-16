@@ -5957,7 +5957,7 @@ mod tests {
         assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — Witness (other)"));
         assert!(title.update(Some("Plate"), false, "en", Some("other")).is_none());
         assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness"));
-        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("SolidCraft (other)"));
+        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("Witness (other)"));
     }
 
     #[test]

@@ -287,7 +287,7 @@ pub(super) fn layout(app: &mut SolveApp, ui: &mut egui::Ui) {
                                     ui,
                                     &mut selected,
                                     &[tr!("ui.layout_floating"), tr!("ui.layout_compact"), tr!("ui.layout_witness")],
-                                    ui_kit::Segments { intrinsic: true, ..Default::default() },
+                                    ui_kit::Segments { intrinsic: true, compact: true, ..Default::default() },
                                 ) {
                                     let mode = modes.get(selected).copied().unwrap_or_default();
                                     let _ = app.run("view.layout", json!({"mode": mode.id()}));

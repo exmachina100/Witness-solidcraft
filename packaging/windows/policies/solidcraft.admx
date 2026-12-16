@@ -379,6 +379,11 @@
               <string>compact</string>
             </value>
           </item>
+          <item displayName="$(string.Layout_witness)">
+            <value>
+              <string>witness</string>
+            </value>
+          </item>
         </enum>
       </elements>
     </policy>
@@ -518,6 +523,16 @@
           <item displayName="$(string.Theme_clay-dark)">
             <value>
               <string>clay-dark</string>
+            </value>
+          </item>
+          <item displayName="$(string.Theme_witness_light)">
+            <value>
+              <string>witness-light</string>
+            </value>
+          </item>
+          <item displayName="$(string.Theme_witness_dark)">
+            <value>
+              <string>witness-dark</string>
             </value>
           </item>
           <item displayName="$(string.Theme_clay)">

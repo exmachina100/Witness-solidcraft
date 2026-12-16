@@ -115,11 +115,7 @@ pub fn rows(menu: &[crate::Item], current: &str, fill: &str, data: &LayoutMenu) 
     if flags.equal {
         rows.push(item("layout.equal", &data.text.equal, ""));
     }
-    let fills = menu
-        .iter()
-        .filter(|row| row.id.starts_with("fill."))
-        .map(|row| radio(&row.id, tr_label(&row.label), "", row.id == fill))
-        .collect();
+    let fills = menu.iter().filter(|row| row.id.starts_with("fill.")).map(|row| radio(&row.id, tr_label(&row.label), "", row.id == fill)).collect();
     rows.push(crate::Item::submenu("layout.fill", &data.text.new_cells, "", fills));
     if flags.windows {
         rows.push(crate::Item::sep());

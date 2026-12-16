@@ -3,6 +3,13 @@
 The SolidCraft app icon: its sources (`shared/source`, `macos/source`) and the platform exports
 built from them (`linux`, `macos/exports`, `windows`).
 
+## In this fork
+
+The icon of this build is the Witness W: `crates/viewport/src/app_icon.rs` draws it, and the `linux`
+and `windows` exports and `macos/exports/icon.icns` hold the same drawing. Not changed yet:
+`macos/source` and `macos/exports/Assets.car` are still SolidCraft's icon, because only Apple's
+`actool` can build them. Replace them before a macOS build is given to anyone.
+
 ## Licence
 
 The app icon is part of SolidCraft's branding, under the SolidCraft Brand Licence

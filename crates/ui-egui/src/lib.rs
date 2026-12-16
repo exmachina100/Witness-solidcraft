@@ -561,9 +561,9 @@ pub mod weld_symbol_paint;
 pub mod wheel_hint;
 pub use solidcraft_ui_kit::window_chrome;
 mod wireframe_silhouettes;
+pub mod witness;
 pub mod worker;
 pub mod workshop;
-pub mod witness;
 pub mod workspace;
 
 use std::sync::mpsc::Receiver;

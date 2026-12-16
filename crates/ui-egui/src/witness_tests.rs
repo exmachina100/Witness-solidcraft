@@ -65,8 +65,7 @@ fn the_bar_follows_the_work() {
     h.app.run("sketch.cancel", json!({})).unwrap();
     h.app.run("solid.box", json!({"width": 20, "depth": 20, "height": 10})).unwrap();
     h.frame();
-    let body = h.app.session.model.bodies.first().unwrap().name.clone();
-    h.app.session.selection = vec![Sel::Body { body }];
+    h.app.run("select.all", json!({})).unwrap();
     let hand = hand_of(&h.app).unwrap();
     assert!(hand.clears && hand.chip.is_some() && !hand.tools.is_empty());
     h.app.session.selection.clear();

@@ -10,6 +10,7 @@
 // platform's libm is fine here (the workspace bans it elsewhere, #13866).
 #![allow(clippy::disallowed_methods)]
 
+pub mod brand;
 pub mod compass;
 pub mod fonts;
 pub mod glyphs;

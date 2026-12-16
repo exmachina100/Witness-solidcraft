@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Horizontal</title>
-  <path d="M12.8 32L51.2 32" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>C horizontal</title>
+  <path d="M10.67 32L53.33 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10.67" cy="32" r="3.47" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="53.33" cy="32" r="3.47" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

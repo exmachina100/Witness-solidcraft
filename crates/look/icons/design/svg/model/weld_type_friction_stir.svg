@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: friction stir</title>
-  <path d="M6 26L29 26L29 42L6 42Z" fill="#b8c3cf"/>
-  <path d="M6 26L29 26L29 42L6 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M35 26L58 26L58 42L35 42Z" fill="#b8c3cf"/>
-  <path d="M35 26L58 26L58 42L35 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M29 26L35 26L35 42L29 42Z" fill="#328bd3"/>
-  <path d="M29 26L35 26L35 42L29 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M22 34A10 10 0 1 0 42 34A10 10 0 1 0 22 34Z" fill="#328bd3"/>
-  <path d="M22 34A10 10 0 1 0 42 34A10 10 0 1 0 22 34Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld type friction stir</title>
+  <path d="M8 37.33L56 37.33L56 53.33L8 53.33L8 37.33ZM32 37.33L32 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.33 10.67L42.67 10.67L42.67 29.33L21.33 29.33L21.33 10.67ZM28 29.33L28 42.67L36 42.67L36 29.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

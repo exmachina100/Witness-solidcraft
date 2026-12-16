@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Tangent plane</title>
-  <path d="M15.71 16.1L15.71 38.1A13 7.51 0 0 0 41.71 38.1L41.71 16.1Z" fill="#b8c3cf"/>
-  <path d="M33.26 16.1L33.26 45.13A13 7.51 0 0 0 41.71 38.1L41.71 16.1Z" fill="#8e9faf"/>
-  <path d="M15.71 16.1L15.71 38.1A13 7.51 0 0 0 41.71 38.1L41.71 16.1Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M15.71 16.1A13 7.51 0 1 0 41.71 16.1A13 7.51 0 1 0 15.71 16.1Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M27.51 21.41L48.29 9.41L48.29 43.41L27.51 55.41Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5"/>
+  <title>Plane tangent</title>
+  <path d="M10.67 42.67A21.33 12 0 1 1 53.33 42.67A21.33 12 0 1 1 10.67 42.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 21.33L26.67 12L53.33 21.33L37.33 30.67L10.67 21.33Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="30.67" r="4" fill="#236ead"/>
 </svg>

@@ -362,6 +362,7 @@ fn sketch_hand(app: &SolveApp) -> Hand {
 fn finish_hand(app: &SolveApp) -> Hand {
     use crate::render_workspace::Stage as Step;
     let now = app.render_workspace.view.stage;
+    let more = app.shell.witness.finish.more;
     let choice = |step: Step, icon, label| Choice { key: step.key(), icon, label, selected: now == step };
     let busy = crate::render_workspace::job_busy(app);
     let ready = |id: &str| crate::render_workspace::job_ready(app, id).is_ok();
@@ -380,7 +381,11 @@ fn finish_hand(app: &SolveApp) -> Hand {
             choice(Step::Light, "render_sun", tr!("witness.finish.light")),
             choice(Step::Frame, "camera", tr!("witness.finish.camera")),
             choice(Step::Output, "render_output_size", tr!("witness.finish.picture")),
-        ],
+        ]
+        .into_iter()
+        // Render's own panels are there: the way back to the card.
+        .chain(more.then_some(Choice { key: SIMPLE, icon: "params", label: tr!("witness.finish.simple"), selected: false }))
+        .collect(),
         answers,
         hint: match now {
             Step::Look => tr!("witness.hint.material"),
@@ -446,6 +451,19 @@ fn hand_of(app: &SolveApp) -> Option<Hand> {
     Some(hand)
 }
 
+/// The choice that brings the Finish card back.
+const SIMPLE: &str = "simple";
+
+/// What the window titled `title` is called: the plain name of its command, with the CAD name
+/// behind it.
+pub(crate) fn window_name(title: &str) -> Option<String> {
+    [SHAPE, DRAW, ASSEMBLE, MAKE, START, FIRST].into_iter().flatten().find_map(|id| {
+        let spec = solidcraft_engine::find_command(id).filter(|spec| spec.label.eq_ignore_ascii_case(title))?;
+        let (plain, name) = (plain_name(spec.id)?, solidcraft_ui_text::tr_command(spec.id, spec.label));
+        Some(if plain.eq_ignore_ascii_case(name) { plain.to_owned() } else { format!("{plain} ({name})") })
+    })
+}
+
 /// What a click on the bar asks for.
 enum Asked {
     Clear,
@@ -460,6 +478,8 @@ enum Asked {
 /// dialog of this frame, as the view's corner pair is.
 pub(crate) fn show(app: &mut SolveApp, ctx: &egui::Context) {
     app.shell.witness.hand = None;
+    super::finish::show(app, ctx);
+    super::sizes::show(app, ctx);
     if !plain(app) || app.home.open {
         return;
     }
@@ -686,6 +706,8 @@ fn run(app: &mut SolveApp, asked: Asked) {
         Asked::Choose(key) => {
             if let Some(dialog) = &mut app.dialog {
                 choose(dialog, key);
+            } else if key == SIMPLE {
+                app.shell.witness.finish.more = false;
             } else if crate::render_workspace::active(app) {
                 crate::render_workspace::select_stage(app, key);
             }
@@ -769,6 +791,14 @@ mod tests {
             let hand = hand_of(&h.app).unwrap();
             assert!(hand.tools.is_empty() && hand.answers.iter().any(|(answer, _, _)| *answer == Answer::Dialog(Action::Cancel)));
         }
+    }
+
+    /// A tool's window has the plain name first and the CAD name behind it.
+    #[test]
+    fn a_window_has_its_plain_name_first() {
+        assert_eq!(window_name("EXTRUDE").as_deref(), Some("Pull up (Extrude)"));
+        assert_eq!(window_name("Fillet").as_deref(), Some("Round edges (Fillet)"));
+        assert_eq!(window_name("no such window"), None);
     }
 
     /// The bar's choices are the dialog's own: a fillet becomes a chamfer, an extrusion a cut.

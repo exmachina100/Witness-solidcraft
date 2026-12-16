@@ -115,33 +115,19 @@ mod tests {
         assert_eq!(pm.pixel(40, 32).unwrap().alpha(), 255, "cutout must not escape its parent clip");
     }
 
+    /// Line drawings: what is between the lines stays clear, and nothing touches the corners.
     #[test]
-    fn accepted_badges_and_environment_sun_have_transparent_holes() {
+    fn the_drawings_are_lines_with_clear_ground() {
         for dark in [false, true] {
             let look = Look { dark, accent: None, vision: solidcraft_theme::ColorVision::Off, palette: None };
             assert_eq!(role_colour("gap", look), egui::Color32::TRANSPARENT);
-            for (id, x, y) in [("contact_new", 48, 48), ("environment_map", 45, 19), ("line_mid", 35, 28)] {
+            for id in SET.master_ids() {
                 let pm = render(doc_for(id, 64).unwrap(), look, 64).unwrap();
-                assert_eq!(pm.pixel(x, y).unwrap().alpha(), 0, "{id}: GAP must not be a painted theme colour");
-            }
-        }
-    }
-
-    #[test]
-    fn native_clip_paths_and_plus_mask_keep_the_artwork_inside_its_shape() {
-        for dark in [false, true] {
-            for px in [16, 24, 64] {
-                let look = Look { dark, accent: None, vision: solidcraft_theme::ColorVision::Off, palette: None };
-                for id in ["environment_map", "curvature_map", "iso_analysis", "zebra"] {
-                    let doc = doc_for(id, px).unwrap();
-                    let pm = render(doc, look, px).unwrap();
-                    assert_eq!(pm.pixel(px - 2, px - 2).unwrap().alpha(), 0, "{id} escapes its native clip");
-                    assert!(pm.pixel(px / 2, px / 2).unwrap().alpha() > 0, "{id} lost its clipped contents");
+                for (x, y) in [(0, 0), (63, 0), (0, 63), (63, 63)] {
+                    assert_eq!(pm.pixel(x, y).unwrap().alpha(), 0, "{id}: corner {x}, {y}");
                 }
+                assert!(coverage(&pm) < 64 * 64 * 3 / 5, "{id} is a filled shape, not a line drawing");
             }
-            let pm = render(doc_for("new", 64).unwrap(), Look { dark, accent: None, vision: solidcraft_theme::ColorVision::Off, palette: None }, 64)
-                .unwrap();
-            assert_eq!(pm.pixel(45, 45).unwrap().alpha(), 0, "the plus is genuinely punched out in the native renderer");
         }
     }
 

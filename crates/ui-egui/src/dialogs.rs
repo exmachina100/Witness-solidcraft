@@ -7472,6 +7472,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
 
     let raw_title = title_of(&d);
     let translated_title = tr(raw_title);
+    let plain_title = step.and_then(|_| crate::witness::hand::window_name(raw_title));
+    let translated_title = plain_title.as_deref().unwrap_or(translated_title);
     let heading = if d.editing.is_some() { tr!("dialog.edit_title", title = translated_title) } else { translated_title.to_string() };
     let frame = crate::ui_kit::Panel::feature_frame(ctx, app.ui.layout, side);
     // In the list of steps, the one that is being made stands out.
@@ -7564,7 +7566,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         dense::command(&d.kind).and_then(solidcraft_engine::find_command)
     };
     let icon = spec.as_ref().map_or("", |s| s.icon);
-    let label = spec.as_ref().map_or(heading.as_str(), |s| tr(s.label));
+    let label = spec.as_ref().filter(|_| plain_title.is_none()).map_or(heading.as_str(), |s| tr(s.label));
     let label = if d.editing.is_some() { heading.as_str() } else { label };
     let header = ToolHeader { icon, title: label };
     let host = ToolHost::new(panel, header, actions, drag_key, moved, docked);

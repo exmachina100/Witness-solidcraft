@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Suggest dimensions</title>
-  <path d="M10 43L54 43M10 31L10 47M54 31L54 47" fill="none" stroke="currentColor" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10 22L19 22M27 22L36 22M44 22L54 22M16 16L10 22L16 28M48 16L54 22L48 28" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <title>Drawing dimension suggest</title>
+  <path d="M10.67 24L10.67 53.33M42.67 24L42.67 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 40L42.67 40M17.33 34.67L10.67 40L17.33 45.33M36 34.67L42.67 40L36 45.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50.67 5.33L53.07 10.93L58.67 13.33L53.07 15.73L50.67 21.33L48.27 15.73L42.67 13.33L48.27 10.93L50.67 5.33Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

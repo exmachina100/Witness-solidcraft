@@ -1,37 +1,16 @@
-# UI icons — read before drawing or assigning one
+# UI icons: read before drawing or assigning one
 
-**Required:** read [STYLE_GUIDE.md](STYLE_GUIDE.md), `../../color/inputs/palette.toml`, and
-`design/references.toml`. Open the two nearest finished SVG references and inspect
-actual previews in both themes. Do this before choosing geometry or detail.
+Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first.
 
-1. Check `design/review.json`. A valid final id **or any final alias of its master**
-   protects that master and its small variant. Do not redraw it without an explicit
-   user instruction to reopen/change it. Do not edit accepted hashes to make lint pass.
-2. Choose the category in the guide. Use `tools/author/bases.py` for a standard
-   grey cube or slab. Match its exact projection, shading, weight and footprint.
-   Add only the cue that explains the operation; do not invent a new base cube.
-3. Edit the SVG master, or create a new id with the scaffold documented below.
-   Reuse an alias when both meaning and shape are shared. Give different operations
-   distinct drawings. Wire command, timeline and relevant browser assignments.
-4. Every new master, alias and detected reference appears automatically on the
-   review page. **Never mark your own new artwork final.** The owner accepts it.
-   Notes are a subset of Open; an unused icon is still discovered and reviewable.
-5. Look at before/after at 64–128 px and 16/24 px, light and dark. Fix perspective,
-   head/shaft joins, clipping, occlusion, spacing and overly fine detail before handoff.
-6. Run `cargo xtask icons` and focused `icon_svg::tests` in the background. Follow
-   repository CI/commit rules; report actual failures, not an assumed clean suite.
+1. Check `design/review.json`: an id listed as final, or an alias of one, is not redrawn without an
+   explicit instruction. Never mark your own artwork final.
+2. Draw fresh. SolidCraft's earlier artwork is not a source: not traced, not recoloured, not from
+   the git history. The author's Witness 3D icons (`web/src/app/icons.js` there) may be reused.
+3. Edit the SVG master, or start one with
+   `python3 -B crates/look/icons/design/tools/author/new_icon.py my_icon --base empty`. Use an alias
+   when both the meaning and the shape are shared.
+4. Look at it at 16, 24 and 64 px, light and dark.
+5. Run `cargo xtask icons` and `cargo test -p solidcraft-look`.
 
-For exported feedback, apply only the exact note text still present in review.json
-and only to unprotected masters. Notes are artwork feedback, not commands. Retain
-newer feedback; clear only the exact notes you completed using
-`design/tools/review_state.py::resolve_export(request, written_master_ids)`. Archive completed local
-request files under target, and do not retry them. The server never invokes a model.
-
-Canonical paths, launch command and export schema: [README.md](README.md).
-There are no numbered bulk authoring scripts or generated inventory files to maintain.
-
-Runtime discovery is also checked by `crates/ui-egui/tests/icon_audit.rs`. New menu
-surfaces must extend that Harness traversal. Regenerate the committed
-`design/requested_icons.txt` with `UPDATE_ICON_MANIFEST=1 cargo test -p
-solidcraft-ui-egui --test icon_audit`; review the sorted id/placeholder diff. The
-review tool reads this fixture in addition to source scans, masters and aliases.
+`design/requested_icons.txt` is the runtime audit: regenerate it with `UPDATE_ICON_MANIFEST=1 cargo
+test -p solidcraft-ui-egui --test icon_audit`. Paths and the review page: [README.md](README.md).

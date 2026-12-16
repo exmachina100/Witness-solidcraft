@@ -16,8 +16,11 @@ use solidcraft_theme::Tokens;
 
 use crate::SolveApp;
 
+mod card;
+pub(crate) mod finish;
 pub(crate) mod hand;
 pub(crate) mod make;
+pub(crate) mod sizes;
 pub(crate) mod steps;
 
 pub(crate) use hand::show as show_hand;
@@ -35,6 +38,12 @@ pub(crate) struct State {
     views_open: bool,
     /// The list of steps, as it was last drawn.
     pub steps: steps::State,
+    /// The Sizes tab.
+    pub sizes: sizes::State,
+    /// The Finish stage's card.
+    pub finish: finish::State,
+    /// Where the first card under the row starts.
+    pub corner: Option<egui::Pos2>,
     /// What the Make stage knows of the design.
     pub make: make::State,
     /// Extrude starts when the sketch is finished.
@@ -122,6 +131,11 @@ pub(crate) fn stage(app: &SolveApp) -> Stage {
 
 /// Go to `stage`. An open sketch is finished on the way, as Finish Sketch does.
 pub(crate) fn go(app: &mut SolveApp, stage: Stage) {
+    if stage == Stage::Make {
+        // The print check opens under the list of steps or parts.
+        app.shell.witness.sizes.open = false;
+        app.shell.witness.make.show_plate = self::stage(app) != Stage::Make;
+    }
     let workspace = if stage == Stage::Finish { "render" } else { "design" };
     if stage != Stage::Draw && app.session.active_sketch.is_some() {
         crate::toolbar::finish_tool(app);
@@ -130,6 +144,10 @@ pub(crate) fn go(app: &mut SolveApp, stage: Stage) {
             // The refusal is in the status line.
             return;
         }
+    }
+    if self::stage(app) == Stage::Make && stage != Stage::Make && !crate::drawing_workspace::active(app) {
+        // The view had the whole plate in it.
+        app.fit_view();
     }
     if let Err(reason) = crate::workspace::enter(app, workspace) {
         app.set_status(reason, true);
@@ -168,7 +186,7 @@ const SEARCH_WIDTH: f32 = 168.0;
 /// The layouts with a button of their own; the menu beside them has every one.
 const LAYOUTS: [&str; 3] = ["layout.single", "layout.side_by_side", "layout.grid"];
 
-/// The row's three cards: the buttons at the left, the stages, the views.
+/// The row's three cards: All tools at the left, the stages, the views.
 pub(crate) struct Row {
     pub tools: Rect,
     pub stages: Rect,
@@ -195,11 +213,11 @@ pub(crate) fn row(available: Rect) -> Row {
     let (left, right) = (available.left() + gap, (available.right() - gap).max(available.left() + gap));
     let views_width = VIEW_BUTTON * 4.0 + 2.0 * ROW_PADDING;
     let room = (right - left - views_width - 2.0 * gap).max(0.0);
-    // Two buttons at the left and five stages share what the views leave.
-    let wanted = SIDE_WIDTH * 2.0 + STAGE_WIDTH * 5.0 + 4.0 * ROW_PADDING;
+    // All tools and the five stages share what the views leave.
+    let wanted = SIDE_WIDTH + STAGE_WIDTH * 5.0 + 4.0 * ROW_PADDING;
     let scale =
         if wanted > room { ((room - 4.0 * ROW_PADDING) / (wanted - 4.0 * ROW_PADDING)).clamp(STAGE_MIN_WIDTH / STAGE_WIDTH, 1.0) } else { 1.0 };
-    let side = SIDE_WIDTH * 2.0 * scale + 2.0 * ROW_PADDING;
+    let side = SIDE_WIDTH * scale + 2.0 * ROW_PADDING;
     let stages = STAGE_WIDTH * 5.0 * scale + 2.0 * ROW_PADDING;
     let tools = Rect::from_min_size(pos2(left, top), vec2(side, ROW_HEIGHT));
     let views = Rect::from_min_size(pos2(right - views_width, top), vec2(views_width, ROW_HEIGHT));
@@ -245,9 +263,10 @@ pub(crate) fn show_row(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect) {
         ui.interact(card, ui.scope_id().with(("witness_card", card.left() as i32)), Sense::click());
         Container::paint_frame(ui.painter(), frame, card);
     }
-    // The buttons at the left.
+    app.shell.witness.corner = Some(row.tools.left_bottom() + vec2(0.0, crate::ui_kit::SHELL_GAP));
+    // The whole toolbar, at the left.
     let inner = row.tools.shrink(ROW_PADDING);
-    let width = inner.width() / 2.0;
+    let width = inner.width();
     let cell = |index: f32, inner: Rect, width: f32| {
         Rect::from_min_size(pos2(inner.left() + width * index, inner.top()), vec2(width, inner.height())).shrink2(vec2(1.0, 0.0))
     };
@@ -261,17 +280,6 @@ pub(crate) fn show_row(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect) {
         } else {
             // The ribbon of this workspace is on the screen: search has the rest.
             crate::shortcut_box::open(app, Some(at.left_bottom()));
-        }
-    }
-    let sizes_open = crate::params_dialog::is_open(app);
-    let sizes = DockButton { key: "sizes", icon: "params", label: tr!("witness.sizes"), enabled: true, selected: sizes_open, ..Default::default() };
-    let at = cell(1.0, inner, width);
-    crate::scenario::publish_target("witness:sizes", at);
-    if sizes.show_stage(ui, at).backing_on_hover_text(tr!("witness.sizes_tip")).clicked() {
-        if sizes_open {
-            crate::params_dialog::close(app);
-        } else {
-            app.start("parameters.change");
         }
     }
     // The stages.
@@ -469,6 +477,8 @@ fn put_down(app: &mut SolveApp) {
         }
     }
     app.shell.witness.hand = None;
+    app.shell.witness.sizes.open = false;
+    app.shell.witness.finish = finish::State::default();
 }
 
 /// Dock the history where the layout has it, once the panels are there.

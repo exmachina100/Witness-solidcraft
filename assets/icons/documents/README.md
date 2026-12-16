@@ -24,5 +24,4 @@ cargo xtask document-icons
 
 ## Licence
 
-Part of SolidCraft's branding, under the SolidCraft Brand Licence
-([LICENSE-BRAND](../../../LICENSE-BRAND)), as the app icon. ATTRIBUTION.md lists every file.
+Original Witness drawings, MIT OR Apache-2.0. ATTRIBUTION.md lists every file.

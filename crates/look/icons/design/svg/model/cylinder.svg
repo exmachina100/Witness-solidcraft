@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Cylinder</title>
-  <path d="M12 15L12 49A20 11.55 0 0 0 52 49L52 15Z" fill="#328bd3"/>
-  <path d="M39 15L39 59.82A20 11.55 0 0 0 52 49L52 15Z" fill="#236ead"/>
-  <path d="M12 15L12 49A20 11.55 0 0 0 52 49L52 15Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M12 15A20 11.55 0 1 0 52 15A20 11.55 0 1 0 12 15Z" fill="#b9ddf8" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.33 16A18.67 6.67 0 1 1 50.67 16A18.67 6.67 0 1 1 13.33 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.33 16L13.33 48C13.33 51.73 21.6 54.67 32 54.67C42.4 54.67 50.67 51.73 50.67 48L50.67 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 48L50.67 48" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="48" r="3.07" fill="#236ead"/>
 </svg>

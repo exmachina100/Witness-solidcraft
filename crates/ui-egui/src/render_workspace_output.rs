@@ -1270,7 +1270,7 @@ fn choose_size(app: &mut SolveApp, size: Option<(u32, u32)>) {
         reveal(app, "render_output_image");
     }
 }
-fn apply_size(app: &mut SolveApp, width: u32, height: u32, custom: bool) -> Result<(), String> {
+pub(super) fn apply_size(app: &mut SolveApp, width: u32, height: u32, custom: bool) -> Result<(), String> {
     if cpu::size_selection_limits(app).fit(u64::from(width), u64::from(height), None) != Some((u64::from(width), u64::from(height))) {
         return Err(size_selection_limit_reason(app, width, height));
     }

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld reference lost</title>
-  <circle cx="22" cy="42" r="10" fill="#b9ddf8" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="42" cy="22" r="10" fill="#b9ddf8" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M30 34L34 30" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld state lost reference</title>
+  <path d="M10.67 10.67L10.67 53.33L53.33 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 26.67L37.33 53.33" fill="none" stroke="#6f879c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
+  <path d="M40 14.67A6.67 6.67 0 1 1 49.33 20.8C47.2 21.87 46.67 22.93 46.67 25.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46.67" cy="33.33" r="3.07" fill="#236ead"/>
 </svg>

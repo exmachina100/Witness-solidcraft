@@ -135,6 +135,7 @@ fn occluding_rects(app: &SolveApp, fitting: bool, input: bool, include_confirm: 
     rects.extend(crate::drawing_workspace::covered_rects(app));
     rects.extend(app.shell.cards.iter().copied());
     rects.extend(app.shell.witness.hand);
+    rects.extend(app.shell.witness.finish.card.filter(|_| crate::witness::finish::simple(app)));
     if !fitting {
         rects.extend(app.shell.ribbon_overlay);
         rects.extend(app.shell.top_bar_overlays.into_iter().flatten());
@@ -184,6 +185,9 @@ pub(crate) fn workspace_content(app: &SolveApp, content: Rect) -> Rect {
         .universal_panel_frame()
         .and_then(|frame| frame.layout.viewport)
         .map_or(content, |rect| crate::panel_runtime::egui_rect(rect).intersect(content));
+    if let Some(corner) = app.shell.witness.corner.filter(|_| crate::witness::finish::simple(app)) {
+        content.min.x = (corner.x + crate::witness::finish::WIDTH + Tokens::get().space_8).clamp(content.left(), content.right());
+    }
     // The drawing's properties panel takes its side of the sheet's room.
     if let Some(settings) = crate::drawing_workspace::settings_rect(app) {
         let gap = Container::for_layout(app.ui.layout, Surface::Panel).gap();

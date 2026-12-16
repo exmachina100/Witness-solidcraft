@@ -1,1 +1,1 @@
-| crates/look/icons/design/svg/model/overhang_analysis.svg | SolidCraft contributors | Two-tone analysis icon master (64 grid), original SolidCraft artwork | SolidCraft Brand Licence (LICENSE-BRAND) |
+| crates/look/icons/design/svg/model/overhang_analysis.svg | Witness contributors | original Witness line icon (64 grid): drawn for this set, or the same tool's drawing from the author's own Witness 3D app | MIT OR Apache-2.0 |

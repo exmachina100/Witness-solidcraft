@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Airfoil section</title>
-  <path d="M7.3 47.1C3.2 41.5 6.3 35.5 14.4 29.6C24.1 22.6 43.0 16.3 58.5 15.5L18.1 44.9C12.4 49.0 8.9 49.3 7.3 47.1Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Airfoil</title>
+  <path d="M8 34.67C13.33 21.33 24 16 34.67 18.67C45.33 20.8 50.67 26.67 56 37.33C42.67 34.67 32 40 21.33 40C13.33 40 8 37.87 8 34.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 34.67C24 29.33 40 30.67 56 37.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
 </svg>

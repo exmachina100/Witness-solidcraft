@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Insert SVG</title>
-  <path d="M14 6L38 6L52 20L52 58L14 58Z" fill="#e2e8ef"/>
-  <path d="M14 6L38 6L52 20L52 58L14 58Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M38 6L38 20L52 20" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 46C22 32 30 30 33 38C36 46 42 42 46 30" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="20" cy="46" r="2.6" fill="#236ead"/>
-  <circle cx="46" cy="30" r="2.6" fill="#236ead"/>
+  <title>Svg</title>
+  <path d="M13.33 8L40 8L50.67 18.67L50.67 56L13.33 56L13.33 8Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 8L40 18.67L50.67 18.67" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.33 45.33C21.33 32 42.67 40 42.67 29.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21.33" cy="45.33" r="4" fill="#236ead"/>
+  <circle cx="42.67" cy="29.33" r="4" fill="#236ead"/>
 </svg>

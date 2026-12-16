@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Sphere</title>
-  <path d="M6 32A26 26 0 1 0 58 32A26 26 0 1 0 6 32Z" fill="#b9ddf8"/>
-  <path d="M53.3 17.09A26 26 0 0 1 17.09 53.3A34 34 0 0 0 53.3 17.09Z" fill="#328bd3"/>
-  <path d="M57.61 36.51A26 26 0 0 1 27.49 57.61A30 30 0 0 0 57.61 36.51Z" fill="#236ead"/>
-  <path d="M6 32A26 26 0 1 0 58 32A26 26 0 1 0 6 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M57.75 33.11A26 8 0 0 1 6.25 33.11" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="21.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 32A21.33 8 0 1 1 53.33 32A21.33 8 0 1 1 10.67 32Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="3.07" fill="#236ead"/>
 </svg>

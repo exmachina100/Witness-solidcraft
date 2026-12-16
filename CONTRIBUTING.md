@@ -651,6 +651,5 @@ about 250 KB and a clip under about 1 MB.
 ## Licence
 
 By contributing you agree that your contribution is licensed as MIT OR Apache-2.0, like the rest
-of SolidCraft. A contribution to the branding or the interface icon artwork (`assets/branding`,
-`assets/icons/app`, the SVG masters in `crates/look/icons/design/svg`) is licensed under
-[LICENSE-BRAND](LICENSE-BRAND), which lets the maintainers also license it as MIT OR Apache-2.0. SolidCraft isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).
+of SolidCraft. The same goes for
+artwork: draw it fresh, and never bring SolidCraft's logo or icons back ([LICENSE-BRAND](LICENSE-BRAND)). SolidCraft isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).

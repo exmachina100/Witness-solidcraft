@@ -188,7 +188,10 @@ impl Product {
             Self::History => !render && !crate::drawing_workspace::active(app) && !app.preferences.history_in_browser,
             Self::Timeline2d => false,
             Self::Assistant => crate::agent_chat::shown(app) && !app.preferences.agent_chat_popped,
-            Self::RenderBrowser | Self::RenderLibrary | Self::RenderInspector | Self::RenderShots => render && !crate::render_ui::focused(app),
+            // The Witness layout's Finish card stands in for them until More settings asks for them.
+            Self::RenderBrowser | Self::RenderLibrary | Self::RenderInspector | Self::RenderShots => {
+                render && !crate::render_ui::focused(app) && !crate::witness::finish::simple(app)
+            }
             Self::SketchOptions => {
                 !render && (crate::sketch_palette::editing(app) || crate::sketch_palette::image_tool(app) || crate::assemble_snap::bar_shown(app))
             }
@@ -935,6 +938,14 @@ pub(crate) fn join_history_and_browser(app: &mut crate::SolveApp, width: f32) ->
         Ok(())
     };
     join().map_err(|reason| reason.to_string())
+}
+
+/// Bring the panel `instance` to the front of its tabs.
+pub(crate) fn show_tab(app: &mut crate::SolveApp, instance: &str) -> Result<(), String> {
+    InstanceId::new(instance)
+        .and_then(|instance| app.dispatch_panel_layout(LayoutAction::Apply { expected_revision: None, mutations: vec![Mutation::Activate { instance }] }))
+        .map(|_| ())
+        .map_err(|reason| reason.to_string())
 }
 
 pub(crate) fn place_assistant(app: &mut crate::SolveApp, zone: Option<Zone>, width: Option<f32>, collapsed: Option<bool>) -> PanelResult<()> {

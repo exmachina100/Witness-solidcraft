@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Groove weld: X</title>
-  <path d="M6 14L16 14L30 32L16 50L6 50Z" fill="#b8c3cf"/>
-  <path d="M6 14L16 14L30 32L16 50L6 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M58 14L48 14L34 32L48 50L58 50Z" fill="#b8c3cf"/>
-  <path d="M58 14L48 14L34 32L48 50L58 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M16 14L48 14L34 32L48 50L16 50L30 32Z" fill="#328bd3"/>
-  <path d="M16 14L48 14L34 32L48 50L16 50L30 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld groove x</title>
+  <path d="M8 10.67L18.67 10.67L29.33 32L18.67 53.33L8 53.33L8 10.67ZM56 10.67L45.33 10.67L34.67 32L45.33 53.33L56 53.33L56 10.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.67 10.67L45.33 10.67L34.67 32L45.33 53.33L18.67 53.33L29.33 32L18.67 10.67Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

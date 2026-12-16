@@ -202,7 +202,9 @@ fn a_sketchs_icon_takes_its_states_colour_in_both_histories_and_the_browser() {
         assert_eq!(icon_colours(&shapes, &textures, row, 15.5..=16.5), vec![colour.to_array()], "{name}: browser");
     }
     let extrude_free = icon_colours(&shapes, &textures, crate::scenario::handle_at("row:Origin").unwrap(), 15.5..=16.5);
-    assert!(extrude_free.len() > 1, "other rows keep their artwork");
+    // Thin lines have no colour of their own at this size: only a state's ink would be a change.
+    let inks: Vec<_> = want.iter().map(|(_, colour)| colour.to_array()).collect();
+    assert!(!extrude_free.iter().any(|colour| inks.contains(colour)), "other rows keep their artwork");
     // The left History, in either width.
     h.app.preferences.timeline_left = true;
     for names in [false, true] {
@@ -226,7 +228,7 @@ fn a_sketchs_icon_takes_its_states_colour_in_both_histories_and_the_browser() {
         rows.push(icon_colours(&shapes, &textures, row, 15.5..=16.5));
     }
     for icons in [chips, rows] {
-        assert!(icons.iter().all(|colours| colours.len() > 1), "the sketch artwork, not one ink: {icons:?}");
+        assert!(icons.iter().all(|colours| !want.iter().any(|(_, ink)| *colours == [ink.to_array()])), "the sketch artwork, not one ink: {icons:?}");
         assert!(icons.windows(2).all(|w| w[0] == w[1]), "every sketch's icon alike");
     }
 }

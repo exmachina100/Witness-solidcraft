@@ -1,3 +1,3 @@
 | File | Author | Source | Licence |
 |---|---|---|---|
-| crates/look/icons/design/svg/model/drawing_centre_line.svg | SolidCraft contributors | original icon master (64 grid): two holes and the chain line through their centres, in drawing_centre_mark's weights and roles | SolidCraft Brand Licence (LICENSE-BRAND) |
+| crates/look/icons/design/svg/model/drawing_centre_line.svg | Witness contributors | original Witness line icon (64 grid): drawn for this set, or the same tool's drawing from the author's own Witness 3D app | MIT OR Apache-2.0 |

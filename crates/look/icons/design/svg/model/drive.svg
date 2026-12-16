@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Drive</title>
-  <path d="M46.14 15.15A22 22 0 1 1 19.38 13.98" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23.8 10.88L19.3 20.14L13.56 11.95Z" fill="#236ead"/>
-  <path d="M23 32A9 9 0 1 0 41 32A9 9 0 1 0 23 32Z" fill="#328bd3"/>
-  <path d="M23 32A9 9 0 1 0 41 32A9 9 0 1 0 23 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="3" fill="#34465b"/>
+  <circle cx="18.67" cy="32" r="10.67" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.33 32L56 32M49.33 25.33L56 32L49.33 38.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.67 13.33A18.67 18.67 0 0 1 32 18.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Tight spot</title>
-  <path d="M6 10L58 10L58 24L6 24Z" fill="#b8c3cf"/>
-  <path d="M6 10L58 10L58 24L6 24Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 40L58 40L58 54L6 54Z" fill="#b8c3cf"/>
-  <path d="M6 40L58 40L58 54L6 54Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14 24L50 24L38 32L50 40L14 40L26 32Z" fill="#328bd3"/>
-  <path d="M14 24L50 24L38 32L50 40L14 40L26 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld state tight</title>
+  <path d="M10.67 10.67L10.67 53.33L53.33 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 26.67L37.33 53.33L10.67 53.33L10.67 26.67Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 18.67L42.67 25.33L56 10.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

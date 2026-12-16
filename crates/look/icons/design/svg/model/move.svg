@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Move</title>
-  <path d="M32 14L32 50M14 32L50 32" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 5L38 15L26 15Z" fill="#236ead"/>
-  <path d="M32 59L26 49L38 49Z" fill="#236ead"/>
-  <path d="M5 32L15 26L15 38Z" fill="#236ead"/>
-  <path d="M59 32L49 38L49 26Z" fill="#236ead"/>
+  <path d="M32 8L32 56M8 32L56 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 16L32 8L40 16M24 48L32 56L40 48M16 24L8 32L16 40M48 24L56 32L48 40" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

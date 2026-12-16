@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Corner: wrap round</title>
-  <path d="M11 53L11 11L53 11" fill="none" stroke="currentColor" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld corner wrap</title>
+  <path d="M10.67 53.33L10.67 29.33A18.67 18.67 0 0 1 29.33 10.67L53.33 10.67" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.33 53.33L25.33 29.33A4 4 0 0 1 29.33 25.33L53.33 25.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

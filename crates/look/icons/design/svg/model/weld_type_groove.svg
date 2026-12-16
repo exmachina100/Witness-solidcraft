@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: groove</title>
-  <path d="M6 20L18 20L31 48L6 48Z" fill="#b8c3cf"/>
-  <path d="M6 20L18 20L31 48L6 48Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M58 20L46 20L33 48L58 48Z" fill="#b8c3cf"/>
-  <path d="M58 20L46 20L33 48L58 48Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18 20L31 48L33 48L46 20Q32 12 18 20Z" fill="#328bd3"/>
-  <path d="M18 20L31 48L33 48L46 20Q32 12 18 20Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld type groove</title>
+  <path d="M8 16L18.67 16L29.33 48L8 48L8 16ZM56 16L45.33 16L34.67 48L56 48L56 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.67 16C26.67 9.33 37.33 9.33 45.33 16L34.67 48L29.33 48L18.67 16Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

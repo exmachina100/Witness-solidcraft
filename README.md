@@ -70,7 +70,7 @@ Provided as is, without warranty, liability or indemnity: read [DISCLAIMER.md](D
 ## Licence
 
 MIT OR Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)).
-The SolidCraft name, logo and icon artwork are licensed separately under [LICENSE-BRAND](LICENSE-BRAND);
+The SolidCraft name and logo belong to its maintainers ([LICENSE-BRAND](LICENSE-BRAND)); this fork has its own name, mark and icons;
 [ATTRIBUTION.md](ATTRIBUTION.md) lists the licence of every asset file.
 
 SolidCraft is independent and not affiliated with, sponsored by or endorsed by any other CAD vendor.

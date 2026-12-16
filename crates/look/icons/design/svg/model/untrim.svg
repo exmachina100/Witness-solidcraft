@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Untrim</title>
-  <path d="M29.36 15.26L61 33.52L34.64 48.74L3 30.48Z" fill="#e2e8ef"/>
-  <path d="M29.36 15.26L61 33.52L34.64 48.74L3 30.48Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23.61 32A8.39 4.84 0 1 0 40.39 32A8.39 4.84 0 1 0 23.61 32Z" fill="#8e9faf"/>
-  <path d="M23.61 32A8.39 4.84 0 1 0 40.39 32A8.39 4.84 0 1 0 23.61 32Z" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8 13.33L56 13.33L56 50.67L8 50.67L8 13.33Z" fill="none" stroke="#6f879c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
+  <path d="M18.67 24C26.67 18.67 37.33 18.67 45.33 24L45.33 40C37.33 45.33 26.67 45.33 18.67 40L18.67 24Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.33 32L50.67 18.67M50.67 18.67L42.67 18.67M50.67 18.67L50.67 26.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

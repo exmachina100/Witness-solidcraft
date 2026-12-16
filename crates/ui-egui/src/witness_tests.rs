@@ -75,3 +75,38 @@ fn a_new_installation_starts_in_the_layout() {
     first_run(&mut managed.app);
     assert_ne!(managed.app.preferences.layout, LayoutMode::Witness);
 }
+
+/// The Sizes tab is beside the other two, lists the design's sizes, and gives way to a tab that is
+/// clicked and to the print check.
+#[test]
+fn the_sizes_are_the_third_tab() {
+    let mut h = witness();
+    h.app.run("solid.box", json!({"length": 20, "width": 20, "height": 10, "body_name": "Plate"})).unwrap();
+    h.app.run("parameters.add", json!({"name": "gap", "expression": "2 mm"})).unwrap();
+    h.frames(4);
+    assert!(crate::scenario::rect_of("witness:sizes").is_some(), "the tab is drawn");
+    assert!(crate::scenario::rect_of("witness:sizes_list").is_none());
+    h.app.shell.witness.sizes.open = true;
+    h.frames(3);
+    assert!(crate::scenario::rect_of("witness:sizes_list").is_some());
+    assert!(crate::scenario::rect_of("witness:size:gap").is_some(), "a named size has a box");
+    go(&mut h.app, Stage::Make);
+    h.frames(3);
+    assert!(!h.app.shell.witness.sizes.open && crate::scenario::rect_of("witness:make:print").is_some());
+}
+
+/// The printer's plate is under the design in the Make stage, and nowhere else.
+#[test]
+fn the_plate_is_under_the_design_in_make() {
+    let mut h = witness();
+    h.app.run("solid.box", json!({"length": 20, "width": 20, "height": 10, "body_name": "Plate"})).unwrap();
+    h.frames(3);
+    assert!(make::plate(&h.app).is_none());
+    go(&mut h.app, Stage::Make);
+    h.frames(3);
+    let (at, side) = make::plate(&h.app).expect("the plate");
+    assert!(at.z < 0.0 && at.z > -1.0 && side == 256.0, "{at:?} {side}");
+    go(&mut h.app, Stage::Shape);
+    h.frames(2);
+    assert!(make::plate(&h.app).is_none());
+}

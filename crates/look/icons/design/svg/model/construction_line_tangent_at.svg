@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Tangent at a curve point</title>
-  <circle cx="32" cy="34.26" r="17" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8 17.26L56 17.26" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="17.26" r="5.8" fill="#ffffff"/>
-  <circle cx="32" cy="17.26" r="3.4" fill="#236ead"/>
+  <title>Construction line tangent at</title>
+  <circle cx="26.67" cy="37.33" r="16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.33 10.67L56 42.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
+  <circle cx="37.33" cy="26.67" r="4" fill="#236ead"/>
 </svg>

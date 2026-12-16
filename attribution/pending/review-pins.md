@@ -1,1 +1,1 @@
-| crates/look/icons/design/svg/flat/review_mark.svg | SolidCraft contributors | Original analytic pin-with-plus icon for marking a place for review | SolidCraft Brand and Interface Licence (LICENSE-BRAND) |
+| crates/look/icons/design/svg/flat/review_mark.svg | Witness contributors | original Witness line icon (64 grid): drawn for this set, or the same tool's drawing from the author's own Witness 3D app | MIT OR Apache-2.0 |

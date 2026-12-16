@@ -1,16 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Isoparametric analysis</title>
-  <path d="M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32Z" fill="#e2e8ef"/>
-  <defs><clipPath id="disc-iso"><path d="M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32Z" fill="none"/></clipPath></defs>
-  <g clip-path="url(#disc-iso)">
-  <path d="M32 8L32 56" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M20 32A12 24 0 1 0 44 32A12 24 0 1 0 20 32Z" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M11.22 32A20.78 24 0 1 0 52.78 32A20.78 24 0 1 0 11.22 32Z" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M44 52.78A12 3.84 0 0 1 20 52.78" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M52.78 44A20.78 6.65 0 0 1 11.22 44" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M56 32A24 7.68 0 0 1 8 32" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M52.78 20A20.78 6.65 0 0 1 11.22 20" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M44 11.22A12 3.84 0 0 1 20 11.22" fill="none" stroke="#236ead" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g>
-  <path d="M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Iso analysis</title>
+  <path d="M10.67 16C24 10.67 40 10.67 53.33 16L53.33 48C40 53.33 24 53.33 10.67 48L10.67 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24.8 12.53L24.8 51.47M39.2 12.53L39.2 51.47" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 32C24 36 40 36 53.33 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Area light — angled panel and dotted direction stem</title>
-  <path d="M23.34 11L54.52 29L40.66 37L9.48 19Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="44" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="51" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="58" r="2.125" fill="#236ead"/>
+  <title>Render light area</title>
+  <path d="M16 10.67L48 10.67L56 29.33L8 29.33L16 10.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.67 37.33L18.67 50.67M32 37.33L32 53.33M45.33 37.33L45.33 50.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -131,7 +131,7 @@ mod tests {
                                 _ => None,
                             })
                             .unwrap();
-                        assert_eq!(image.pixels.get(48 * 64 + 48), Some(&Color32::TRANSPARENT), "uploaded plus must stay transparent");
+                        assert_eq!(image.pixels.get(60 * 64 + 40), Some(&Color32::TRANSPARENT), "the ground beside the plus must stay transparent");
                     }
                     // This headless test inspects uploads instead of sending them
                     // to a GPU; acknowledge the deltas before they are dropped.
@@ -198,7 +198,7 @@ mod tests {
                     }
                     let image = textures.get(&texture).unwrap();
                     let look = Look::themed(dark, expected_accent, vision);
-                    for role in ["ink", "passive-2", "passive-3", "active-1", "active-2", "active-3"] {
+                    for role in ["line", "active-3"] {
                         assert!(image.pixels.contains(&icon_svg::role_colour(role, look)), "{accent:?}/{role}, {dark}/{vision:?}");
                     }
                     let alpha: Vec<_> = image.pixels.iter().map(|pixel| pixel.a()).collect();

@@ -100,6 +100,14 @@ def review_fixture():
         finally:
             stop_review_server(process)
 
+CLIPPED_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="disc-env">'
+               '<circle cx="32" cy="32" r="24"/></clipPath></defs><g clip-path="url(#disc-env)">'
+               '<path d="M4 32L60 32L60 60L4 60Z" fill="#328bd3"/></g></svg>')
+MASKED_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><mask id="plus">'
+              '<path d="M0 0L64 0L64 64L0 64Z" fill="white"/><path d="M32 20L32 44" fill="none" stroke="black" '
+              'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>'
+              '<circle cx="32" cy="32" r="20" fill="#236ead" mask="url(#plus)"/></svg>')
+
 
 class IconReviewTest(unittest.TestCase):
     def test_stopping_the_review_server_closes_both_of_its_pipes(self):
@@ -146,8 +154,11 @@ class IconReviewTest(unittest.TestCase):
 
     def test_inline_clips_and_masks_are_scoped_to_each_preview_and_dashes_use_guides(self):
         with review_fixture() as (root, design, get, post):
-            for name in ('environment_map', 'new', 'draft', 'bounding_solid', 'extend'):
+            for name in ('draft', 'bounding_solid', 'extend'):
                 shutil.copy2(TOOLS.parent / f'svg/model/{name}.svg', design / f'svg/model/{name}.svg')
+            # No drawing of the set needs a clip or a mask, so the two that do are written here.
+            (design / 'svg/model/environment_map.svg').write_text(CLIPPED_SVG)
+            (design / 'svg/model/new.svg').write_text(MASKED_SVG)
             with (design / 'aliases.toml').open('a') as aliases:
                 aliases.write('surface_env={master="environment_map",accent="surface"}\n')
             page = get('/')

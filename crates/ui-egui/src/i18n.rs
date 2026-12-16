@@ -1086,7 +1086,11 @@ mod tests {
                 for (id, text) in messages {
                     // The catalogs hand right-to-left text out in display order (`solidcraft_ui_text::bidi`);
                     // pending files hold it in reading order, as the catalogs do (#7527).
-                    assert_eq!(Locale::for_language(&locale).text(&id), solidcraft_ui_text::bidi::visual_template(&text), "{locale}: {id}");
+                    // The build gives the program its own name in them (`build.rs`, `own_name`).
+                    let shown = Locale::for_language(&locale).text(&id);
+                    let own = text.replace("SolidCraft", solidcraft_look::brand::NAME);
+                    let same = [&text, &own].map(|text| shown == solidcraft_ui_text::bidi::visual_template(text)).contains(&true);
+                    assert!(same, "{locale}: {id}: {shown}");
                 }
             }
         }
@@ -1225,7 +1229,8 @@ mod tests {
             "Design saved. Reopening it requires a higher file-size limit for its unpacked contents. The web app can't open larger files; the desktop app can raise the limit.",
         ];
         for message in messages {
-            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
+            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
+            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: the save warning must be translated");
@@ -1263,7 +1268,8 @@ mod tests {
             "Model cache saved partially: body 'Boss {1}' could not be stored exactly: native body encoding failed; 2 features left without a cached state, which opening this design will evaluate again. 3 features with errors (including Fillet {1}) were left out of the cache; opening this design will re-evaluate only those features.",
         ];
         for message in refusals {
-            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
+            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
+            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: the body-refusal warning must be translated");
@@ -1284,7 +1290,8 @@ mod tests {
             "Model cache saved partially: body 'Boss {1}' in feature 'A left without a cached state, which opening this design will evaluate again' could not be stored exactly: native body encoding failed; 1 feature left without a cached state, which opening this design will evaluate again. feature Pocket {2} has an error and was left out of the cache; opening this design will re-evaluate only that feature.",
         ];
         for message in embedded {
-            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
+            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
+            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: a terminal clause inside a feature name must not block translation: {translated}");

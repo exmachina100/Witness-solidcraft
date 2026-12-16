@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Turn around</title>
-  <path d="M17.3 48.5L17.3 26.2A14.7 14.7 0 0 1 46.7 26.2L46.7 38.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M35.7 38.5L46.7 50.9L57.7 38.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 10.67L32 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 18.67L14.67 18.67A13.33 13.33 0 0 0 14.67 45.33L24 45.33M17.33 38.67L24 45.33L17.33 52" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 45.33L49.33 45.33A13.33 13.33 0 0 0 49.33 18.67L40 18.67M46.67 25.33L40 18.67L46.67 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

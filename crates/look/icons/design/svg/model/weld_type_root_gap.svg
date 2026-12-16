@@ -1,13 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: root-gap</title>
-  <path d="M6 46L58 46L58 56L6 56Z" fill="#b8c3cf"/>
-  <path d="M6 46L58 46L58 56L6 56Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 14L38 14L38 41L26 41Z" fill="#b8c3cf"/>
-  <path d="M26 14L38 14L38 41L26 41Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 41L38 41L38 46L26 46Z" fill="#328bd3"/>
-  <path d="M26 41L38 41L38 46L26 46Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 46L26 34L14 46Z" fill="#328bd3"/>
-  <path d="M26 46L26 34L14 46Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M38 46L38 34L50 46Z" fill="#328bd3"/>
-  <path d="M38 46L38 34L50 46Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld type root gap</title>
+  <path d="M8 18.67L24 18.67L24 45.33L8 45.33L8 18.67ZM40 18.67L56 18.67L56 45.33L40 45.33L40 18.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 54.67L40 54.67M24 9.33L40 9.33M24 5.33L24 13.33M40 5.33L40 13.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

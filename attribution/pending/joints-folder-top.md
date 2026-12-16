@@ -1,3 +1,3 @@
 | File | Author | Source | Licence |
 |---|---|---|---|
-| crates/look/icons/design/svg/model/joint_folder.svg | SolidCraft contributors | original icon master (64 grid): the SolidCraft folder with the SolidCraft joint glyph | SolidCraft Brand Licence (LICENSE-BRAND) |
+| crates/look/icons/design/svg/model/joint_folder.svg | Witness contributors | original Witness line icon (64 grid): drawn for this set, or the same tool's drawing from the author's own Witness 3D app | MIT OR Apache-2.0 |

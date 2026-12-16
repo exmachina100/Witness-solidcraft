@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Timeline 2D</title>
-  <circle cx="9.5" cy="32" r="2.4" fill="#8e9faf"/>
-  <circle cx="9.5" cy="53.5" r="2.4" fill="#8e9faf"/>
-  <circle cx="24.5" cy="10.5" r="2.4" fill="#8e9faf"/>
-  <circle cx="24.5" cy="32" r="2.4" fill="#8e9faf"/>
-  <circle cx="39.5" cy="10.5" r="2.4" fill="#8e9faf"/>
-  <circle cx="39.5" cy="53.5" r="2.4" fill="#8e9faf"/>
-  <circle cx="54.5" cy="32" r="2.4" fill="#8e9faf"/>
-  <circle cx="54.5" cy="53.5" r="2.4" fill="#8e9faf"/>
-  <path d="M4 5L15 5L15 16L4 16ZM19 48L30 48L30 59L19 59ZM49 5L60 5L60 16L49 16Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M34 26.5L45 26.5L45 37.5L34 37.5Z" fill="#328bd3" stroke="#328bd3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Timeline 2d</title>
+  <path d="M8 18.67L56 18.67M8 45.33L56 45.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.33 12L24 12L24 25.33L13.33 25.33L13.33 12Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 38.67L42.67 38.67L42.67 52L32 52L32 38.67Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 18.67C34.67 18.67 26.67 45.33 32 45.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

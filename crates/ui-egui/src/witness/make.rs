@@ -2,6 +2,7 @@
 
 use egui::{FontId, Rect, Sense, pos2, vec2};
 use serde_json::{Value, json};
+use cad_values::Vec3;
 use solidcraft_theme::Tokens;
 
 use super::Stage;
@@ -17,6 +18,8 @@ pub(crate) struct State {
     measured: Option<((u64, u64), Measured)>,
     /// The plate chosen, an index into [`PLATES`].
     plate: Option<usize>,
+    /// The view moves to show the whole plate.
+    pub show_plate: bool,
 }
 
 /// What printing asks of a design.
@@ -26,6 +29,8 @@ pub(crate) struct Measured {
     /// The parts whose surface has no gap.
     pub solid: usize,
     pub size: [f64; 3],
+    /// The corner with the smallest coordinates.
+    pub low: [f64; 3],
 }
 
 impl Measured {
@@ -38,6 +43,7 @@ impl Measured {
             parts: bodies.len(),
             solid: bodies.iter().filter(|body| body.get("closed").and_then(Value::as_bool) == Some(true)).count(),
             size: [0, 1, 2].map(|axis| corner("max", axis) - corner("min", axis)),
+            low: [0, 1, 2].map(|axis| corner("min", axis)),
         }
     }
 
@@ -61,16 +67,52 @@ pub(crate) fn measured(app: &mut SolveApp) -> Measured {
     measured
 }
 
+/// The printer's plate under the design, in the camera's frame with Z up: its middle and its side.
+/// Only in the Make stage, once the card has measured the design.
+pub(crate) fn plate(app: &SolveApp) -> Option<(Vec3, f64)> {
+    if !super::plain(app) || super::stage(app) != Stage::Make || app.home.open || app.session.active_sketch.is_some() {
+        return None;
+    }
+    let (of, measured) = app.shell.witness.make.measured.as_ref()?;
+    if *of != (app.session.uid, app.session.revision) || measured.parts == 0 {
+        return None;
+    }
+    let [low, size] = [measured.low, measured.size].map(|[x, y, z]| Vec3::new(x, y, z));
+    let (middle, half) = (app.cam.to_frame(low + size * 0.5), app.cam.to_frame(size * 0.5));
+    let side = PLATES.get(app.shell.witness.make.plate.unwrap_or(2)).copied().unwrap_or(256);
+    // A hair under the design, so that its underside stays in front.
+    Some((Vec3::new(middle.x, middle.y, middle.z - half.z.abs() - 0.1), f64::from(side)))
+}
+
+/// Move the view so that the plate and the design are in it.
+fn frame_plate(app: &mut SolveApp) {
+    let Some((at, side)) = plate(app) else { return };
+    let half = side / 2.0;
+    let mut bounds = solidcraft_engine::geom::Aabb3::EMPTY;
+    for (x, y) in [(-half, -half), (half, -half), (half, half), (-half, half)] {
+        bounds.add(app.cam.from_frame(Vec3::new(at.x + x, at.y + y, at.z)));
+    }
+    if let Some((_, measured)) = &app.shell.witness.make.measured {
+        let [low, size] = [measured.low, measured.size].map(|[x, y, z]| Vec3::new(x, y, z));
+        bounds.add(low);
+        bounds.add(low + size);
+    }
+    app.frame_bounds(bounds);
+}
+
 const ROW: f32 = 28.0;
 
 /// Draw the card, in the Make stage with nothing else open.
 pub(crate) fn show(app: &mut SolveApp, ctx: &egui::Context) {
-    if !super::plain(app) || super::stage(app) != Stage::Make || app.dialog.is_some() || app.home.open || app.session.doc.features.is_empty() {
+    if !super::plain(app) || super::stage(app) != Stage::Make || app.dialog.is_some() || app.shell.witness.sizes.open || app.home.open || app.session.doc.features.is_empty() {
         return;
     }
     let measured = measured(app);
     if measured.parts == 0 {
         return;
+    }
+    if std::mem::take(&mut app.shell.witness.make.show_plate) {
+        frame_plate(app);
     }
     let t = Tokens::get();
     let height = t.space_12 * 2.0 + 22.0 + ROW * 3.0 + t.space_8 + 30.0;
@@ -130,6 +172,7 @@ pub(crate) fn show(app: &mut SolveApp, ctx: &egui::Context) {
     });
     if next_plate {
         app.shell.witness.make.plate = Some((plate + 1) % PLATES.len());
+        app.shell.witness.make.show_plate = true;
     }
     if print {
         app.start("file.send_to_slicer");

@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Point light — source disc and dotted direction stem</title>
-  <circle cx="32" cy="23" r="15" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="23" r="2.125" fill="#34465b"/>
-  <circle cx="32" cy="44" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="51" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="58" r="2.125" fill="#236ead"/>
+  <title>Render light point</title>
+  <circle cx="32" cy="32" r="9.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 8L32 16M32 48L32 56M8 32L16 32M48 32L56 32M14.93 14.93L20.27 20.27M43.73 43.73L49.07 49.07M14.93 49.07L20.27 43.73M43.73 20.27L49.07 14.93" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

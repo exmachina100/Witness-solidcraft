@@ -24,15 +24,13 @@ Read `icons/AGENTS.md` and `icons/STYLE_GUIDE.md` before icon work.
 
 ## Licence
 
-The crate's licence expression is `(MIT OR Apache-2.0) AND LicenseRef-SolidCraft-Brand AND OFL-1.1`,
+The crate's licence expression is `(MIT OR Apache-2.0) AND OFL-1.1`,
 because it ships three kinds of file:
 
 - **Code** (`src/`, `build.rs`, the icon tools in `icons/design/tools/`), the palette and alias
   tables and the built-in themes (`themes/*.json`): MIT OR Apache-2.0, like the rest of SolidCraft.
-- **Interface icon artwork**, the SVG masters in `icons/design/svg/`: the SolidCraft Brand Licence
-  ([LICENSE-BRAND](../../LICENSE-BRAND)), except masters whose row in ATTRIBUTION.md names another
-  licence. Use them as part of SolidCraft; using them in another program needs the maintainers'
-  written permission first. A host that installs the kit with its own icon set uses none of them.
+- **Interface icon artwork**, the SVG masters in `icons/design/svg/`: original Witness drawings,
+  MIT OR Apache-2.0. None of them is SolidCraft's artwork.
 - **IBM Plex faces** (`fonts/`): SIL OFL 1.1, with the licence text beside each (`fonts/*/OFL.txt`).
 
 Every file has a row in the repository's ATTRIBUTION.md naming its licence.

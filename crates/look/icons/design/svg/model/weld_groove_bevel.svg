@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Groove weld: bevel</title>
-  <path d="M6 14L28 14L28 50L6 50Z" fill="#b8c3cf"/>
-  <path d="M6 14L28 14L28 50L6 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M58 14L50 14L30 50L58 50Z" fill="#b8c3cf"/>
-  <path d="M58 14L50 14L30 50L58 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M28 14L50 14L30 50L28 50Z" fill="#328bd3"/>
-  <path d="M28 14L50 14L30 50L28 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld groove bevel</title>
+  <path d="M8 18.67L24 18.67L24 45.33L8 45.33L8 18.67ZM56 18.67L32 18.67L32 45.33L56 45.33L56 18.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 18.67L45.33 18.67L32 45.33L24 45.33L24 18.67Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

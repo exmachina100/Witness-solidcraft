@@ -115,6 +115,7 @@ fn merged_locales() -> Result<(), String> {
         let latin = cyrillic.iter().map(|(id, text)| (id.clone(), Value::String(serbian_latin(text.as_str().unwrap_or_default())))).collect();
         catalogs.entry("sr-Latn".to_string()).or_insert(latin);
     }
+    own_name(&mut catalogs);
     let out = std::path::Path::new(&std::env::var("OUT_DIR").map_err(|e| e.to_string())?).join("locales");
     std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
     numbered_tables(&catalogs, &out)?;
@@ -123,6 +124,23 @@ fn merged_locales() -> Result<(), String> {
         std::fs::write(out.join(format!("{id}.json")), text).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+/// The messages that speak of the SolidCraft project itself, not of this program: its releases, its
+/// community pages, its usage statistics and the team that reads a report. They keep its name.
+const OF_THE_PROJECT: &[&str] = &["update.", "links.", "usage.", "prefs.privacy", "report.kernel_case_note", "workshop.needs_newer"];
+
+/// The program calls itself by its own name (`solidcraft_look::brand::NAME`) in every language,
+/// with the catalogs as the project translates them.
+fn own_name(catalogs: &mut std::collections::BTreeMap<String, serde_json::Map<String, serde_json::Value>>) {
+    for (id, text) in catalogs.values_mut().flatten() {
+        if let serde_json::Value::String(text) = text
+            && text.contains("SolidCraft")
+            && !OF_THE_PROJECT.iter().any(|start| id.starts_with(start))
+        {
+            *text = text.replace("SolidCraft", "Witness");
+        }
+    }
 }
 
 /// Serbian Cyrillic to Serbian Latin (gajica), letter for letter. Anything else (Latin brand

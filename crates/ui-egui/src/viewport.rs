@@ -1632,6 +1632,9 @@ fn sketch_scene_keys(app: &SolveApp, proj: &Proj, model_key: u64) -> (u64, Optio
     // The grid this scene draws follows the view when the preference says so (#1470): turning it
     // on or off redraws even while the camera holds still.
     let hide_grid = active_view(app).hide_grid;
+    let plate = crate::witness::make::plate(app);
+    plate.map(|(at, side)| [at.x, at.y, at.z, side].map(f64::to_bits)).hash(&mut h);
+    let hide_grid = hide_grid || plate.is_some();
     app.ui.show_grid.hash(&mut h);
     hide_grid.hash(&mut h);
     app.preferences.grid_follows_view.hash(&mut h);
@@ -4855,7 +4858,11 @@ pub(crate) fn build_sketch_scene(app: &SolveApp, proj: &Proj) -> GpuScene {
     let sketch_plane = crate::sketch_view::active_sketch(app).and_then(|id| st.sketch(id)).map(|ss| ss.plane).or_else(|| previewed_sketch_plane(app));
     // An open sketch has its grid whatever the Grid switch says, unless the sketch's own Sketch
     // Grid option (Sketch panel) is off (#9147); outside a sketch that option is never off.
-    if (sketch_plane.is_some() || app.ui.show_grid) && !active_view(app).hide_grid {
+    let plate = crate::witness::make::plate(app);
+    if let Some((at, side)) = plate {
+        print_plate(&mut sc, app, at, side, &tk);
+    }
+    if plate.is_none() && (sketch_plane.is_some() || app.ui.show_grid) && !active_view(app).hide_grid {
         let major = grid_step(app.cam.half_height()).1;
         // An open sketch has its grid on its own plane, and so does the plane Create Sketch
         // would take; otherwise the ground plane: XY with Z up, XZ with Y up (laid out in the
@@ -5573,6 +5580,30 @@ pub(crate) fn dashes(pts: &[Vec3], pattern: &[f64], phase: f64) -> Vec<(Vec3, Ve
         }
     }
     out
+}
+
+/// The printer's plate the Make stage stands the design on: a sheet with a line each 10 mm.
+fn print_plate(sc: &mut GpuScene, app: &SolveApp, at: Vec3, side: f64, tk: &Tokens) {
+    let half = side / 2.0;
+    let w = |x: f64, y: f64| app.cam.from_frame(Vec3::new(at.x + x, at.y + y, at.z)).to_f32();
+    // The sheet is drawn over its own lines, so it lets them through.
+    let [r, g, b, _] = c4(tk.field);
+    let sheet = sc.color([r, g, b, 150]);
+    for corners in [[(-half, -half), (half, -half), (half, half)], [(-half, -half), (half, half), (-half, half)]] {
+        for (x, y) in corners {
+            sc.trans_tri(w(x, y), [0.0; 3], sheet);
+        }
+    }
+    let (line, edge) = (sc.color(c4(tk.text_dim)), sc.color(c4(tk.text)));
+    let lines = (side / 10.0).floor().clamp(0.0, 60.0) as i32;
+    for step in 1..lines {
+        let t = f64::from(step) * 10.0 - half;
+        sc.line(w(t, -half), w(t, half), line, 1.0, false);
+        sc.line(w(-half, t), w(half, t), line, 1.0, false);
+    }
+    for [a, b] in [[(-half, -half), (half, -half)], [(half, -half), (half, half)], [(half, half), (-half, half)], [(-half, half), (-half, -half)]] {
+        sc.line(w(a.0, a.1), w(b.0, b.1), edge, 1.6, false);
+    }
 }
 
 /// Colour as straight (unpremultiplied) sRGBA bytes for the GPU.

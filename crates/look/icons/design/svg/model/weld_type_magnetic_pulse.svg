@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: magnetic pulse (look to be decided)</title>
-  <path d="M6 16L58 16L58 26L6 26Z" fill="#b8c3cf"/>
-  <path d="M6 16L58 16L58 26L6 26Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 38L58 38L58 48L6 48Z" fill="#b8c3cf"/>
-  <path d="M6 38L58 38L58 48L6 48Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 26L58 26L58 38L6 38Z" fill="#b8c3cf"/>
-  <path d="M6 26L58 26L58 38L6 38Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M34 24L58 24L58 40L34 40Z" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <title>Weld type magnetic pulse</title>
+  <path d="M8 26.67L56 26.67L56 37.33L8 37.33L8 26.67Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 18.67A16 12 0 0 1 48 18.67M16 45.33A16 12 0 0 0 48 45.33M28 18.67L36 18.67M28 45.33L36 45.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

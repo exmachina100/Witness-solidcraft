@@ -5,13 +5,11 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 Branding and artwork
 
-SolidCraft's branding and artwork are not under MIT OR Apache-2.0: the SolidCraft name, logo, app
-icon and brand kit (assets/branding, assets/icons/app) and the interface icon artwork (the SVG
-masters in crates/look/icons/design/svg) are under the SolidCraft Brand Licence (LICENSE-BRAND).
-They may be used, changed and contributed to as part of SolidCraft; using them in anything else
-needs the maintainers' written permission. All code, including the UI kit, the theme and the
-look's code and built-in themes, is under MIT OR Apache-2.0. Third-party fonts keep their own
-licences.
+This fork is called Witness. It has its own name, mark, app icon, file icons and interface icons,
+which are original and under MIT OR Apache-2.0. SolidCraft's logo, app icon and interface icon
+artwork (LICENSE-BRAND) are not in it. The name SolidCraft is used only for the project this build
+is made from, and in file types, folders and ids that keep designs compatible. Third-party fonts
+keep their own licences.
 
 Third-party material
 

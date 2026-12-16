@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: explosion (look to be decided)</title>
-  <path d="M6 34L58 34L58 50L6 50Z" fill="#b8c3cf"/>
-  <path d="M6 34L58 34L58 50L6 50Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 20L58 20L58 34L6 34Z" fill="#b8c3cf"/>
-  <path d="M6 20L58 20L58 34L6 34Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6 34Q14 28 22 34Q30 40 38 34Q46 28 54 34" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <title>Weld type explosion</title>
+  <path d="M8 45.33L56 45.33L56 56L8 56L8 45.33Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 34.67L56 21.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 5.33L34.13 11.2L40 13.33L34.13 15.47L32 21.33L29.87 15.47L24 13.33L29.87 11.2L32 5.33Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

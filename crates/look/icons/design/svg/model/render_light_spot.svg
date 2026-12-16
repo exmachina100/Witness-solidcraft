@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Spot light — cone source and dotted direction stem</title>
-  <path d="M32 8L49 33Q32 43 15 33Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="44" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="51" r="2.125" fill="#236ead"/>
-  <circle cx="32" cy="58" r="2.125" fill="#236ead"/>
+  <title>Render light spot</title>
+  <path d="M21.33 8L42.67 8L46.67 24L17.33 24L21.33 8Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.33 24L8 53.33M46.67 24L56 53.33M8 53.33L56 53.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

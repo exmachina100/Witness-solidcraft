@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld clashes with a part</title>
-  <path d="M6 10L38 10L38 42L6 42Z" fill="#e2e8ef"/>
-  <path d="M6 10L38 10L38 42L6 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 22L58 22L58 54L26 54Z" fill="#b8c3cf"/>
-  <path d="M26 22L58 22L58 54L26 54Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 22L38 22L38 42L26 42Z" fill="#328bd3"/>
-  <path d="M26 22L38 22L38 42L26 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <title>Weld state clash</title>
+  <path d="M10.67 10.67L10.67 53.33L53.33 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 26.67L37.33 53.33L10.67 53.33L10.67 26.67Z" fill="#b9ddf8" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.33 10.67L53.33 26.67M53.33 10.67L37.33 26.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

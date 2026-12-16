@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Renumber parts</title>
-  <path d="M12 10L39 10Q42 10 42 13L42 51Q42 54 39 54L12 54Q9 54 9 51L9 13Q9 10 12 10Z" fill="#e2e8ef" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M17 22L34 22M17 32L34 32M17 42L34 42" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M50 17L50 47M44 41L50 47L56 41" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <title>Drawing parts renumber</title>
+  <path d="M26.67 16L53.33 16M26.67 32L53.33 32M26.67 48L53.33 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.67 13.33L14.67 10.67L14.67 21.33M10.67 29.33L17.33 29.33L10.67 37.33L17.33 37.33M10.67 44L17.33 44L13.33 48.53C18.67 48.53 18.67 54.67 10.67 53.87" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

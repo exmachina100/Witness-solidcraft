@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Chain dimension</title>
-  <path d="M9 18L9 47M31 18L31 47M55 18L55 47" fill="none" stroke="currentColor" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M9 29L55 29M15 24L9 29L15 34M25 24L31 29L25 34M37 24L31 29L37 34M49 24L55 29L49 34" fill="none" stroke="#236ead" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <title>Drawing dimension chain</title>
+  <path d="M8 13.33L8 50.67M32 13.33L32 50.67M56 13.33L56 50.67" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 32L32 32M32 32L56 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.33 28L8 32L13.33 36M26.67 28L32 32L26.67 36M37.33 28L32 32L37.33 36M50.67 28L56 32L50.67 36" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

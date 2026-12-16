@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Weld type: ultrasonic (look to be decided)</title>
-  <path d="M6 22L46 22L46 32L6 32Z" fill="#b8c3cf"/>
-  <path d="M6 22L46 22L46 32L6 32Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18 32L58 32L58 42L18 42Z" fill="#b8c3cf"/>
-  <path d="M18 32L58 32L58 42L18 42Z" fill="none" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M22 32A10 7 0 1 0 42 32A10 7 0 1 0 22 32Z" fill="none" stroke="#236ead" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <title>Weld type ultrasonic</title>
+  <path d="M8 40L56 40M8 48L56 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 8L40 8L36 32L28 32L24 8Z" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.33 16C9.33 21.33 9.33 26.67 13.33 32M50.67 16C54.67 21.33 54.67 26.67 50.67 32" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

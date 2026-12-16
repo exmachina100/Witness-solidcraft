@@ -1430,6 +1430,54 @@ pub(crate) fn output_child_summary(app: &SolveApp, kind: &str) -> String {
     }
 }
 
+/// The picture's lights, for the Witness layout's Finish card.
+pub(crate) fn lights(app: &SolveApp) -> Vec<solidcraft_engine::schema::render_lights::Light> {
+    light::rows(app).unwrap_or_default()
+}
+
+/// Change the light `id` as its editor does. Only a ray-traced picture has lights, so the picture
+/// becomes one.
+pub(crate) fn change_light(app: &mut SolveApp, id: &str, set: serde_json::Value) -> Result<(), String> {
+    if !real_light(app) {
+        image_host(app, ImageMethod::CpuRaytrace)?;
+        select_image_method(app, ImageMethod::CpuRaytrace);
+    }
+    light::edit(app, "render.lights.set", Some(id), Some(set))
+}
+
+/// Whether the picture is ray traced: with real light, shadows and reflections.
+pub(crate) fn real_light(app: &SolveApp) -> bool {
+    app.render_workspace.view.method != ImageMethod::Raster
+}
+
+/// Whether this build and computer can trace rays.
+pub(crate) fn real_light_available(app: &SolveApp) -> bool {
+    image_host(app, ImageMethod::CpuRaytrace).is_ok()
+}
+
+pub(crate) fn set_real_light(app: &mut SolveApp, on: bool) {
+    if on != real_light(app) {
+        select_image_method(app, if on { ImageMethod::CpuRaytrace } else { ImageMethod::Raster });
+    }
+}
+
+/// The picture's size in pixels.
+pub(crate) fn picture_size(app: &SolveApp) -> (u32, u32) {
+    (app.render_workspace.view.draft.width, app.render_workspace.view.draft.height)
+}
+
+pub(crate) fn set_picture_size(app: &mut SolveApp, width: u32, height: u32) -> Result<(), String> {
+    inspector::apply_size(app, width, height, false)
+}
+
+pub(crate) fn fit_picture(app: &mut SolveApp) -> Result<(), String> {
+    inspector::fit_subject(app)
+}
+
+pub(crate) fn quality(app: &mut SolveApp, ui: &mut egui::Ui) {
+    inspector::quality_choices(app, ui);
+}
+
 pub(crate) fn job_busy(app: &SolveApp) -> bool {
     ribbon::busy(app)
 }
@@ -2794,7 +2842,9 @@ pub(crate) fn host_result_overlays(app: &mut SolveApp, ui: &mut egui::Ui) {
         return;
     };
     crate::viewport::refresh_layout(app, ui.ctx());
+    // The Witness layout's Finish card says it in fewer words.
     if !crate::render_ui::focused(app)
+        && !crate::witness::finish::simple(app)
         && let Some(usable) = app.viewport.layout.as_ref().and_then(|layout| layout.usable.clone())
     {
         let t = Tokens::get();

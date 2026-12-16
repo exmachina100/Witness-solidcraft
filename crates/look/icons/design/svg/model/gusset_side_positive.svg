@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Gusset thickness on positive side of joint plane</title>
-  <path d="M32 16L56 16L56 48L32 48Z" fill="#b9ddf8" stroke="#236ead" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 6L32 58" fill="none" stroke="#6f879c" stroke-width="2.55" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+  <title>Gusset side positive</title>
+  <path d="M8 10.67L8 53.33L56 53.33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42.67 21.33L42.67 53.33M50.67 21.33L50.67 53.33" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.33 10.67L33.33 58.67" fill="none" stroke="#6f879c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
 </svg>

@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Construction line through two points</title>
-  <path d="M8 52L56 12" fill="none" stroke="#236ead" stroke-width="4.25" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
-  <circle cx="20" cy="42" r="5.8" fill="#ffffff"/>
-  <circle cx="20" cy="42" r="3.4" fill="#236ead"/>
-  <circle cx="44" cy="22" r="5.8" fill="#ffffff"/>
-  <circle cx="44" cy="22" r="3.4" fill="#236ead"/>
+  <title>Construction line</title>
+  <path d="M8 53.33L56 10.67" fill="none" stroke="#236ead" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6.5"/>
+  <circle cx="8" cy="53.33" r="4" fill="currentColor"/>
+  <circle cx="56" cy="10.67" r="4" fill="currentColor"/>
 </svg>

@@ -5233,7 +5233,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        assert!(h.widget("About SolidCraft").is_some());
+        assert!(h.widget("About Witness").is_some());
         assert!(h.widget(&version).is_none(), "the Help menu has no version row");
     }
 
@@ -5276,7 +5276,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        let [_, about] = h.widget("About SolidCraft").unwrap();
+        let [_, about] = h.widget("About Witness").unwrap();
         let [_, row] = h.widget(&version).expect("the Help menu lists the version");
         let [_, shortcuts] = h.widget("Keyboard Shortcuts").unwrap();
         assert!(about < row && row < shortcuts, "between About and Keyboard Shortcuts");
@@ -7211,14 +7211,15 @@ mod app_bar_tests {
                                 std::fs::create_dir_all(&dir).unwrap();
                                 image.save(std::path::Path::new(&dir).join(format!("{theme}-{state}-{labeled}.png"))).unwrap();
                             }
-                            for area in [Some(glyph), labeled.then(|| Rect::from_min_max(pos2(glyph.right() + GAP, chip.top()), chip.right_bottom()))]
+                            // The icon's thin lines blend with the chip at their edges; the words reach full ink.
+                            for (near, area) in [Some((48, glyph)), labeled.then(|| (0, Rect::from_min_max(pos2(glyph.right() + GAP, chip.top()), chip.right_bottom())))]
                                 .into_iter()
                                 .flatten()
                             {
                                 assert!(
                                     image
                                         .enumerate_pixels()
-                                        .any(|(x, y, p)| area.contains(pos2(x as f32, y as f32)) && p.0[..3] == t.on_accent.to_array()[..3]),
+                                        .any(|(x, y, p)| area.contains(pos2(x as f32, y as f32)) && (0..3).all(|i| p.0[i].abs_diff(t.on_accent.to_array()[i]) <= near)),
                                     "{theme}/{state}: on_accent ink in {area:?}"
                                 );
                             }

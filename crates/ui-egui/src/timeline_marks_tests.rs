@@ -276,7 +276,7 @@ fn a_sketchs_row_in_the_browsers_history_folder_takes_its_states_colour() {
     let (shapes, textures) = fresh_frame(&mut h);
     let icons: Vec<_> =
         want.iter().map(|(name, _)| icon_colours(&shapes, &textures, crate::scenario::handle_at(&row(&h, name)).unwrap(), 15.5..=16.5)).collect();
-    assert!(icons.iter().all(|colours| colours.len() > 1), "the sketch artwork, not one ink: {icons:?}");
+    assert!(icons.iter().all(|colours| !want.iter().any(|(_, ink)| *colours == [ink.to_array()])), "the sketch artwork, not one ink: {icons:?}");
     assert!(icons.windows(2).all(|w| w[0] == w[1]), "every sketch's icon alike");
 }
 

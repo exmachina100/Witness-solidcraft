@@ -1292,9 +1292,10 @@ fn start_applying(
     let (tx, rx) = std::sync::mpsc::channel();
     let worker = std::thread::Builder::new().name("apply".into());
     // Editor replay and display warm-up share this worker. A rectangular pattern with cut
-    // copies can exhaust the default Windows stack during OK.
-    #[cfg(target_os = "windows")]
-    let worker = worker.stack_size(8 * 1024 * 1024);
+    // copies can exhaust the default Windows stack during OK, and an unoptimised build the
+    // default stack of any system on a plain extrusion.
+    #[cfg(not(target_arch = "wasm32"))]
+    let worker = worker.stack_size(16 * 1024 * 1024);
     let worker = worker.spawn(move || {
         let result = solidcraft_engine::doc::progress::watch(watching.clone(), || {
             let prepared = compute()?;

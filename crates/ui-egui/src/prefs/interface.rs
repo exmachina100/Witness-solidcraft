@@ -280,14 +280,17 @@ pub(super) fn layout(app: &mut SolveApp, ui: &mut egui::Ui) {
                         let locked = app.policy.locks("layout");
                         ui_kit::row(ui, tr!(app, "ui.panel_layout.panel_style"), |ui| {
                             crate::policy::row(ui, locked, |ui| {
-                                let mut selected = usize::from(app.ui.layout == crate::ui_kit::LayoutMode::Docked);
+                                use crate::ui_kit::LayoutMode;
+                                let modes = [LayoutMode::Floating, LayoutMode::Docked, LayoutMode::Witness];
+                                let mut selected = modes.iter().position(|mode| *mode == app.ui.layout).unwrap_or(0);
                                 if ui_kit::segmented(
                                     ui,
                                     &mut selected,
-                                    &[tr!("ui.layout_floating"), tr!("ui.layout_compact")],
+                                    &[tr!("ui.layout_floating"), tr!("ui.layout_compact"), tr!("ui.layout_witness")],
                                     ui_kit::Segments { intrinsic: true, ..Default::default() },
                                 ) {
-                                    let _ = app.run("view.layout", json!({"mode": if selected == 1 { "compact" } else { "floating" }}));
+                                    let mode = modes.get(selected).copied().unwrap_or_default();
+                                    let _ = app.run("view.layout", json!({"mode": mode.id()}));
                                 }
                             });
                         });

@@ -27,6 +27,45 @@ pub fn measure(content: Rect, prefs: &NavigationBar, shown: impl Fn(&Slot) -> bo
     measure_row(content, prefs, shown, label_width, false)
 }
 
+/// The bar `prefs` as a column of icons against the right edge of `content`, from `top` down. The
+/// slots and their order are those of the row; what does not fit goes into More.
+pub fn measure_column(content: Rect, top: f32, prefs: &NavigationBar, shown: impl Fn(&Slot) -> bool) -> BarLayout {
+    let metrics = NavigationMetrics::for_size(prefs.size);
+    let inset = NAV_BORDER + NAV_PADDING;
+    let mut result = BarLayout { rect: Rect::NOTHING, slots: Vec::new(), overflow: Vec::new(), more: Rect::NOTHING, labels: false, values: false };
+    let button = vec2(metrics.icon + NAV_MENU_LEFT + NAV_MENU_GAP + NAV_CHEVRON + NAV_MENU_RIGHT, metrics.button);
+    let width = button.x + 2.0 * inset;
+    let available = content.bottom() - NAV_EDGE - top - 2.0 * inset;
+    if !content.is_finite() || !top.is_finite() || content.width() < width + 2.0 * NAV_EDGE || available < button.y {
+        return result;
+    }
+    let height = |slot: &Slot| if slot.kind == NavigationKind::Separator { NAV_SEPARATOR } else { button.y };
+    let slots: Vec<_> =
+        prefs.slots.iter().take(navigation_bar::MAX_SLOTS).filter_map(|id| navigation_bar::find(id)).filter(|slot| shown(slot)).collect();
+    if slots.is_empty() {
+        return result;
+    }
+    let total = slots.iter().map(|slot| height(slot) + NAV_GAP).sum::<f32>() - NAV_GAP;
+    let room = if total > available { available - button.y - NAV_GAP } else { available };
+    let left = content.right() - NAV_EDGE - width;
+    let mut y = top + inset;
+    for slot in slots {
+        let h = height(slot);
+        if result.overflow.is_empty() && y - top - inset + h <= room {
+            result.slots.push((slot, Rect::from_min_size(pos2(left + inset, y), vec2(button.x, h))));
+            y += h + NAV_GAP;
+        } else {
+            result.overflow.push(slot);
+        }
+    }
+    if !result.overflow.is_empty() {
+        result.more = Rect::from_min_size(pos2(left + inset, y), button);
+        y += button.y + NAV_GAP;
+    }
+    result.rect = Rect::from_min_max(pos2(left, top), pos2(left + width, y - NAV_GAP + inset));
+    result
+}
+
 fn measure_row(content: Rect, prefs: &NavigationBar, shown: impl Fn(&Slot) -> bool, label_width: impl Fn(&Slot) -> f32, editing: bool) -> BarLayout {
     let metrics = NavigationMetrics::for_size(prefs.size);
     let button = prefs.size.points();

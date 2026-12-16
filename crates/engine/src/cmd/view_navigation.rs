@@ -191,7 +191,7 @@ CommandSpec::new("view.render_dock", "Move Render Dock", crate::checked!("view.r
     .output(crate::schema::output_schema_for::<crate::schema::view_navigation::RenderDock>)
     .params("panel: inspector|browser; side: left|right → {panel, side}; Render dock UI preference; headless echo only, no document edits or undo"),
 CommandSpec::new("view.layout", "Workspace layout", crate::checked!("view.layout", layout))
-    .icon("settings").noundo().doc_only().contract(&LAYOUT_CONTRACT).output(output_schema_for::<LayoutResult>).params("mode: floating|compact → validated workspace layout; display only, never opens a dialog"),
+    .icon("settings").noundo().doc_only().contract(&LAYOUT_CONTRACT).output(output_schema_for::<LayoutResult>).params("mode: floating|compact|witness → validated workspace layout; display only, never opens a dialog"),
 CommandSpec::new("view.history_layout", "History layout", crate::checked!("view.history_layout", history_layout))
     .icon("settings").noundo().doc_only().contract(&HISTORY_LAYOUT_CONTRACT).output(output_schema_for::<HistoryLayoutResult>).params("width?: 1..1000000; dock?: bottom|left|under_browser|browser (browser: the history in the browser, no timeline); collapsed?: bool → validated layout request; display only, never opens a dialog"),
 CommandSpec::new("view.graphics_preset", "Graphics Preset", crate::checked!("view.graphics_preset", graphics_preset))
@@ -628,12 +628,12 @@ fn shots_strip(_s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn layout(_s: &mut Session, p: &Value) -> Result<Value> {
-    let mode = p
-        .get("mode")
-        .and_then(Value::as_str)
-        .filter(|mode| matches!(*mode, "floating" | "compact"))
-        .ok_or_else(|| bad("view.layout", "mode must be floating or compact"))?;
-    let mode = if mode == "compact" { LayoutMode::Compact } else { LayoutMode::Floating };
+    let mode = match p.get("mode").and_then(Value::as_str) {
+        Some("floating") => LayoutMode::Floating,
+        Some("compact") => LayoutMode::Compact,
+        Some("witness") => LayoutMode::Witness,
+        _ => return Err(bad("view.layout", "mode must be floating, compact or witness")),
+    };
     typed_reply("view.layout", LayoutResult { mode, param_warnings: Vec::new() })
 }
 
@@ -1807,7 +1807,7 @@ fn history_layout_validates_geometry_without_changing_the_design() {
 fn workspace_layout_validates_modes_without_mutating_the_design() {
     let mut session = Session::default();
     let before = session.doc.to_json();
-    for mode in ["floating", "compact"] {
+    for mode in ["floating", "compact", "witness"] {
         assert_eq!(session.execute("view.layout", &json!({"mode":mode})).unwrap(), json!({"mode":mode}));
     }
     for params in [json!({}), json!({"mode":"wide"}), json!({"mode":true}), json!({"mode":null}), json!({"mode":42})] {

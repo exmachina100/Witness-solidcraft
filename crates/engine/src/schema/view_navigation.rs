@@ -542,18 +542,20 @@ fn camera_required(schema: &mut Schema) {
 pub enum LayoutMode {
     Floating,
     Compact,
+    /// Stages along the top, the steps at the left, the tools of the selection at the bottom.
+    Witness,
 }
 
-reads!(layout_mode -> LayoutMode, "mode must be floating or compact");
+reads!(layout_mode -> LayoutMode, "mode must be floating, compact or witness");
 
-/// `view.layout`: the workspace layout, floating or compact. A display preference the app keeps;
+/// `view.layout`: the workspace layout, floating, compact or witness. A display preference the app keeps;
 /// the design, the camera and the active tool are not changed, and it never opens a dialog.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields, transform = mode_required)]
 pub struct LayoutParams {
     // Optional in the type and required in the schema (`mode_required`): left out, the handler
     // refuses it with its own message.
-    /// `floating` or `compact`.
+    /// `floating`, `compact` or `witness`.
     #[serde(default, deserialize_with = "layout_mode", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "LayoutMode")]
     pub mode: Option<LayoutMode>,

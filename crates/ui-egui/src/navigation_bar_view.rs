@@ -26,6 +26,14 @@ pub(crate) fn measured(app: &SolveApp, ctx: &egui::Context, content: Rect) -> Ba
     let has_sheet = crate::drawing_workspace::active(app) && crate::drawing_sheet_page::active_sheet(app).is_some();
     let shown = |slot: &Slot| shows(slot, caps, own_pick) && (slot.id != SHEET_ZOOM || has_sheet);
     let mut bar = measure(content, &prefs, shown, label_width);
+    if crate::witness::on(app) {
+        // The Witness layout looks at the model from one place: a column below the compass.
+        let top = crate::shell::panel_bounds(app, content).top() + crate::viewport::axis_view_size(crate::view_gizmo::style(app)) + t.space_8;
+        let column = crate::ui_kit::nav_bar_layout::measure_column(content, top, &prefs, shown);
+        if column.rect.is_positive() {
+            bar = column;
+        }
+    }
     let Some(_) = app.universal_panel_frame() else {
         return bar;
     };
@@ -180,7 +188,8 @@ pub(crate) fn show(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect) {
         size: prefs.size,
         edge: prefs.edge,
         idle: prefs.idle,
-        active,
+        // The Witness layout's column is the one place that looks at the model: it never fades.
+        active: active || crate::witness::on(app),
         slots,
         overflow,
         more: measured.more,

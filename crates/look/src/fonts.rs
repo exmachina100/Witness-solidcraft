@@ -14,6 +14,9 @@ use solidcraft_ui_kit::type_face::{BOLD_FAMILY, MEDIUM_FAMILY, SEMIBOLD_FAMILY, 
 pub const PLEX_SANS: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/ibm-plex-sans/IBMPlexSans-Variable.ttf"));
 /// IBM Plex Mono Regular (SIL OFL 1.1, `fonts/ibm-plex-mono/OFL.txt`).
 pub const PLEX_MONO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf"));
+/// JetBrains Mono, variable in weight, Latin characters only (SIL OFL 1.1,
+/// `fonts/jetbrains-mono/OFL.txt`): the interface font of the Witness layout.
+pub const JETBRAINS_MONO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/jetbrains-mono/JetBrainsMono-Variable-Latin.ttf"));
 /// The Plex Sans instances: the font name each is installed under and its weight, in the order of
 /// the kit's sans families (regular, medium, semibold, bold).
 pub const WEIGHTS: [(&str, f32); 4] = [("plex-sans", 400.0), (MEDIUM_FAMILY, 500.0), (SEMIBOLD_FAMILY, 600.0), (BOLD_FAMILY, 700.0)];

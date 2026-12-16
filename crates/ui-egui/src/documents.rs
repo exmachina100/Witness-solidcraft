@@ -4511,6 +4511,20 @@ fn tab_agent(status: crate::agent_chat::tab_status::TabStatus) -> crate::app_bar
     }
 }
 
+/// The view layout this window shows, as the layout menu names it; empty for one of the user's own.
+pub(crate) fn current_layout(app: &SolveApp) -> &'static str {
+    if !app.docs.views.is_tiled() {
+        return "layout.single";
+    }
+    match app.docs.views.tiles().and_then(solidcraft_views::Tiles::preset_kind) {
+        Some(solidcraft_views::Preset::SideBySide) => "layout.side_by_side",
+        Some(solidcraft_views::Preset::Stacked) => "layout.stacked",
+        Some(solidcraft_views::Preset::LargeAndTwo) => "layout.large_and_two",
+        Some(solidcraft_views::Preset::Grid) => "layout.grid",
+        _ => "",
+    }
+}
+
 /// The document tabs in the application bar, from `x0` to `x1` ([`crate::app_bar::tabs`]): click
 /// to switch, × to close, drag to reorder, + for the start page.
 pub fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, r: Rect, x0: f32, x1: f32) {
@@ -4662,17 +4676,7 @@ pub fn tabs(app: &mut SolveApp, ui: &mut egui::Ui, r: Rect, x0: f32, x1: f32) {
         .collect();
     let layout_menu = crate::design_view_ui::layout_menu();
     let view_layout = app.preferences.clear_view_tabs.then(|| crate::design_view_ui::window_layout(app));
-    let layout_current = if app.docs.views.is_tiled() {
-        match app.docs.views.tiles().and_then(solidcraft_views::Tiles::preset_kind) {
-            Some(solidcraft_views::Preset::SideBySide) => "layout.side_by_side",
-            Some(solidcraft_views::Preset::Stacked) => "layout.stacked",
-            Some(solidcraft_views::Preset::LargeAndTwo) => "layout.large_and_two",
-            Some(solidcraft_views::Preset::Grid) => "layout.grid",
-            _ => "",
-        }
-    } else {
-        "layout.single"
-    };
+    let layout_current = current_layout(app);
     let (actions, drop_zones) = {
         let mut strip = crate::app_bar::TabStrip {
             tabs: info

@@ -4880,7 +4880,7 @@ fn press_pull_extrude(d: &Dialog) -> bool {
 
 /// The dialog's title: an extrude opened by Press Pull (the Q shortcut) says PRESS PULL, not
 /// EXTRUDE (#11705).
-fn title_of(d: &Dialog) -> &'static str {
+pub(crate) fn title_of(d: &Dialog) -> &'static str {
     if press_pull_extrude(d) { "PRESS PULL" } else { title(&d.kind) }
 }
 
@@ -7432,8 +7432,16 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let t = Tokens::get();
     let vp = crate::agent_chat::tool_space(app, crate::shell::content_rect(app, app.viewport.rect.unwrap_or_else(|| ctx.content_rect())));
     let placement = crate::shell::editor_space(app, vp);
-    let side = crate::frame::Side::Right;
-    let top = if takes_full_height(&d.kind) {
+    // The Witness layout opens a command as the next step of the list at the left.
+    let (placement, side) = if crate::witness::plain(app) && !takes_full_height(&d.kind) {
+        (crate::witness::dialog_space(app, placement), crate::frame::Side::Left)
+    } else {
+        (placement, crate::frame::Side::Right)
+    };
+    let top = if side == crate::frame::Side::Left {
+        // Level with the first panel beside it.
+        crate::shell::panel_bounds(app, crate::shell::content_rect(app, placement)).top()
+    } else if takes_full_height(&d.kind) {
         crate::shell::content_rect(app, placement).top()
     } else {
         crate::shell::panel_top(app, placement, placement.bottom(), side)

@@ -1542,6 +1542,12 @@ fn ribbon_tabs(app: &mut SolveApp, ui: &mut egui::Ui, row: Rect) -> Option<bool>
 }
 
 pub(crate) fn shell_cards(app: &SolveApp, available: Rect) -> crate::ui_kit::Cards {
+    if crate::witness::plain(app) {
+        let row = crate::witness::row(available);
+        return crate::ui_kit::Cards { workspace: row.tools, ribbon: row.stages, bottom: row.bottom };
+    }
+    // Render, Drawing and a plugin's workspace keep their ribbon below the row of stages.
+    let available = if crate::witness::on(app) { crate::witness::below_row(available) } else { available };
     if crate::render_workspace::active(app) {
         crate::ui_kit::StageBar::cards(available, app.ui.layout)
     } else {
@@ -1651,7 +1657,8 @@ pub fn toolbar(app: &mut SolveApp, ui: &mut egui::Ui) {
     let layout = app.ui.layout;
     let floating = Container::for_layout(layout, Surface::Panel).floating();
     let use_card_bounds = floating || crate::render_workspace::active(app);
-    let folded = tabs_only(app);
+    let (witness, plain) = (crate::witness::on(app), crate::witness::plain(app));
+    let folded = plain || tabs_only(app);
     if !folded {
         app.ui.ribbon_open = false;
     }
@@ -1666,9 +1673,16 @@ pub fn toolbar(app: &mut SolveApp, ui: &mut egui::Ui) {
     let chrome = host.show_edge(ui, ribbon.exact_size(height).show_separator_line(false), frame, |ui| {
         let r = if use_card_bounds { Rect::from_min_max(cards.workspace.min, cards.ribbon.max) } else { frame.outer_rect(ui.max_rect()) };
         let ws = if use_card_bounds { cards.workspace } else { Rect::from_min_size(r.left_top(), vec2(WORKSPACE_WIDTH, height - 1.0)) };
-        tab_click = ribbon_contents(app, ui, RibbonShape { floating, cards, r, ws, folded });
+        if witness {
+            crate::witness::show_row(app, ui, available);
+        }
+        if !plain {
+            tab_click = ribbon_contents(app, ui, RibbonShape { floating, cards, r, ws, folded });
+        }
     });
-    if floating {
+    if plain {
+        // The row draws its own cards.
+    } else if floating {
         let frame = host.frame(ui.ctx(), t.toolbar, crate::frame::Side::Left);
         for card in [cards.workspace, cards.ribbon] {
             Container::paint_inset(ui.painter(), frame.widget_rect(card), frame);

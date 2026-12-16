@@ -26,7 +26,7 @@ enum Answers {
 }
 
 fn answers(app: &SolveApp) -> Option<Answers> {
-    if !app.preferences.view_confirm_corner || app.home.open || crate::render_workspace::active(app) {
+    if !app.preferences.view_confirm_corner || app.home.open || crate::render_workspace::active(app) || crate::witness::plain(app) {
         return None;
     }
     match &app.dialog {

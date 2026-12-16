@@ -563,6 +563,7 @@ pub use solidcraft_ui_kit::window_chrome;
 mod wireframe_silhouettes;
 pub mod worker;
 pub mod workshop;
+pub mod witness;
 pub mod workspace;
 
 use std::sync::mpsc::Receiver;
@@ -2860,10 +2861,10 @@ impl SolveApp {
             }
             // The organization's layout stays; the command changes nothing while a policy sets it.
             if id == "view.layout" && !self.policy.locks("layout") {
-                let layout =
-                    if v.get("mode").and_then(Value::as_str) == Some("compact") { ui_kit::LayoutMode::Docked } else { ui_kit::LayoutMode::Floating };
-                self.preferences.layout = layout;
+                let layout = ui_kit::LayoutMode::from_id(v.get("mode").and_then(Value::as_str).unwrap_or_default());
+                let before = std::mem::replace(&mut self.preferences.layout, layout);
                 self.ui.layout = layout;
+                witness::changed(self, before, layout);
             }
             if matches!(id, "browser.expand_all" | "browser.collapse_all") {
                 let strings = |key: &str| -> Vec<String> {
@@ -3802,7 +3803,11 @@ impl SolveApp {
             return;
         }
         if id == "view.layout" {
-            let mode = if self.ui.layout == ui_kit::LayoutMode::Floating { "compact" } else { "floating" };
+            let mode = match self.ui.layout {
+                ui_kit::LayoutMode::Floating => "compact",
+                ui_kit::LayoutMode::Docked => "witness",
+                ui_kit::LayoutMode::Witness => "floating",
+            };
             let _ = self.run(id, json!({"mode":mode}));
             return;
         }
@@ -6551,6 +6556,7 @@ impl SolveApp {
         // actively receiving identifier-editing input (#24011).
         params_dialog::publish_if_typing(self, ui.ctx());
         self.universal_workspace_ui(ui);
+        witness::tick(self);
         semantic_content::finalize(self, ui.ctx());
         browser::editors(self, ui);
         if render_workspace::active(self) {
@@ -6563,6 +6569,7 @@ impl SolveApp {
         // Before the dialog: a click on the view's OK or Cancel is for this frame's dialog.
         if self.view_windows.child_tool_owner(self.docs.current_tab()).is_none() {
             view_confirm::show(self, ui.ctx());
+            witness::show_hand(self, ui.ctx());
             dialogs::show(self, ui.ctx());
         } else {
             self.viewport.host_confirm = None;

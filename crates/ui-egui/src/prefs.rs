@@ -2366,8 +2366,10 @@ fn ui_font_row(app: &mut SolveApp, ui: &mut egui::Ui) {
     let current = if app.preferences.ui_font.trim().is_empty() { builtin.clone() } else { app.preferences.ui_font.clone() };
     let families = crate::sketch_text::families(ui.ctx());
     let mut values = vec![(String::new(), builtin.clone(), "prefs:font_builtin".to_string())];
+    let bundled = crate::fonts::JETBRAINS_MONO;
+    values.push((bundled.to_owned(), bundled.to_owned(), format!("prefs:font:{bundled}")));
     if let Some(families) = &families {
-        values.extend(families.iter().map(|family| (family.clone(), family.clone(), format!("prefs:font:{family}"))));
+        values.extend(families.iter().filter(|family| *family != bundled).map(|family| (family.clone(), family.clone(), format!("prefs:font:{family}"))));
     }
     let options: Vec<_> = values.iter().map(|(value, label, handle)| ui_kit::SearchOption { value, label, handle: Some(handle) }).collect();
     let chosen = ui_kit::named_control(ui, app.tr_label("Interface font"), |ui| {

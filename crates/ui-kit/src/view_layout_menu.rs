@@ -96,10 +96,16 @@ fn radio(id: &str, label: &str, icon: &str, selected: bool) -> crate::Item {
 
 /// The view layout switcher is a normal shared command menu, described only by rows.
 pub(crate) fn definition(strip: &TabStrip<'_>, data: &LayoutMenu) -> Vec<crate::Item> {
+    rows(strip.layout_menu, strip.layout_current, strip.layout_fill, data)
+}
+
+/// The same rows for a menu outside the tab strip: `menu` is the host's layouts and fills,
+/// `current` the layout shown and `fill` what an empty cell shows.
+pub fn rows(menu: &[crate::Item], current: &str, fill: &str, data: &LayoutMenu) -> Vec<crate::Item> {
     let flags = sections(data);
     let mut rows = vec![crate::Item::heading(&data.text.heading)];
-    for row in strip.layout_menu.iter().filter(|row| !row.is_heading() && row.id.starts_with("layout.")) {
-        let mut entry = radio(&row.id, tr_label(&row.label), "", row.id == strip.layout_current);
+    for row in menu.iter().filter(|row| !row.is_heading() && row.id.starts_with("layout.")) {
+        let mut entry = radio(&row.id, tr_label(&row.label), "", row.id == current);
         let layout = row.id.to_owned();
         entry.icon = crate::ItemIcon::paint(move |p, r, opacity| {
             paint_layout_glyph(p, r, &layout, Tokens::get().text_dim.gamma_multiply(opacity));
@@ -109,11 +115,10 @@ pub(crate) fn definition(strip: &TabStrip<'_>, data: &LayoutMenu) -> Vec<crate::
     if flags.equal {
         rows.push(item("layout.equal", &data.text.equal, ""));
     }
-    let fills = strip
-        .layout_menu
+    let fills = menu
         .iter()
         .filter(|row| row.id.starts_with("fill."))
-        .map(|row| radio(&row.id, tr_label(&row.label), "", row.id == strip.layout_fill))
+        .map(|row| radio(&row.id, tr_label(&row.label), "", row.id == fill))
         .collect();
     rows.push(crate::Item::submenu("layout.fill", &data.text.new_cells, "", fills));
     if flags.windows {

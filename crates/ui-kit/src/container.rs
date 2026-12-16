@@ -595,9 +595,35 @@ pub enum LayoutMode {
     Floating,
     #[serde(rename = "compact", alias = "docked")]
     Docked,
+    /// Stages along the top, the steps at the left, the tools of the selection at the bottom.
+    /// Its cards float as in [`Self::Floating`].
+    Witness,
 }
 
 impl LayoutMode {
+    /// The name `view.layout`, the saved preference and the `Layout` policy use.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Floating => "floating",
+            Self::Docked => "compact",
+            Self::Witness => "witness",
+        }
+    }
+
+    /// The layout `id` names; any other name is the default.
+    pub fn from_id(id: &str) -> Self {
+        match id {
+            "compact" => Self::Docked,
+            "witness" => Self::Witness,
+            _ => Self::Floating,
+        }
+    }
+
+    /// Cards with a gap round them, rather than surfaces that meet the window's edge.
+    pub fn floats(self) -> bool {
+        self != Self::Docked
+    }
+
     pub fn publish(self, ctx: &egui::Context) {
         ctx.data_mut(|data| data.insert_temp(egui::Id::unique("sc_container_layout"), self));
     }
@@ -820,7 +846,7 @@ impl Container {
 
     /// Shell-owned placement policy, shared by current and future adaptive panels.
     pub fn floating(self) -> bool {
-        matches!(self.surface, Surface::Panel | Surface::Feature | Surface::Palette | Surface::Chrome) && self.layout == LayoutMode::Floating
+        matches!(self.surface, Surface::Panel | Surface::Feature | Surface::Palette | Surface::Chrome) && self.layout.floats()
     }
 
     /// Separation between adaptive workspace surfaces; compact surfaces meet their edge.

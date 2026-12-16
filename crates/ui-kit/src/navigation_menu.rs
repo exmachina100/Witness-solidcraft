@@ -24,14 +24,21 @@ pub fn navigation_tooltip(response: &Response, along: Rect, edge: NavigationEdge
         return;
     }
     let t = Tokens::get();
+    // A bar that stands against the right edge of the view has its tips at its left.
+    let column = along.height() > along.width();
     let frame =
         egui::Frame::NONE.fill(t.nav_tip).corner_radius(t.control_radius).inner_margin(egui::Margin::symmetric(t.space_8 as i8, NAV_POPUP_PADDING));
     Container::new(ctx, Surface::Popup)
         .area(response.id.with("nav_tooltip"))
         .order(egui::Order::Tooltip)
         .interactable(false)
-        .pivot(if edge == NavigationEdge::Top { Align2::CENTER_TOP } else { Align2::CENTER_BOTTOM })
+        .pivot(match edge {
+            _ if column => Align2::RIGHT_CENTER,
+            NavigationEdge::Top => Align2::CENTER_TOP,
+            NavigationEdge::Bottom => Align2::CENTER_BOTTOM,
+        })
         .fixed_pos(match edge {
+            _ if column => pos2(along.left() - NAV_POPUP_GAP, response.rect.center().y),
             NavigationEdge::Bottom => pos2(response.rect.center().x, along.top() - NAV_POPUP_GAP),
             NavigationEdge::Top => pos2(response.rect.center().x, along.bottom() + NAV_POPUP_GAP),
         })

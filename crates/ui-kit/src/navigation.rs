@@ -237,6 +237,11 @@ pub fn navigation_button_editable(ui: &mut Ui, rect: Rect, button: NavigationBut
 
 pub fn navigation_separator(ui: &Ui, rect: Rect) {
     let t = Tokens::get();
+    if rect.width() > rect.height() {
+        // Between the slots of a column.
+        ui.painter().hline(rect.x_range().shrink(t.space_4), rect.center().y, egui::Stroke::new(NAV_BORDER, t.control_border));
+        return;
+    }
     ui.painter().vline(
         rect.center().x,
         rect.center().y - NAV_SEPARATOR_HEIGHT / 2.0..=rect.center().y + NAV_SEPARATOR_HEIGHT / 2.0,

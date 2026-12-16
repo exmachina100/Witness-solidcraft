@@ -22,6 +22,8 @@ pub(crate) struct State {
     pub content: Option<Rect>,
     /// The status bar along the window's bottom edge, while it is shown (#7243).
     pub status_bar: Option<Rect>,
+    /// The Witness layout's state (`witness.rs`).
+    pub witness: crate::witness::State,
 }
 
 /// Register the actual card, so fitting and pointer shielding use the same rectangle.
@@ -132,6 +134,7 @@ fn occluding_rects(app: &SolveApp, fitting: bool, input: bool, include_confirm: 
     rects.extend(app.shell.workspace_panels.iter().filter(|(id, _)| !fitting || **id != "render:selection").map(|(_, rect)| *rect));
     rects.extend(crate::drawing_workspace::covered_rects(app));
     rects.extend(app.shell.cards.iter().copied());
+    rects.extend(app.shell.witness.hand);
     if !fitting {
         rects.extend(app.shell.ribbon_overlay);
         rects.extend(app.shell.top_bar_overlays.into_iter().flatten());

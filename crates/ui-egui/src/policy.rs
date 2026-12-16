@@ -86,7 +86,7 @@ const SAVED_MODEL_COMPRESSIONS: &[&str] = &["fastest", "balanced", "smallest"];
 /// `DxfOrigin`: the zero point of Export Current View as DXF.
 const DXF_ORIGINS: &[&str] = &["target", "origin"];
 /// `Layout`: the workspace layouts (Preferences › Interface › Panel style).
-const LAYOUTS: &[&str] = &["floating", "compact"];
+const LAYOUTS: &[&str] = &["floating", "compact", "witness"];
 /// `Slicer`: the slicer Send to Slicer uses, a known slicer or EasyPrint (in the engine's order).
 const SLICERS: &[&str] = &[
     "prusa",
@@ -534,7 +534,7 @@ fn set(p: &mut crate::prefs::Prefs, pref: &str, setting: &Setting) {
         ("default_units", Setting::Text(text)) => p.default_units.clone_from(text),
         ("language", Setting::Text(text)) => p.language.clone_from(text),
         ("layout", Setting::Text(text)) => {
-            p.layout = if text == "compact" { crate::ui_kit::LayoutMode::Docked } else { crate::ui_kit::LayoutMode::Floating };
+            p.layout = crate::ui_kit::LayoutMode::from_id(text);
         }
         ("reopen_designs", Setting::Switch(on)) => p.reopen_designs = *on,
         ("ribbon_labels", Setting::Switch(on)) => p.ribbon_labels = *on,
@@ -561,10 +561,7 @@ fn set(p: &mut crate::prefs::Prefs, pref: &str, setting: &Setting) {
 
 /// The id of `layout`, as `ui.prefs` and the `Layout` policy name it.
 fn layout_id(layout: crate::ui_kit::LayoutMode) -> &'static str {
-    match layout {
-        crate::ui_kit::LayoutMode::Floating => "floating",
-        crate::ui_kit::LayoutMode::Docked => "compact",
-    }
+    layout.id()
 }
 
 /// What the administrator set. The default is an unmanaged computer.

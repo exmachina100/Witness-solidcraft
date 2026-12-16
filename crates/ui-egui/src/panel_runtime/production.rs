@@ -277,6 +277,14 @@ impl Product {
             return crate::sketch_palette::shared_presentation(app).unwrap_or_else(|| self.empty_presentation());
         }
         let mut presentation = self.empty_presentation();
+        if crate::witness::plain(app) {
+            // The layout's plain names: what the design is made of, and the steps that made it.
+            match self {
+                Self::Browser => presentation.title = tr!(app, "witness.panel.parts").into(),
+                Self::History => presentation.title = tr!(app, "witness.panel.steps").into(),
+                _ => {}
+            }
+        }
         if self == Self::Assistant {
             let waiting = app.agent_chat.waiting();
             let state = app.agent_chat.state();

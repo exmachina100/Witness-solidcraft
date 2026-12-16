@@ -209,6 +209,9 @@ macro_rules! layout_preferences {
             /// every move step renders a frame, as before. Passed to winit at once, no restart
             /// ([`WINDOWS_SMOOTH_WINDOW_DRAG_AVAILABLE`]).
             windows_smooth_window_drag: bool = false, PAGE_LAYOUT;
+            /// What taking up the Witness layout changed from its default (`witness.rs`), so leaving the
+            /// layout puts back only that.
+            witness_applied: Vec<String> = Vec::new(), PAGE_LAYOUT;
             /// Focused views choose the workspace; the switcher focuses a recent matching view.
             /// Off retains the workspace switcher's independent, legacy behaviour.
             workspace_follows_view: bool = true, PAGE_LAYOUT => check_id("prefs.workspace_follows_view");

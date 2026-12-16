@@ -15,6 +15,7 @@ pub mod app_bar_items;
 pub mod app_bar_layout;
 pub mod blur;
 pub mod browser;
+pub mod dock;
 pub mod frame;
 pub mod history_bar;
 pub mod hole_figure;

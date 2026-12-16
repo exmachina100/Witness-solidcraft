@@ -1777,9 +1777,15 @@ impl crate::SolveApp {
             None
         };
         let cards = if !self.embedded {
+            let full = placement;
             let cards = crate::toolbar::shell_cards(self, placement);
             placement.min.y = cards.bottom.min(placement.bottom()).max(placement.top());
-            vec![cards.workspace, cards.ribbon]
+            if crate::witness::on(self) {
+                let row = crate::witness::row(full);
+                if crate::witness::plain(self) { row.covered() } else { row.cards().into_iter().chain([cards.workspace, cards.ribbon]).collect() }
+            } else {
+                vec![cards.workspace, cards.ribbon]
+            }
         } else {
             Vec::new()
         };

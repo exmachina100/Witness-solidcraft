@@ -42,12 +42,24 @@ pub fn setup_bundled_fonts(ctx: &egui::Context) {
     install(ctx, look::definitions());
 }
 
+/// The bundled monospace face of the Witness layout, by the name the preference keeps.
+pub const JETBRAINS_MONO: &str = "JetBrains Mono";
+
+fn jetbrains_mono(weight: f32) -> egui::FontData {
+    let mut data = egui::FontData::from_static(look::JETBRAINS_MONO);
+    data.tweak.coords = egui::epaint::text::VariationCoords::new([(b"wght", weight)]);
+    data
+}
+
 /// The interface font a preference names (#1290): an installed family, a font file, or the
 /// sketch text's built-in family. `None` for the default (empty) or a font that can't be read.
 pub fn ui_font(name: &str) -> Option<egui::FontData> {
     let name = name.trim();
     if name.is_empty() {
         return None;
+    }
+    if name == JETBRAINS_MONO {
+        return Some(jetbrains_mono(400.0));
     }
     let data = solidcraft_engine::sketch::font_data(Some(name)).ok()?;
     ttf_parser::Face::parse(data.bytes(), data.index).ok()?;
@@ -130,6 +142,9 @@ fn family_and_weight(path: &std::path::Path) -> Option<(String, u16)> {
 /// semibold and bold families; `None` keeps the chosen face. Never a lighter face.
 #[cfg(not(target_arch = "wasm32"))]
 fn heavier_faces(name: &str) -> [Option<Arc<egui::FontData>>; 3] {
+    if name.trim() == JETBRAINS_MONO {
+        return [500.0, 600.0, 700.0].map(|weight| Some(Arc::new(jetbrains_mono(weight))));
+    }
     let mut faces = [None, None, None];
     let Some(chosen) = solidcraft_engine::sketch::font_file_path(name) else { return faces };
     let Some((family, weight)) = family_and_weight(&chosen) else { return faces };

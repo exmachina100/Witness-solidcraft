@@ -9,13 +9,18 @@
 
 use crate::ui_kit::BackingTooltipExt as _;
 use crate::ui_kit::dock::{self, DockButton, DockKind};
-use crate::ui_kit::{Action, Container, Item, LayoutMode, Surface};
+use crate::ui_kit::{Container, Item, LayoutMode, Surface};
 use egui::{Rect, Sense, pos2, vec2};
 use serde_json::json;
-use solidcraft_engine::Sel;
 use solidcraft_theme::Tokens;
 
 use crate::SolveApp;
+
+pub(crate) mod hand;
+pub(crate) mod make;
+pub(crate) mod steps;
+
+pub(crate) use hand::show as show_hand;
 
 /// What the layout keeps between frames.
 #[derive(Default)]
@@ -28,6 +33,12 @@ pub(crate) struct State {
     dock: Option<&'static str>,
     /// The view layout menu is open.
     views_open: bool,
+    /// The list of steps, as it was last drawn.
+    pub steps: steps::State,
+    /// What the Make stage knows of the design.
+    pub make: make::State,
+    /// Extrude starts when the sketch is finished.
+    pull: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -88,14 +99,10 @@ pub(crate) fn on(app: &SolveApp) -> bool {
     app.ui.layout == LayoutMode::Witness && !app.embedded && !app.view_windows.is_child()
 }
 
-/// Whether the model is in front: Render, Drawing and a plugin's workspace keep the ribbon, with
-/// all of their tools, below the row of stages.
+/// Whether the model is in front, in Render too: the bar has the tools and All tools the rest.
+/// Drawing and a plugin's workspace keep their ribbon below the row of stages.
 pub(crate) fn plain(app: &SolveApp) -> bool {
-    on(app)
-        && !crate::render_workspace::active(app)
-        && !crate::drawing_workspace::active(app)
-        && !crate::workspace::sheet_scope(app)
-        && crate::plugin_workspaces::active_id(app).is_none()
+    on(app) && !crate::drawing_workspace::active(app) && !crate::workspace::sheet_scope(app) && crate::plugin_workspaces::active_id(app).is_none()
 }
 
 /// Where the user is.
@@ -283,7 +290,7 @@ pub(crate) fn show_row(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect) {
             selected: stage == current,
             ..Default::default()
         };
-        if button.show_stage(ui, at).backing_on_hover_text(stage.tip()).clicked() {
+        if button.show_stage(ui, at.shrink2(vec2(5.0, 0.0))).backing_on_hover_text(stage.tip()).clicked() {
             chosen = Some(stage);
         }
     }
@@ -378,403 +385,6 @@ fn view_items(app: &SolveApp, current: &str) -> Vec<Item> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The bar at the bottom of the view
-// ---------------------------------------------------------------------------------------------
-
-/// The most tools the bar shows; the rest are one click away in its menu.
-const MOST_TOOLS: usize = 8;
-const HAND_PADDING: f32 = 5.0;
-
-/// The first tools of an empty design.
-const START: &[&str] = &["sketch.create", "solid.box", "solid.cylinder", "solid.sphere", "file.insert_step", "file.insert_mesh", "canvas.insert"];
-const SHAPE: &[&str] =
-    &["sketch.create", "solid.extrude", "solid.revolve", "solid.hole", "solid.fillet", "solid.shell", "solid.combine", "solid.move"];
-const DRAW: &[&str] = &[
-    "sketch.line",
-    "sketch.rectangle.two_point",
-    "sketch.circle.center",
-    "sketch.arc.three_point",
-    "sketch.dimension",
-    "sketch.trim",
-    "sketch.offset",
-    "sketch.mirror",
-];
-const ASSEMBLE: &[&str] = &[
-    "component.insert_design",
-    "component.create",
-    "parts.library",
-    "joint.create",
-    "joint.drive",
-    "explode.create",
-    "motion.study",
-    "inspect.interference",
-];
-const MAKE: &[&str] =
-    &["file.send_to_slicer", "file.save_mesh", "file.export", "drawing.create", "sheet.flat_pattern", "inspect.overhang", "assembly.bom"];
-/// The order in which the tools that take the selection are offered; the others follow in the
-/// ribbon's order.
-const FIRST: &[&str] = &[
-    "solid.press_pull",
-    "solid.extrude",
-    "solid.fillet",
-    "solid.chamfer",
-    "solid.revolve",
-    "solid.shell",
-    "solid.hole",
-    "sketch.create",
-    "solid.move",
-    "joint.create",
-    "solid.combine",
-    "solid.mirror",
-    "solid.draft",
-    "solid.thread",
-    "sketch.dimension",
-    "appearance.assign",
-    "inspect.measure",
-];
-
-/// The plain name of a command, where the layout has one. The command's own name stays below it.
-pub(crate) fn plain_name(id: &str) -> Option<&'static str> {
-    Some(match id {
-        "sketch.create" => tr!("witness.tool.draw"),
-        "solid.extrude" => tr!("witness.tool.pull_up"),
-        "solid.press_pull" => tr!("witness.tool.push_pull"),
-        "solid.revolve" => tr!("witness.tool.spin"),
-        "solid.hole" => tr!("witness.tool.drill"),
-        "solid.fillet" => tr!("witness.tool.round"),
-        "solid.chamfer" => tr!("witness.tool.bevel"),
-        "solid.shell" => tr!("witness.tool.hollow"),
-        "solid.combine" => tr!("witness.tool.join"),
-        "solid.move" => tr!("witness.tool.move"),
-        "solid.draft" => tr!("witness.tool.taper"),
-        "sketch.dimension" => tr!("witness.tool.size"),
-        "sketch.rectangle.two_point" => tr!("witness.tool.rectangle"),
-        "sketch.circle.center" => tr!("witness.tool.circle"),
-        "sketch.arc.three_point" => tr!("witness.tool.arc"),
-        "joint.create" => tr!("witness.tool.connect"),
-        "joint.drive" => tr!("witness.tool.try_motion"),
-        "explode.create" => tr!("witness.tool.explode"),
-        "motion.study" => tr!("witness.tool.animate"),
-        "inspect.interference" => tr!("witness.tool.find_clashes"),
-        "component.insert_design" => tr!("witness.tool.add_part"),
-        "component.create" => tr!("witness.tool.new_part"),
-        "parts.library" => tr!("witness.tool.screws"),
-        "file.send_to_slicer" => tr!("witness.tool.print"),
-        "file.save_mesh" => tr!("witness.tool.mesh_file"),
-        "file.export" => tr!("witness.tool.cad_file"),
-        "drawing.create" => tr!("witness.tool.drawing"),
-        "sheet.flat_pattern" => tr!("witness.tool.unfold"),
-        "inspect.overhang" => tr!("witness.tool.check_print"),
-        "assembly.bom" => tr!("witness.tool.parts_list"),
-        "file.insert_step" => tr!("witness.tool.open_cad"),
-        "file.insert_mesh" => tr!("witness.tool.open_mesh"),
-        "canvas.insert" => tr!("witness.tool.photo"),
-        "appearance.assign" => tr!("witness.tool.material"),
-        _ => return None,
-    })
-}
-
-/// What the bar shows.
-struct Hand {
-    /// What is in the hand: the selection, or the tool that runs.
-    chip: Option<String>,
-    /// A click on the chip puts the selection down.
-    clears: bool,
-    tools: Vec<Item>,
-    /// More tools take the selection than the bar shows.
-    more: bool,
-    answers: Vec<(Answer, String, bool)>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Answer {
-    /// The open dialog's own buttons.
-    Dialog(Action),
-    /// Put the sketch tool down, with what it drew.
-    FinishTool,
-    FinishSketch,
-    CancelSketch,
-}
-
-impl Answer {
-    fn key(self) -> &'static str {
-        match self {
-            Self::Dialog(Action::Ok) | Self::FinishTool | Self::FinishSketch => "done",
-            _ => "cancel",
-        }
-    }
-    fn primary(self) -> bool {
-        self.key() == "done"
-    }
-}
-
-fn items_of(app: &SolveApp, ids: &[&str]) -> Vec<Item> {
-    ids.iter()
-        .filter_map(|id| solidcraft_engine::find_command(id))
-        .filter(|spec| spec.planned.is_none())
-        .map(|spec| {
-            let mut item = crate::context_menu::cmd(app, spec.id, spec.label);
-            item.tip = spec.info(&app.session).disabled_reason;
-            item
-        })
-        .collect()
-}
-
-/// What is selected, in words: "Edges: 3".
-fn selection_words(selection: &[Sel]) -> Option<String> {
-    let first = selection.first()?;
-    let count = selection.len().to_string();
-    let same = selection.iter().all(|sel| std::mem::discriminant(sel) == std::mem::discriminant(first));
-    Some(match first {
-        Sel::Face { .. } if same => tr!("witness.selected.faces", count = &count),
-        Sel::Edge { .. } if same => tr!("witness.selected.edges", count = &count),
-        Sel::Body { .. } if same => tr!("witness.selected.bodies", count = &count),
-        Sel::Occurrence { .. } if same => tr!("witness.selected.parts", count = &count),
-        Sel::SketchCurve { .. } if same => tr!("witness.selected.lines", count = &count),
-        Sel::SketchPoint { .. } if same => tr!("witness.selected.points", count = &count),
-        Sel::Profile { .. } if same => tr!("witness.selected.areas", count = &count),
-        _ => tr!("witness.selected.items", count = &count),
-    })
-}
-
-/// The tools of the stage the user is in, with nothing selected.
-fn stage_tools(app: &SolveApp) -> &'static [&'static str] {
-    match stage(app) {
-        Stage::Draw => DRAW,
-        Stage::Assemble => ASSEMBLE,
-        Stage::Make => MAKE,
-        _ if app.session.doc.features.is_empty() => START,
-        _ => SHAPE,
-    }
-}
-
-fn hand_of(app: &SolveApp) -> Option<Hand> {
-    let none = || Hand { chip: None, clears: false, tools: Vec::new(), more: false, answers: Vec::new() };
-    if let Some(dialog) = &app.dialog {
-        if !crate::dialogs::corner_confirms(dialog) {
-            return None;
-        }
-        let (ok, cancel) = crate::dialogs::action_labels(&dialog.kind);
-        let placing = matches!(dialog.kind, crate::dialogs::Kind::Sketch);
-        let chip = if placing {
-            tr!("witness.pick_plane").to_owned()
-        } else {
-            {
-                let title = solidcraft_ui_text::tr_label(crate::dialogs::title_of(dialog));
-                if title.chars().any(char::is_lowercase) { title.to_owned() } else { crate::workspace::word_cased(title) }
-            }
-        };
-        let mut answers = vec![(Answer::Dialog(Action::Cancel), solidcraft_ui_text::tr_label(cancel).to_owned(), true)];
-        if !ok.is_empty() && !placing {
-            let label = if ok == "OK" { tr!("witness.done") } else { solidcraft_ui_text::tr_label(ok) };
-            answers.push((Answer::Dialog(Action::Ok), label.to_owned(), app.viewport.corner_ok));
-        }
-        return Some(Hand { chip: Some(chip), answers, ..none() });
-    }
-    let sketching = app.session.active_sketch.is_some();
-    if let Some(tool) = &app.tool {
-        let name =
-            solidcraft_engine::find_command(tool.cmd).map_or_else(String::new, |spec| solidcraft_ui_text::tr_command(spec.id, spec.label).to_owned());
-        let tools = if sketching { items_of(app, DRAW) } else { Vec::new() };
-        return Some(Hand { chip: Some(name), tools, answers: vec![(Answer::FinishTool, tr!("witness.done").to_owned(), true)], ..none() });
-    }
-    let answers = if sketching {
-        let enabled = |id: &str| solidcraft_engine::find_command(id).is_some_and(|spec| spec.info(&app.session).enabled);
-        vec![
-            (Answer::CancelSketch, solidcraft_ui_text::tr_label("Cancel").to_owned(), enabled("sketch.cancel")),
-            (Answer::FinishSketch, tr!("witness.finish_drawing").to_owned(), enabled("sketch.finish")),
-        ]
-    } else {
-        Vec::new()
-    };
-    if let Some(chip) = selection_words(&app.session.selection) {
-        let mut tools = crate::quick_menu::fitting(app);
-        tools.sort_by_key(|item| FIRST.iter().position(|id| *id == item.id).unwrap_or(FIRST.len()));
-        if tools.is_empty() {
-            // Nothing takes just this: the tools of the stage stay, and ask for what they need.
-            tools = items_of(app, stage_tools(app));
-        }
-        let more = tools.len() > MOST_TOOLS;
-        tools.truncate(MOST_TOOLS);
-        return Some(Hand { chip: Some(chip), clears: true, tools, more, answers });
-    }
-    Some(Hand { tools: items_of(app, stage_tools(app)), answers, ..none() })
-}
-
-/// Draw the bar, and start or answer what is clicked. Before `dialogs::show`: an answer is for the
-/// dialog of this frame, as the view's corner pair is.
-pub(crate) fn show_hand(app: &mut SolveApp, ctx: &egui::Context) {
-    app.shell.witness.hand = None;
-    if !plain(app) || app.home.open {
-        return;
-    }
-    let (Some(hand), Some(content)) = (hand_of(app), app.shell.content) else { return };
-    let t = Tokens::get();
-    // The free space without the bar itself: it was set aside above.
-    let Ok(region) = crate::viewport::control_region(app, content) else { return };
-    let free = crate::shell::workspace_content(app, content);
-    let chip = hand.chip.as_deref().map(|label| DockButton {
-        key: "chip",
-        icon: if hand.clears { "close" } else { "" },
-        label,
-        enabled: hand.clears,
-        kind: if hand.clears { DockKind::Plain } else { DockKind::Name },
-        ..Default::default()
-    });
-    let answers: Vec<_> = hand
-        .answers
-        .iter()
-        .map(|(answer, label, enabled)| DockButton {
-            key: answer.key(),
-            icon: if answer.primary() { "finish" } else { "" },
-            label,
-            enabled: *enabled,
-            kind: if answer.primary() { DockKind::Primary } else { DockKind::Plain },
-            ..Default::default()
-        })
-        .collect();
-    let names: Vec<(String, String)> = hand
-        .tools
-        .iter()
-        .map(|item| match plain_name(&item.id) {
-            Some(name) if name != item.label => (name.to_owned(), item.label.clone()),
-            _ => (item.label.clone(), item.shortcut.clone()),
-        })
-        .collect();
-    let running = app.tool.as_ref().map(|tool| tool.cmd.to_owned());
-    let tools: Vec<_> = hand
-        .tools
-        .iter()
-        .zip(&names)
-        .map(|(item, (label, hint))| DockButton {
-            key: &item.id,
-            icon: &item.icon,
-            label,
-            hint,
-            enabled: item.enabled,
-            selected: running.as_deref() == Some(item.id.as_str()),
-            kind: DockKind::Tool,
-        })
-        .collect();
-    let gap = t.space_4;
-    let wide = |buttons: &[DockButton<'_>]| buttons.iter().map(|b| b.width(ctx) + gap).sum::<f32>();
-    let more_width = 34.0 + gap;
-    let mut shown = tools.len();
-    let room = (free.width() - 2.0 * t.space_12).max(0.0);
-    let width_of = |shown: usize| {
-        let more = if hand.more || shown < tools.len() { more_width } else { 0.0 };
-        chip.as_ref().map_or(0.0, |c| c.width(ctx) + gap) + wide(tools.get(..shown).unwrap_or_default()) + more + wide(&answers) - gap
-            + 2.0 * HAND_PADDING
-    };
-    while shown > 0 && width_of(shown) > room {
-        shown -= 1;
-    }
-    let height = if tools.is_empty() { dock::STAGE_HEIGHT } else { dock::TOOL_HEIGHT } + 2.0 * HAND_PADDING;
-    let size = vec2(width_of(shown), height);
-    let wanted = solidcraft_engine::panels::Point { x: free.center().x, y: free.bottom() - height / 2.0 - t.space_12 };
-    let Some(rect) = region
-        .place_footprint(solidcraft_engine::panels::Size { width: size.x, height: size.y }, wanted, t.space_4)
-        .map(crate::panel_runtime::egui_rect)
-    else {
-        return;
-    };
-    app.shell.witness.hand = Some(rect);
-    crate::scenario::publish_rect("witness:hand", rect);
-    let container = Container::new(ctx, Surface::Panel);
-    let frame = container.frame(ctx, t.overlay, crate::frame::Side::Right);
-    let (mut started, mut answered, mut cleared, mut more) = (None, None, false, None);
-    container.area(egui::Id::unique("sc_witness_hand")).order(egui::Order::Middle).fixed_pos(rect.min).fade_in(false).show(ctx, |ui| {
-        let (outer, _) = ui.allocate_exact_size(rect.size(), Sense::click());
-        Container::paint_frame(ui.painter(), frame, outer);
-        let inner = outer.shrink(HAND_PADDING);
-        let mut x = inner.left();
-        let mut next = |width: f32, height: f32| {
-            let at = Rect::from_center_size(pos2(x + width / 2.0, inner.center().y), vec2(width, height));
-            x += width + gap;
-            at
-        };
-        if let Some(chip) = &chip {
-            let at = next(chip.width(ctx), dock::STAGE_HEIGHT);
-            crate::scenario::publish_target("witness:hand:chip", at);
-            // A name, not a button, unless it puts the selection down.
-            let shown = DockButton { enabled: true, ..*chip };
-            let response = ui.add_enabled_ui(hand.clears, |ui| {
-                ui.set_opacity(1.0);
-                shown.show(ui, at)
-            });
-            if hand.clears && response.inner.backing_on_hover_text(tr!("witness.clear_selection")).clicked() {
-                cleared = true;
-            }
-        }
-        for ((button, item), (_, hint)) in tools.iter().zip(&hand.tools).zip(&names).take(shown) {
-            let at = next(button.width(ctx), dock::TOOL_HEIGHT);
-            crate::scenario::publish_target(&format!("witness:hand:{}", item.id), at);
-            let mut tip = item.label.clone();
-            if !item.shortcut.is_empty() && *hint != item.shortcut {
-                tip = format!("{tip} ({})", item.shortcut);
-            }
-            if let Some(why) = item.tip.as_ref().filter(|_| !item.enabled) {
-                tip = format!("{tip}\n{why}");
-            }
-            if button.show(ui, at).backing_on_hover_text(tip).clicked() && item.enabled {
-                started = Some((item.clone(), at));
-            }
-        }
-        if hand.more || shown < tools.len() {
-            let at = next(more_width - gap, dock::TOOL_HEIGHT);
-            crate::scenario::publish_target("witness:hand:more", at);
-            let response = ui.interact(at, ui.scope_id().with("witness_more"), Sense::click());
-            if response.hovered() {
-                ui.painter().rect_filled(at, t.radius_md, t.hover);
-            }
-            crate::icons::paint_icon(ui.painter(), Rect::from_center_size(at.center(), vec2(18.0, 18.0)), "dots", 1.0);
-            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr!("witness.more_tools")));
-            if response.backing_on_hover_text(tr!("witness.more_tools")).clicked() {
-                more = Some(at);
-            }
-        }
-        for (button, (answer, _, enabled)) in answers.iter().zip(&hand.answers) {
-            let at = next(button.width(ctx), dock::STAGE_HEIGHT);
-            crate::scenario::publish_target(&format!("witness:hand:{}", answer.key()), at);
-            if button.show(ui, at).clicked() && *enabled {
-                answered = Some(*answer);
-            }
-        }
-    });
-    if cleared {
-        let _ = app.run("select.clear", json!({}));
-    }
-    if let Some((item, at)) = started {
-        start(app, &item, at);
-    }
-    if let Some(at) = more {
-        if app.session.has_selection() {
-            crate::quick_menu::open(app, at.center_top());
-        } else {
-            app.ui.ribbon_open = true;
-        }
-    }
-    match answered {
-        Some(Answer::Dialog(action)) => app.viewport.corner = Some(action),
-        Some(Answer::FinishTool) => crate::toolbar::finish_tool(app),
-        Some(Answer::FinishSketch) => app.start_pinned("sketch.finish", None),
-        Some(Answer::CancelSketch) => app.start_pinned("sketch.cancel", None),
-        None => {}
-    }
-}
-
-fn start(app: &mut SolveApp, item: &Item, at: Rect) {
-    if item.id == "drawing.create" {
-        // The Drawing workspace asks for the sheet.
-        if let Err(reason) = crate::workspace::enter(app, "drawing") {
-            app.set_status(reason, true);
-        }
-        return;
-    }
-    crate::context_menu::run_item(app, item, at.center_top());
-}
-
-// ---------------------------------------------------------------------------------------------
 // Taking the layout up and putting it down
 // ---------------------------------------------------------------------------------------------
 
@@ -835,6 +445,11 @@ fn take_up(app: &mut SolveApp) {
         app.shell.witness.dock = Some("under_browser");
         applied.push("history".to_owned());
     }
+    for (name, shown) in [("donate", &mut p.show_donate_button), ("discord", &mut p.show_discord_button)] {
+        if std::mem::replace(shown, false) {
+            applied.push(name.to_owned());
+        }
+    }
     app.preferences.witness_applied = applied;
 }
 
@@ -847,6 +462,8 @@ fn put_down(app: &mut SolveApp) {
             "ui_font" if p.ui_font == FONT => p.ui_font.clone_from(&defaults.ui_font),
             "nav" if p.nav == NAVIGATION => crate::prefs::choose_nav_preset(p, crate::prefs::nav_preset(&defaults.nav)),
             "keyboard_profile" if p.keyboard_profile == NAVIGATION => p.keyboard_profile.clone_from(&defaults.keyboard_profile),
+            "donate" => p.show_donate_button = true,
+            "discord" => p.show_discord_button = true,
             "history" => app.shell.witness.dock = Some("bottom"),
             _ => {}
         }
@@ -859,21 +476,17 @@ pub(crate) fn tick(app: &mut SolveApp) {
     if app.universal_panel_frame().is_none() {
         return;
     }
-    if let Some(dock) = app.shell.witness.dock.take()
-        && let Err(reason) = app.run("view.history_layout", json!({"dock": dock}))
-    {
-        log::warn!("witness layout: the history stays where it is: {reason}");
+    if let Some(dock) = app.shell.witness.dock.take() {
+        let placed = app.run("view.history_layout", json!({"dock": dock})).map(|_| ());
+        let placed = if dock == "bottom" { placed } else { placed.and_then(|()| crate::panel_runtime::join_history_and_browser(app, steps::WIDTH)) };
+        if let Err(reason) = placed {
+            log::warn!("witness layout: the history stays where it is: {reason}");
+        }
     }
-}
-
-/// Where a command's window opens: beside the panels at the left, as the next step of the list.
-pub(crate) fn dialog_space(app: &SolveApp, mut placement: Rect) -> Rect {
-    let gap = Container::for_layout(app.ui.layout, Surface::Feature).gap();
-    let right = crate::shell::left_panels(app).iter().map(Rect::right).fold(placement.left(), f32::max);
-    if right + gap < placement.center().x {
-        placement.min.x = right + gap;
+    if app.shell.witness.pull && app.session.active_sketch.is_none() && app.dialog.is_none() {
+        app.shell.witness.pull = false;
+        app.start("solid.extrude");
     }
-    placement
 }
 
 #[cfg(test)]

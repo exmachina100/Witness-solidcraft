@@ -7433,14 +7433,10 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let vp = crate::agent_chat::tool_space(app, crate::shell::content_rect(app, app.viewport.rect.unwrap_or_else(|| ctx.content_rect())));
     let placement = crate::shell::editor_space(app, vp);
     // The Witness layout opens a command as the next step of the list at the left.
-    let (placement, side) = if crate::witness::plain(app) && !takes_full_height(&d.kind) {
-        (crate::witness::dialog_space(app, placement), crate::frame::Side::Left)
-    } else {
-        (placement, crate::frame::Side::Right)
-    };
-    let top = if side == crate::frame::Side::Left {
-        // Level with the first panel beside it.
-        crate::shell::panel_bounds(app, crate::shell::content_rect(app, placement)).top()
+    let step = crate::witness::steps::window(app, ctx).filter(|_| crate::witness::plain(app) && !takes_full_height(&d.kind));
+    let side = if step.is_some() { crate::frame::Side::Left } else { crate::frame::Side::Right };
+    let top = if let Some(step) = step {
+        step.top()
     } else if takes_full_height(&d.kind) {
         crate::shell::content_rect(app, placement).top()
     } else {
@@ -7453,7 +7449,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     }
     let drag_key = side.dialog_offset_key();
     let moved = crate::frame::dock_offset_of(ctx, drag_key, d.opened);
-    let edge = egui::pos2(side.anchor_x(placement), top);
+    let edge = egui::pos2(step.map_or_else(|| side.anchor_x(placement), |step| step.left()), top);
     let drag_bounds = crate::shell::tool_drag_rect(app, vp);
     // Endplate Connector's dialog ends above History (the shared bounds let a tool sheet cover it).
     let drag_bounds = if matches!(d.kind, Kind::EndPlate(_)) { crate::shell::bottom_readout_rect(app, drag_bounds) } else { drag_bounds };
@@ -7477,6 +7473,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let translated_title = tr(raw_title);
     let heading = if d.editing.is_some() { tr!("dialog.edit_title", title = translated_title) } else { translated_title.to_string() };
     let frame = crate::ui_kit::Panel::feature_frame(ctx, app.ui.layout, side);
+    // In the list of steps, the one that is being made stands out.
+    let frame = if step.is_some() { frame.stroke(egui::Stroke::new(1.5, t.chip)) } else { frame };
     // OK is offered once the inputs make a feature.
     let has_ok = !matches!(d.kind, Kind::Sketch | Kind::Measure { .. });
     let valid = match &d.kind {
@@ -7540,7 +7538,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let grow_key = egui::Id::unique(("sc_dialog_label_grow", raw_title));
     let label_grow = ctx.data(|data| data.get_temp::<f32>(grow_key)).unwrap_or(0.0).min((vp.width() - t.space_24 - card_width(&d)).max(0.0));
     let panel = crate::ui_kit::Panel::new(&heading, window_id, anchor, card_room, side, frame);
-    let max_width = (edge.x - drag_bounds.left()).max(crate::frame::DIALOG_MIN_W);
+    let room = if step.is_some() { drag_bounds.right() - edge.x } else { edge.x - drag_bounds.left() };
+    let max_width = room.max(crate::frame::DIALOG_MIN_W);
     // The configuration table's card is resized by its edges, like the Parameters card (T-693).
     let sized = matches!(d.kind, Kind::Motion(crate::dialogs_motion::Mo::Configurations { .. })).then_some(CONFIGURATIONS_SIZE);
     let body_height = if weld { Some(vp.height()) } else { sized.as_ref().and_then(|size| size.height(ctx)) };

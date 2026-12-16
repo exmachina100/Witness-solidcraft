@@ -914,6 +914,29 @@ pub(crate) fn apply_placement_command(app: &mut crate::SolveApp, command: &str, 
     }
 }
 
+/// The History and the Browser as two tabs of one panel at the left, the History in front and the
+/// column `width` wide (the Witness layout).
+pub(crate) fn join_history_and_browser(app: &mut crate::SolveApp, width: f32) -> Result<(), String> {
+    let mut join = || -> PanelResult<()> {
+        let integration = app.panel_runtime.as_ref().ok_or_else(|| error(Rule::Lifecycle, "application panel runtime unavailable"))?;
+        let layout = integration.runtime().layout().layout();
+        let (history, browser) = (InstanceId::new(Product::History.id())?, InstanceId::new(Product::Browser.id())?);
+        let section = layout.containing(&browser)?;
+        let mut mutations = Vec::new();
+        if !section.tabs.contains(&history) {
+            mutations
+                .push(Mutation::Move { instance: history.clone(), destination: Destination::JoinTab { section: section.id.clone(), index: 0 } });
+        }
+        mutations.push(Mutation::Activate { instance: history });
+        if let Some(column) = &section.column {
+            mutations.push(Mutation::SetColumnWidth { column: column.clone(), width });
+        }
+        app.dispatch_panel_layout(LayoutAction::Apply { expected_revision: None, mutations })?;
+        Ok(())
+    };
+    join().map_err(|reason| reason.to_string())
+}
+
 pub(crate) fn place_assistant(app: &mut crate::SolveApp, zone: Option<Zone>, width: Option<f32>, collapsed: Option<bool>) -> PanelResult<()> {
     super::app::ensure_production(app)?;
     sync_production_visibility(app)?;

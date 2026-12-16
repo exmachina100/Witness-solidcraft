@@ -89,6 +89,9 @@ pub struct SampleCard<'a> {
 /// Shared start-page surfaces. Every allocation is bounded by the caller's width.
 pub struct FileView;
 
+/// The widest the content of a page without its rail gets.
+const CONTENT_MAX_WIDTH: f32 = 1200.0;
+
 impl FileView {
     pub fn page<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> InnerResponse<R> {
         let host = super::Container::new(ui.ctx(), super::Surface::Viewport);
@@ -99,7 +102,9 @@ impl FileView {
 
     pub fn content<R>(ui: &mut Ui, narrow: bool, add: impl FnOnce(&mut Ui) -> R) -> InnerResponse<R> {
         let t = Tokens::get();
-        let inset = if narrow { t.space_16 } else { t.file_content_inset_x };
+        // A wide page keeps its lines short, in the middle of the window.
+        let spare = ((ui.available_width() - CONTENT_MAX_WIDTH) / 2.0).clamp(0.0, 120.0);
+        let inset = if narrow { t.space_16 + spare } else { t.file_content_inset_x };
         egui::Frame::NONE.inner_margin(egui::Margin::symmetric(inset as i8, t.file_content_inset_y as i8)).show(ui, add)
     }
 
@@ -320,6 +325,31 @@ impl FileView {
         painter.galley(pos2(text_rect.left(), top), title.clone(), ink);
         painter.galley(pos2(text_rect.left(), top + title.size().y + t.space_2), caption, t.file_dim);
         response.backing_on_hover_text(format!("{label}\n{subtitle}"))
+    }
+
+    /// A large card of the start page: the icon above, then the name and a line about it.
+    pub fn lead_tile<'a>(ui: &mut Ui, id: &str, width: f32, icon: impl Into<Icon<'a>>, label: &str, subtitle: &str) -> Response {
+        let t = Tokens::get();
+        let (rect, response) = allocate(ui, id, width, 152.0, label);
+        card(ui, rect, &response, false);
+        let inner = rect.shrink(t.space_24);
+        icon.into().paint(ui.painter(), Rect::from_min_size(inner.min, Vec2::splat(32.0)), if ui.is_enabled() { 1.0 } else { 0.45 });
+        let layout = |text: &str, font, ink, rows| {
+            let mut job = egui::text::LayoutJob::simple(text.to_owned(), font, ink, inner.width());
+            job.wrap.max_rows = rows;
+            ui.fonts_mut(|fonts| fonts.layout_job(job))
+        };
+        let title = layout(label, crate::type_face::semibold(t.font_heading), t.form_ink, 1);
+        let caption = layout(subtitle, FontId::proportional(t.font_label), t.file_dim, 2);
+        let top = inner.top() + 32.0 + t.space_16;
+        let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(rect));
+        let below = top + title.size().y + t.space_4;
+        painter.galley(pos2(inner.left(), top), title, t.form_ink);
+        painter.galley(pos2(inner.left(), below), caption, t.file_dim);
+        if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        response
     }
 
     pub fn recent_row(ui: &mut Ui, id: &str, row: RecentRow<'_>) -> Response {

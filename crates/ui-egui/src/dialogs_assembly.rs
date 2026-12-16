@@ -410,7 +410,7 @@ impl JointForm {
         }
     }
 
-    fn select_kind(&mut self, kind: usize) {
+    pub(crate) fn select_kind(&mut self, kind: usize) {
         if self.kind == kind {
             return;
         }

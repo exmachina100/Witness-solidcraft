@@ -782,6 +782,8 @@ enum Section {
 
 enum FileAction {
     Back,
+    /// A new design that begins with this command (the Witness layout's start page).
+    Begin(&'static str),
     Section(Section),
     New(&'static str),
     /// A Linked design's part, assembly or drawing file (`new_linked`), after MisterMakerNL's #26746.
@@ -905,12 +907,15 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
         }),
         rail: rail(app),
         title: match app.home.section {
+            Section::Start if crate::witness::on(app) => tr!(app, "witness.start.title").into(),
             Section::Start => app.tr_label("Start").into(),
             Section::Recovery => app.tr_label("Recover").into(),
             Section::Export => tr!(app, "home.export").into(),
         },
+        wide: crate::witness::on(app) && app.home.section == Section::Start,
         hint: app
             .tr_by_id(match app.home.section {
+                Section::Start if crate::witness::on(app) => "witness.start.hint",
                 Section::Start => "home.start_hint",
                 Section::Recovery => "home.recovery_hint",
                 Section::Export => "home.export_hint",
@@ -958,7 +963,7 @@ fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
         ("home:settings", tr!(app, "home.settings").into(), format!("{primary},"), None, true, FileAction::Settings),
         ("home:shortcuts", tr!(app, "home.shortcuts").into(), String::new(), None, true, FileAction::Shortcuts),
         ("home:crashes", tr!(app, "home.crashes").into(), String::new(), None, true, FileAction::Crashes),
-        ("home:about", app.tr_label("About SolidCraft").into(), String::new(), None, true, FileAction::About),
+        ("home:about", app.tr_label("About SolidCraft").replace("SolidCraft", solidcraft_look::brand::NAME).into(), String::new(), None, true, FileAction::About),
     ];
     let mut rail = Vec::with_capacity(nav.len() + 2 + crate::links::LINKS.len() + 1);
     for (index, (id, label, shortcut, section, enabled, chosen)) in nav.into_iter().enumerate() {
@@ -987,6 +992,27 @@ fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
         }));
     }
     rail
+}
+
+/// The Witness layout's first question: how the new design begins.
+fn lead_tiles(app: &SolveApp) -> start_page::Tiles<'_, FileAction> {
+    let tile = |id: &'static str, icon, title, hint, command| start_page::Tile {
+        id: id.into(),
+        icon: start_page::Icon::Kit(icon),
+        title: start_page::Label::from(title),
+        hint: start_page::Label::from(hint),
+        primary: false,
+        chosen: FileAction::Begin(command),
+    };
+    let mut tiles = vec![
+        tile("home:draw", "sketch", tr!(app, "witness.start.draw"), tr!(app, "witness.start.draw_hint"), "sketch.create"),
+        tile("home:block", "box", tr!(app, "witness.start.block"), tr!(app, "witness.start.block_hint"), "solid.box"),
+        tile("home:trace", "render_image", tr!(app, "witness.start.trace"), tr!(app, "witness.start.trace_hint"), "canvas.insert"),
+    ];
+    if crate::agent_chat::shown(app) {
+        tiles.push(tile("home:words", "assistant", tr!(app, "witness.start.words"), tr!(app, "witness.start.words_hint"), "ui.assistant"));
+    }
+    start_page::Tiles { grid: "home_lead", tiles }
 }
 
 fn start_body(app: &SolveApp) -> start_page::Start<'_, FileAction> {
@@ -1055,14 +1081,16 @@ fn start_body(app: &SolveApp) -> start_page::Start<'_, FileAction> {
             chosen: FileAction::Sample(index),
         })
         .collect();
+    let witness = crate::witness::on(app);
     start_page::Start {
         banner,
-        actions_title: app.tr_label("New").into(),
+        lead: witness.then(|| lead_tiles(app)),
+        actions_title: if witness { tr!(app, "witness.start.files").into() } else { app.tr_label("New").into() },
         actions: start_page::Tiles { grid: "home_new", tiles },
-        recent_title: tr!(app, "home.recent").into(),
+        recent_title: if witness { tr!(app, "witness.start.carry_on").into() } else { tr!(app, "home.recent").into() },
         recent_empty: tr!(app, "home.recent_empty").into(),
         recent,
-        samples_title: tr!(app, "home.samples").into(),
+        samples_title: if witness { tr!(app, "witness.start.ready_made").into() } else { tr!(app, "home.samples").into() },
         samples,
     }
 }
@@ -1266,6 +1294,13 @@ fn export_tiles(app: &SolveApp) -> start_page::Tiles<'_, FileAction> {
 fn dispatch(app: &mut SolveApp, ctx: &egui::Context, action: FileAction) {
     match action {
         FileAction::Back => app.home.open = false,
+        FileAction::Begin(command) => {
+            if !crate::documents::active_is_blank(app) {
+                crate::documents::new_design(app);
+            }
+            app.home.open = false;
+            app.start(command);
+        }
         FileAction::Section(section) => {
             app.home.section = section;
             if section == Section::Recovery && app.recoverable.is_empty() {

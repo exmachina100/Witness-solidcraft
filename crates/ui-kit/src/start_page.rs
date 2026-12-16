@@ -29,6 +29,8 @@ pub struct Page<'a, A> {
     pub rail: Vec<RailItem<'a, A>>,
     pub title: Label<'a>,
     pub hint: Label<'a>,
+    /// The rail is a menu above the content, at any width: the page is about what to make.
+    pub wide: bool,
     /// An error shown under the hint.
     pub error: Option<Label<'a>>,
     pub body: Body<'a, A>,
@@ -72,6 +74,8 @@ pub enum Body<'a, A> {
 /// samples.
 pub struct Start<'a, A> {
     pub banner: Option<Banner<'a, A>>,
+    /// The first things to choose from, as large cards; the other actions then come last.
+    pub lead: Option<Tiles<'a, A>>,
     pub actions_title: Label<'a>,
     pub actions: Tiles<'a, A>,
     pub recent_title: Label<'a>,
@@ -149,7 +153,7 @@ pub struct Review<'a, A> {
 /// Draw the page; the entry chosen this frame, if any.
 pub fn show<A>(ui: &mut egui::Ui, page: Page<'_, A>) -> Option<A> {
     let t = Tokens::get();
-    let Page { id, name, interactive, back, rail, title, hint, error, body } = page;
+    let Page { id, name, interactive, back, rail, title, hint, wide, error, body } = page;
     let mut chosen = None;
     let escape = interactive
         && back.as_ref().is_some_and(|back| back.escape)
@@ -162,10 +166,13 @@ pub fn show<A>(ui: &mut egui::Ui, page: Page<'_, A>) -> Option<A> {
         ui.add_enabled_ui(interactive, |ui| {
             let full = ui.available_rect_before_wrap();
             solidcraft_ui_registry::publish_rect(&format!("{id}:page"), full);
-            let narrow = full.width() < t.file_nav_width + FileView::tile_min_width() + t.file_content_inset_x * 2.0;
+            let narrow = wide || full.width() < t.file_nav_width + FileView::tile_min_width() + t.file_content_inset_x * 2.0;
             let navigation_id = format!("{id}_navigation");
             if narrow {
                 FileView::navigation(ui, |ui| {
+                    if wide {
+                        ui.set_max_width(t.file_nav_width);
+                    }
                     crate::dropdown_menu(ui, navigation_id.as_str(), &name, |ui| {
                         ui.set_min_width(t.file_nav_width);
                         FileView::navigation(ui, |ui| {
@@ -261,6 +268,20 @@ fn content<A>(ui: &mut egui::Ui, id: &str, heading: (&str, &str, Option<&str>), 
     });
 }
 
+/// Large cards, four in a row: an icon, what it does and one line about it.
+fn lead_grid<A>(ui: &mut egui::Ui, tiles: Tiles<'_, A>, chosen: &mut Option<A>) {
+    let mut tiles: Vec<_> = tiles.tiles.into_iter().map(Some).collect();
+    let count = tiles.len();
+    FileView::grid(ui, "start_lead", FileView::sample_min_width() * 1.35, count, |ui, index, width| {
+        let Some(tile) = tiles.get_mut(index).and_then(Option::take) else { return };
+        let response = FileView::lead_tile(ui, &tile.id, width, tile.icon, &tile.title, &tile.hint);
+        publish(&tile.id, &response);
+        if response.clicked() {
+            *chosen = Some(tile.chosen);
+        }
+    });
+}
+
 fn tile_grid<A>(ui: &mut egui::Ui, tiles: Tiles<'_, A>, chosen: &mut Option<A>) {
     let Tiles { grid, tiles } = tiles;
     let mut tiles: Vec<Option<Tile<'_, A>>> = tiles.into_iter().map(Some).collect();
@@ -276,7 +297,7 @@ fn tile_grid<A>(ui: &mut egui::Ui, tiles: Tiles<'_, A>, chosen: &mut Option<A>) 
 
 fn start_content<A>(ui: &mut egui::Ui, id: &str, start: Start<'_, A>, chosen: &mut Option<A>) {
     let t = Tokens::get();
-    let Start { banner, actions_title, actions, recent_title, recent_empty, recent, samples_title, samples } = start;
+    let Start { banner, lead, actions_title, actions, recent_title, recent_empty, recent, samples_title, samples } = start;
     if let Some(banner) = banner {
         let banner_id = format!("{id}:recovery");
         let message = RecoveryMessage {
@@ -313,7 +334,12 @@ fn start_content<A>(ui: &mut egui::Ui, id: &str, start: Start<'_, A>, chosen: &m
         }
         ui.add_space(t.file_section_gap);
     }
-    FileView::section(ui, &actions_title, t.space_12, |ui| tile_grid(ui, actions, chosen));
+    let mut actions = Some(actions);
+    if let Some(lead) = lead {
+        lead_grid(ui, lead, chosen);
+    } else if let Some(actions) = actions.take() {
+        FileView::section(ui, &actions_title, t.space_12, |ui| tile_grid(ui, actions, chosen));
+    }
     ui.add_space(t.file_section_gap);
     FileView::section(ui, &recent_title, t.space_10, |ui| {
         if recent.is_empty() {
@@ -370,6 +396,10 @@ fn start_content<A>(ui: &mut egui::Ui, id: &str, start: Start<'_, A>, chosen: &m
             }
         }
     });
+    if let Some(actions) = actions {
+        ui.add_space(t.file_section_gap);
+        FileView::section(ui, &actions_title, t.space_12, |ui| tile_grid(ui, actions, chosen));
+    }
 }
 
 fn review_list<A>(ui: &mut egui::Ui, id: &str, reviews: Reviews<'_, A>, chosen: &mut Option<A>) {

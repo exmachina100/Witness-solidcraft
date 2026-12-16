@@ -10,10 +10,6 @@ fn witness() -> Harness {
     h
 }
 
-fn ids(app: &SolveApp) -> Vec<String> {
-    hand_of(app).map(|hand| hand.tools.into_iter().map(|item| item.id).collect()).unwrap_or_default()
-}
-
 /// The layout brings its look and Blender's navigation where the user has the defaults, keeps a
 /// choice the user made, and puts back only what it changed.
 #[test]
@@ -36,45 +32,6 @@ fn the_layout_brings_its_navigation_and_gives_it_back() {
     h.app.run("view.layout", json!({"mode": "witness"})).unwrap();
     h.app.run("view.layout", json!({"mode": "compact"})).unwrap();
     assert_eq!((h.app.preferences.nav.as_str(), h.app.preferences.theme.as_str()), ("solidworks", "nord"), "the user's own choices stay");
-}
-
-/// Every tool the bar names is a command, and every stage has tools.
-#[test]
-fn every_listed_tool_is_a_command() {
-    for id in START.iter().chain(SHAPE).chain(DRAW).chain(ASSEMBLE).chain(MAKE).chain(FIRST) {
-        let spec = solidcraft_engine::find_command(id);
-        assert!(spec.is_some_and(|spec| spec.planned.is_none()), "{id}");
-    }
-    for (id, _) in [("sketch.create", 0), ("solid.fillet", 0), ("solid.extrude", 0)] {
-        assert!(plain_name(id).is_some(), "{id}");
-    }
-}
-
-/// The bar follows the work: an empty design, an open sketch, a selection, a dialog.
-#[test]
-fn the_bar_follows_the_work() {
-    let mut h = witness();
-    assert!(h.app.shell.witness.hand.is_some(), "the bar is drawn");
-    assert_eq!(ids(&h.app).first().map(String::as_str), Some("sketch.create"));
-    h.app.run("sketch.create", json!({"plane": "XY"})).unwrap();
-    h.frame();
-    assert_eq!(stage(&h.app), Stage::Draw);
-    assert!(ids(&h.app).contains(&"sketch.line".to_owned()));
-    let answers: Vec<_> = hand_of(&h.app).unwrap().answers.into_iter().map(|(answer, _, _)| answer).collect();
-    assert_eq!(answers, [Answer::CancelSketch, Answer::FinishSketch]);
-    h.app.run("sketch.cancel", json!({})).unwrap();
-    h.app.run("solid.box", json!({"length": 20, "width": 20, "height": 10, "body_name": "Plate"})).unwrap();
-    h.frame();
-    h.app.session.selection = vec![Sel::Body { name: "Plate".into() }];
-    let hand = hand_of(&h.app).unwrap();
-    assert!(hand.clears && hand.chip.is_some() && !hand.tools.is_empty());
-    h.app.session.selection.clear();
-    h.app.start("solid.cylinder");
-    h.frame();
-    if h.app.dialog.is_some() {
-        let hand = hand_of(&h.app).unwrap();
-        assert!(hand.tools.is_empty() && hand.answers.iter().any(|(answer, _, _)| *answer == Answer::Dialog(Action::Cancel)));
-    }
 }
 
 /// The whole ribbon opens from the row, in every size of window the three cards stay apart, and

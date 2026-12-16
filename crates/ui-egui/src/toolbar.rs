@@ -1703,8 +1703,13 @@ fn open_ribbon(app: &mut SolveApp, ui: &mut egui::Ui, available: Rect, folded: R
     let t = Tokens::get();
     let layout = app.ui.layout;
     let floating = Container::for_layout(layout, Surface::Panel).floating();
+    let render = crate::render_workspace::active(app);
     let full = ribbon_height(app.preferences.ribbon_labels);
-    let cards = crate::ui_kit::Cards::new(available, layout, full, WORKSPACE_WIDTH);
+    let cards = if render {
+        crate::ui_kit::StageBar::cards(available, layout)
+    } else {
+        crate::ui_kit::Cards::new(available, layout, full, WORKSPACE_WIDTH)
+    };
     let r = if floating {
         Rect::from_min_max(cards.workspace.min, cards.ribbon.max)
     } else {

@@ -1004,6 +1004,7 @@ pub(crate) fn vertical_features(app: &mut SolveApp, ui: &mut egui::Ui, names: bo
     slots.push(VerticalSlot { y: ui.cursor().top(), position: n, group: None, indent_group: previous_visible_group });
     if marker >= n {
         marker_y = vertical_marker(app, ui, &mut rows.drag);
+        crate::witness::steps::drawn(app, ui, ui.cursor().top());
         // Below the marker at the end: a feature dropped here is rolled back.
         slots.push(VerticalSlot { y: ui.cursor().top(), position: n, group: None, indent_group: previous_visible_group });
     }
@@ -1224,7 +1225,11 @@ fn feature_row_body(
     // under their features keeps the fold column on every row, so the icons line up.
     let column = if rows.under_feature || fold.is_some() { FOLD_COLUMN } else { 0.0 };
     let inset = if names { indent + column } else { 0.0 };
-    let chip = Rect::from_min_max(rect.min + vec2(inset.min(rect.width()), 0.0), rect.max);
+    // The Witness layout numbers the steps and shows each one's main size at the row's end.
+    let numbered = names && !reference && crate::witness::on(app);
+    let (before, after) =
+        if numbered { (crate::witness::steps::NUMBER, crate::witness::steps::size_width(app, ui, id)) } else { (0.0, 0.0) };
+    let chip = Rect::from_min_max(rect.min + vec2((inset + before).min(rect.width()), 0.0), rect.max - vec2(after, 0.0));
     let style = if names { crate::ui_kit::HistoryStyle::Names } else { crate::ui_kit::HistoryStyle::Icons };
     // Dragged features take the colour of their drop bar, with the sketches listed under them.
     let dragged = matches!(&rows.drag, Some(Drag::Items(items)) if items.features.contains(&id)
@@ -1247,6 +1252,9 @@ fn feature_row_body(
         accent: crate::workspace::tab_accent(&t, if dragged { "SKETCH" } else { &app.ui.tab }),
     }
     .paint(ui.painter(), chip, style);
+    if numbered {
+        crate::witness::steps::decorate(app, ui, rect, index + 1, id, rolled || *suppressed);
+    }
     if fold.is_some() {
         crate::ui_kit::disclosure(ui.painter(), fold_rect.center(), fold_open, t.text_dim);
     }

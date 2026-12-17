@@ -5954,10 +5954,10 @@ mod tests {
         assert_eq!(title.update(None, true, "en", None).as_deref(), Some(solidcraft_look::brand::NAME));
         assert!(title.update(None, false, "fr", None).is_none());
         // The kernel the designs are built on, when it is not solidcore, and back.
-        assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — Witness (other)"));
+        assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — Witness CAD (other)"));
         assert!(title.update(Some("Plate"), false, "en", Some("other")).is_none());
         assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness CAD"));
-        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("Witness (other)"));
+        assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("Witness CAD (other)"));
     }
 
     #[test]

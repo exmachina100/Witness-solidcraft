@@ -401,7 +401,12 @@ fn confirm_radial_and_history_rows_keep_multitone_artwork() {
                 let dominant = ["active-1", "active-2", "active-3"]
                     .map(|role| {
                         let colour = crate::icon_svg::role_colour(role, look);
-                        (image.pixels.iter().filter(|pixel| **pixel == colour).count(), colour)
+                        // A thin line seldom fills a pixel, so its colour counts through the antialiasing.
+                        let near = |pixel: &egui::Color32| {
+                            let [r, g, b, a] = pixel.to_srgba_unmultiplied();
+                            a >= 64 && [(r, colour.r()), (g, colour.g()), (b, colour.b())].iter().all(|(x, y)| x.abs_diff(*y) <= 8)
+                        };
+                        (image.pixels.iter().filter(|pixel| near(pixel)).count(), colour)
                     })
                     .into_iter()
                     .max_by_key(|(count, _)| *count)

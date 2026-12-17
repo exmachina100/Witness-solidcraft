@@ -3540,6 +3540,7 @@ fn plugin_dialog_reopen_remembers_dragged_window_position() {
     let dragged = h.ctx.memory(|m| m.area_rect(first_id)).unwrap();
     assert!((dragged.min - first.min).length() > 30.0, "drag moved the window: {first:?} -> {dragged:?}");
 
+    h.settle();
     h.step(&json!({"click":{"handle":"plugin_dialog:cancel"}})).unwrap();
     h.frames(2);
     assert!(h.app.plugin_menu.dialogs.is_empty(), "Cancel closes the old instance");

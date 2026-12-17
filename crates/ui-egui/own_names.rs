@@ -2,7 +2,7 @@
 
 /// The messages about things of the SolidCraft project that this program only points at: they say
 /// whose they are.
-const OF_THE_PROJECT: &[&str] = &["links.", "help.project_manual"];
+const OF_THE_PROJECT: &[&str] = &["links."];
 
 /// The program's own file types, by the ones SolidCraft has (the longer names first).
 const FILE_TYPES: &[(&str, &str)] =

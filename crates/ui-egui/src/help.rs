@@ -284,7 +284,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
         use crate::ui_kit::{Item, Menu, MenuAnchor};
         let mut items = Vec::new();
         for (id, label, icon) in [
-            ("docs", tr!("help.project_manual"), "library"),
+            ("docs", tr!("links.project_manual"), "library"),
             ("about", "About Witness CAD", "help"),
             ("updates", tr!("update.check_for_updates"), "update"),
             ("shortcuts", "Keyboard Shortcuts", "list"),

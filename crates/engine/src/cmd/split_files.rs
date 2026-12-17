@@ -38,7 +38,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .output(output_schema_for::<ExtractResult>)
         .params(
             "component: id or name of a component that is not linked; path?: the part file to write (default: the component's name \
-             with .scprt, in the design's folder, refused when that file is already there; any design file name, .scprt as a rule) → its history, \
+             with .wcadprt, in the design's folder, refused when that file is already there; any design file name, .wcadprt as a rule) → its history, \
              sketches, the parameters it \
              uses, its materials and looks, its subcomponents and their joints move to that file, and the component links it at the \
              same placement, so joints and references to its faces and edges keep working (a Linked design). One undo step; the file \
@@ -52,9 +52,9 @@ pub static COMMANDS: &[CommandSpec] = &[
             "folder?: where the part files go (default: the design's folder); overwrite?: bool (default false: refused, with nothing \
              written, when a part file is already there; the design's own file and a file it links are never written over, \
              that part gets a ` (2)` name) → every component at the top of the design that is not linked becomes a \
-             part file named after it (.scprt) and a link to it, as component.save_part makes each, as one undo step; parts: \
+             part file named after it (.wcadprt) and a link to it, as component.save_part makes each, as one undo step; parts: \
              [{component, name, path}], kept: [{component, name, why}] (the components that can't go, with the reason), assembly: \
-             the .scasm file to save this design as with file.save_as, so the split design is a Linked design, warnings",
+             the .wcadasm file to save this design as with file.save_as, so the split design is a Linked design, warnings",
         ),
 ];
 

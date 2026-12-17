@@ -34,7 +34,7 @@ pub static COMMANDS: &[CommandSpec] = &[
              the design goes when the person left the report dialog's model box ticked (their saved choice; design omitted \
              follows it, design: false leaves it out); otherwise asking for it, or for crash, shows the report dialog for the \
              person to tick them. Returns {report, status, message?, url?, ticket?, \
-             dropped?}; follow it with diagnostics.report_issue_status. Needs the SolidCraft app (not headless)",
+             dropped?}; follow it with diagnostics.report_issue_status. Needs the Witness CAD app (not headless)",
         ),
     CommandSpec::new("diagnostics.report_issue_status", "Report Status", crate::checked!("diagnostics.report_issue_status", report_issue_status))
         .icon("bug_report")
@@ -282,7 +282,7 @@ fn report_issue(s: &mut Session, p: &Value) -> Result<Value> {
     if !crate::report_issue::host_attached() {
         return Err(bad(
             cmd,
-            "not supported yet: reports are filed from the SolidCraft app; connect to it (solidcraft-cli mcp --connect) instead of a headless session",
+            "not supported yet: reports are filed from the Witness CAD app; connect to it (solidcraft-cli mcp --connect) instead of a headless session",
         ));
     }
     let id = crate::report_issue::submit(s.uid, p.clone());
@@ -291,7 +291,7 @@ fn report_issue(s: &mut Session, p: &Value) -> Result<Value> {
         ReportIssueReply {
             report: id,
             status: "pending".into(),
-            message: Some("SolidCraft is gathering the report; call diagnostics.report_issue_status for where it is.".into()),
+            message: Some("Witness CAD is gathering the report; call diagnostics.report_issue_status for where it is.".into()),
             url: None,
             ticket: None,
             dropped: Vec::new(),

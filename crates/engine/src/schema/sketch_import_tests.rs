@@ -336,7 +336,7 @@ fn the_schemas_take_what_the_handlers_read() {
 /// `sketch.drawing_bounds` answers with the box around the drawing, in millimetres, and with the
 /// SVG's sheet when the file names one: the same JSON the handler built by hand before it built
 /// its reply from `DrawingBoundsResult`. No `sheet` key for a DXF or for an SVG that says no
-/// sheet; an SVG's y axis points down, so its boxes come back in SolidCraft's y-up ones, and its
+/// sheet; an SVG's y axis points down, so its boxes come back in Witness CAD's y-up ones, and its
 /// user units are scaled by the size the file names (a file that names none is read at 96 dpi).
 #[test]
 fn drawing_bounds_replies_as_its_output_schema_says() {

@@ -1616,12 +1616,12 @@ fn open_names_the_design_a_lock_file_belongs_to() {
     use solidcraft_io::design_lock;
     let dir = std::env::temp_dir().join(format!("solidcraft-open-lock-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let design = dir.join("hemisphere.sc");
+    let design = dir.join("hemisphere.wcad");
     let lock = design_lock::lock_path(&design);
     let open_any = || Session::default().execute("doc.open", &json!({"path": lock.to_string_lossy()})).unwrap_err().to_string();
     let open = || {
         let error = open_any();
-        assert!(error.contains("lock file for hemisphere.sc") && error.contains("Open hemisphere.sc instead"), "{error}");
+        assert!(error.contains("lock file for hemisphere.wcad") && error.contains("Open hemisphere.wcad instead"), "{error}");
         assert!(!error.contains("export STEP") && !error.contains("importer plugin"), "{error}");
         error
     };
@@ -1629,7 +1629,7 @@ fn open_names_the_design_a_lock_file_belongs_to() {
     held.host = "workshop-pc".into();
     design_lock::write(&design, &held).unwrap();
     let error = open();
-    assert!(error.contains("open in SolidCraft on workshop-pc"), "{error}");
+    assert!(error.contains("open in Witness CAD on workshop-pc"), "{error}");
     // Outside the folders the caller may use, the lock is not read to say who holds it.
     let refused = solidcraft_io::vfs::scoped(Some(Default::default()), open_any);
     assert!(!refused.contains("workshop-pc"), "{refused}");
@@ -1665,22 +1665,22 @@ fn open_names_an_unsupported_file_instead_of_the_design_readers_complaint() {
         assert!(error.contains(&format!("can't open .{ext} files")), "{error}");
         assert!(error.contains("export STEP") && error.contains("importer plugin") && error.contains("Preferences › Plugins"), "{error}");
     }
-    let broken = s.execute("doc.open", &json!({"path": write("broken.sc", b"PK\x03\x04not a design")})).unwrap_err().to_string();
+    let broken = s.execute("doc.open", &json!({"path": write("broken.wcad", b"PK\x03\x04not a design")})).unwrap_err().to_string();
     assert!(!broken.contains("can't open"), "{broken}");
-    for missing_native in ["missing.scprt", "missing.scasm", "missing.scdwg"] {
+    for missing_native in ["missing.wcadprt", "missing.wcadasm", "missing.wcaddwg"] {
         let err = s.execute("doc.open", &json!({"path": dir.join(missing_native).to_string_lossy()})).unwrap_err().to_string();
         assert!(!err.contains("can't open") && !err.contains("Preferences › Plugins"), "{missing_native}: {err}");
     }
     // A design that was copied under another name opens as it did.
     let mut saved = Session::default();
-    let design = dir.join("design.sc");
+    let design = dir.join("design.wcad");
     saved.execute("file.save_as", &json!({"path": design.to_string_lossy()})).unwrap();
-    let copy = dir.join("design.sc.bak");
+    let copy = dir.join("design.wcad.bak");
     std::fs::copy(&design, &copy).unwrap();
     assert!(s.execute("doc.open", &json!({"path": copy.to_string_lossy()})).is_ok());
     // #28160: a path with no file at it is not found, with or without an extension SolidCraft
     // knows; it is not a kind of file to export from another program.
-    for name in ["gone", "gone.f3d", "gone.sc"] {
+    for name in ["gone", "gone.f3d", "gone.wcad"] {
         let missing = dir.join(name).to_string_lossy().into_owned();
         let error = s.execute("doc.open", &json!({"path": missing})).unwrap_err().to_string();
         assert_eq!(error, format!("{missing}: file not found"));
@@ -1692,7 +1692,7 @@ fn open_names_an_unsupported_file_instead_of_the_design_readers_complaint() {
     });
     assert!(!refused.contains("file not found"), "{refused}");
     // Inside them, a folder that is not there is named, with or without a design's extension.
-    for name in ["gone.sc", "gone.f3d"] {
+    for name in ["gone.wcad", "gone.f3d"] {
         let deep = dir.join("no-folder").join(name).to_string_lossy().into_owned();
         let scope = solidcraft_io::vfs::PathScope::new([dir.clone()]);
         let error =

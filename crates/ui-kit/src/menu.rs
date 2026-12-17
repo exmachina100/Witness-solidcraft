@@ -1051,7 +1051,7 @@ mod tests {
             let t = Tokens::get();
             let painter = ui.painter().clone();
             medidas =
-                Some((laid_out_key(&painter, "Topcraft_Messschieber_Unterteil_final_v3.sc", ROOM, &t), laid_out_key(&painter, "plate.sc", ROOM, &t)));
+                Some((laid_out_key(&painter, "Topcraft_Messschieber_Unterteil_final_v3.wcad", ROOM, &t), laid_out_key(&painter, "plate.wcad", ROOM, &t)));
         });
         output.textures_delta.clear();
         let (key, short) = medidas.expect("the row laid the note out");
@@ -1065,8 +1065,8 @@ mod tests {
     /// cannot be told apart by the row alone, which is what the hover is for.
     #[test]
     fn a_cut_short_note_says_its_whole_name_on_hover() {
-        let long = "Topcraft_Messschieber_Unterteil_final_v3.sc";
-        for (note, hovered) in [(long, true), ("plate.sc", false)] {
+        let long = "Topcraft_Messschieber_Unterteil_final_v3.wcad";
+        for (note, hovered) in [(long, true), ("plate.wcad", false)] {
             let ctx = crate::test_support::context();
             ctx.global_style_mut(|style| style.interaction.tooltip_delay = 0.0);
             let row = Rect::from_min_size(egui::Pos2::ZERO, vec2(240.0, 24.0));

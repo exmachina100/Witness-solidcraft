@@ -7,7 +7,7 @@
 use log::{LevelFilter, Log, Metadata, Record};
 
 struct Stderr {
-    /// The level for SolidCraft's crates.
+    /// The level for Witness CAD's crates.
     ours: LevelFilter,
     /// The level for every other crate.
     others: LevelFilter,

@@ -105,13 +105,13 @@ fn headless_catalogue_atomic_batch_failure_keeps_presets_and_layout_and_session_
 #[test]
 fn headless_document_by_path_matches_any_spelling_of_its_own_file() {
     use crate::Backend;
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-own-path-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-own-path-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Plate.sc");
+    let path = dir.join("Plate.wcad");
     let mut h = Headless::new(solidcraft_engine_app::session());
     h.call("engine.execute", json!({"command": "file.save", "params": {"path": path}})).unwrap();
     let text = path.to_string_lossy().into_owned();
-    let mut spellings = vec![text.clone(), dir.join(".").join("Plate.sc").to_string_lossy().into_owned()];
+    let mut spellings = vec![text.clone(), dir.join(".").join("Plate.wcad").to_string_lossy().into_owned()];
     if cfg!(windows) {
         spellings.extend([text.replace('\\', "/"), text.to_lowercase()]);
     }
@@ -119,7 +119,7 @@ fn headless_document_by_path_matches_any_spelling_of_its_own_file() {
         let got = h.call("engine.execute", json!({"command": "doc.info", "document": spelled}));
         assert!(got.is_ok(), "{spelled}: {got:?}");
     }
-    let other = dir.join("Other.sc").to_string_lossy().into_owned();
+    let other = dir.join("Other.wcad").to_string_lossy().into_owned();
     assert!(h.call("engine.execute", json!({"command": "doc.info", "document": other})).is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -686,7 +686,7 @@ fn handshake_and_tools_list() {
     let init =
         call(&mut s, 1, "initialize", json!({"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}));
     assert_eq!(init["result"]["protocolVersion"], "2025-03-26");
-    assert_eq!(init["result"]["serverInfo"]["name"], "solidcraft");
+    assert_eq!(init["result"]["serverInfo"]["name"], "witness-cad");
     assert!(init["result"]["capabilities"]["tools"].is_object());
     assert!(init["result"]["instructions"].as_str().unwrap().contains("headless"));
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
@@ -770,10 +770,10 @@ fn handshake_and_tools_list() {
     let resources = res["result"]["resources"].as_array().unwrap();
     assert_eq!(resources.len(), 3, "{res}");
     let uris: Vec<&str> = resources.iter().filter_map(|r| r["uri"].as_str()).collect();
-    assert!(uris.contains(&"solidcraft://selection"), "{uris:?}");
-    let d = call(&mut s, 6, "resources/read", json!({"uri": "solidcraft://design"}));
+    assert!(uris.contains(&"witness-cad://selection"), "{uris:?}");
+    let d = call(&mut s, 6, "resources/read", json!({"uri": "witness-cad://design"}));
     assert!(d["result"]["contents"][0]["text"].as_str().unwrap().contains("timeline"));
-    assert_eq!(call(&mut s, 7, "resources/read", json!({"uri": "solidcraft://nope"}))["error"]["code"], -32002);
+    assert_eq!(call(&mut s, 7, "resources/read", json!({"uri": "witness-cad://nope"}))["error"]["code"], -32002);
     assert_eq!(call(&mut s, 8, "nope/nope", json!({}))["error"]["code"], -32601);
 }
 
@@ -781,34 +781,34 @@ fn handshake_and_tools_list() {
 fn skill_reference_returns_bundled_text_without_backend_calls() {
     let mut b = Recorder { calls: Vec::new(), batch: Err("unused".into()) };
     let docs = [
-        ("solidcraft-modeling", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))),
+        ("witness-cad-modeling", "reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/reference.md"))),
         (
-            "solidcraft-mechanisms",
+            "witness-cad-mechanisms",
             "reference.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/reference.md")),
         ),
         (
-            "solidcraft-checking",
+            "witness-cad-checking",
             "reference/check-loop.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/check-loop.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/check-loop.md")),
         ),
         (
-            "solidcraft-checking",
+            "witness-cad-checking",
             "reference/porting.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/porting.md")),
         ),
-        ("solidcraft-modeling", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md"))),
-        ("solidcraft-mechanisms", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md"))),
-        ("solidcraft-checking", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-        ("solidcraft-editing", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md"))),
-        ("solidcraft-reporting", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+        ("witness-cad-modeling", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/SKILL.md"))),
+        ("witness-cad-mechanisms", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/SKILL.md"))),
+        ("witness-cad-checking", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/SKILL.md"))),
+        ("witness-cad-editing", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-editing/SKILL.md"))),
+        ("witness-cad-reporting", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/SKILL.md"))),
         (
-            "solidcraft-reporting",
+            "witness-cad-reporting",
             "reference/report-template.md",
-            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
+            include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/reference/report-template.md")),
         ),
-        ("solidcraft-sheetmetal", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md"))),
-        ("solidcraft-sheetmetal", "reference.md", solidcraft_engine::doc::develop::SHEETMETAL_REFERENCE),
+        ("witness-cad-sheetmetal", "SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-sheetmetal/SKILL.md"))),
+        ("witness-cad-sheetmetal", "reference.md", solidcraft_engine::doc::develop::SHEETMETAL_REFERENCE),
     ];
     for (skill, file, expected) in docs {
         let args = json!({"skill": skill, "file": file});
@@ -826,9 +826,9 @@ fn skill_reference_returns_bundled_text_without_backend_calls() {
 fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
     let mut s = server();
     for (skill, expected) in [
-        ("solidcraft-editing", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md"))),
-        ("solidcraft-checking", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-        ("solidcraft-reporting", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+        ("witness-cad-editing", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-editing/SKILL.md"))),
+        ("witness-cad-checking", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/SKILL.md"))),
+        ("witness-cad-reporting", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/SKILL.md"))),
     ] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill}));
         assert!(r.get("error").is_none(), "{skill}: {r}");
@@ -836,20 +836,20 @@ fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
         assert_eq!(r["result"]["content"][0]["text"], expected);
     }
     // Skills with `reference.md` keep defaulting to it when `file` is omitted.
-    let modeling = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    let modeling = raw_tool(&mut s, "skill_reference", json!({"skill": "witness-cad-modeling"}));
     assert!(modeling.get("error").is_none(), "{modeling}");
     assert_ne!(modeling["result"]["isError"], json!(true), "{modeling}");
     assert_eq!(
         modeling["result"]["content"][0]["text"],
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/reference.md"))
     );
-    // Explicit lookup for `solidcraft-reporting`'s template works as well.
-    let template = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-reporting", "file": "reference/report-template.md"}));
+    // Explicit lookup for `witness-cad-reporting`'s template works as well.
+    let template = raw_tool(&mut s, "skill_reference", json!({"skill": "witness-cad-reporting", "file": "reference/report-template.md"}));
     assert!(template.get("error").is_none(), "{template}");
     assert_ne!(template["result"]["isError"], json!(true), "{template}");
     assert_eq!(
         template["result"]["content"][0]["text"],
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md"))
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/reference/report-template.md"))
     );
 }
 
@@ -857,14 +857,14 @@ fn skill_reference_falls_back_to_skill_md_when_reference_md_is_absent() {
 fn skill_reference_refuses_unknown_names_and_paths_with_available_choices() {
     let mut s = server();
     let skills = [
-        "solidcraft-checking",
-        "solidcraft-editing",
-        "solidcraft-mechanisms",
-        "solidcraft-modeling",
-        "solidcraft-reporting",
-        "solidcraft-sheetmetal",
+        "witness-cad-checking",
+        "witness-cad-editing",
+        "witness-cad-mechanisms",
+        "witness-cad-modeling",
+        "witness-cad-reporting",
+        "witness-cad-sheetmetal",
     ];
-    for skill in ["unknown", "../solidcraft-modeling", "/tmp/solidcraft-modeling"] {
+    for skill in ["unknown", "../witness-cad-modeling", "/tmp/witness-cad-modeling"] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill}));
         assert_eq!(r["result"]["isError"], true, "{r}");
         let text = r["result"]["content"][0]["text"].as_str().unwrap();
@@ -873,15 +873,15 @@ fn skill_reference_refuses_unknown_names_and_paths_with_available_choices() {
         }
     }
     for file in ["missing.md", "../reference.md", "/etc/passwd", "reference/../reference.md"] {
-        let r = raw_tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling", "file": file}));
+        let r = raw_tool(&mut s, "skill_reference", json!({"skill": "witness-cad-modeling", "file": file}));
         assert_eq!(r["result"]["isError"], true, "{r}");
         let text = r["result"]["content"][0]["text"].as_str().unwrap();
         assert!(text.contains("Available files: SKILL.md, reference.md"), "{text}");
     }
     for (skill, files) in [
-        ("solidcraft-checking", "SKILL.md, reference/check-loop.md, reference/porting.md"),
-        ("solidcraft-editing", "SKILL.md"),
-        ("solidcraft-reporting", "SKILL.md, reference/report-template.md"),
+        ("witness-cad-checking", "SKILL.md, reference/check-loop.md, reference/porting.md"),
+        ("witness-cad-editing", "SKILL.md"),
+        ("witness-cad-reporting", "SKILL.md, reference/report-template.md"),
     ] {
         let r = raw_tool(&mut s, "skill_reference", json!({"skill": skill, "file": "reference.md"}));
         assert_eq!(r["result"]["isError"], true, "{r}");
@@ -914,7 +914,7 @@ fn skill_reference_is_advertised_as_read_only() {
 fn export_tool_writes_a_urdf_package() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-urdf-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-urdf-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let urdf = dir.join("robot.urdf");
     let r = tool(&mut s, "export", json!({"path": urdf.to_string_lossy(), "mesh_prefix": "package://robot/meshes/", "place_meshes": true}));
@@ -940,7 +940,7 @@ fn export_tool_writes_a_urdf_package() {
 fn export_tool_passes_the_mesh_quality_and_chord() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.cylinder", "params": {"diameter": 3, "height": 14}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-chord-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-chord-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let triangles = |name: &str| -> u32 {
@@ -970,7 +970,7 @@ fn export_tool_lays_bodies_on_their_print_faces() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 20, "width": 10, "height": 5, "body_name": "Block"}}));
     tool(&mut s, "execute", json!({"command": "body.print_face", "params": {"body": "Block", "point": [20, 5, 2.5]}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-print-face-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-print-face-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let at = |name: &str| dir.join(name).to_string_lossy().to_string();
@@ -993,7 +993,7 @@ fn export_tool_lays_bodies_on_their_print_faces() {
 fn export_tool_format_argument_accepts_iges() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-iges-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-iges-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (format, expect) in [("iges", "Iges"), ("igs", "Iges"), ("stp", "Step")] {
         let path = dir.join(format!("part-{format}.out"));
@@ -1057,7 +1057,7 @@ fn agent_builds_box_fillet_hole() {
     }
 
     // Export, save, start over, open.
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("part.step");
     tool(&mut s, "export", json!({"path": step.to_string_lossy()}));
@@ -1246,7 +1246,7 @@ fn measure_region_filters_bodies_and_totals_in_tools_and_batches() {
 fn open_stands_a_y_up_step_file_up() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 40, "height": 5}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-up-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-up-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("tall.step").to_string_lossy().to_string();
     tool(&mut s, "export", json!({"path": step}));
@@ -1273,7 +1273,7 @@ fn open_stands_a_y_up_step_file_up() {
 fn save_selects_container_or_json_and_reopens_by_contents() {
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 20, "height": 30}}));
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-encodings-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-encodings-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (name, format, is_json) in [
         ("default.solidcraft", None, false),
@@ -1310,9 +1310,9 @@ fn save_cache_false_omits_model_cache_and_schema_lists_cache() {
 
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 20, "height": 30}}));
     let dir = tempfile::tempdir().unwrap();
-    let with_cache = dir.path().join("with_cache.sc");
-    let no_cache = dir.path().join("no_cache.sc");
-    let batch_no_cache = dir.path().join("batch_no_cache.sc");
+    let with_cache = dir.path().join("with_cache.wcad");
+    let no_cache = dir.path().join("no_cache.wcad");
+    let batch_no_cache = dir.path().join("batch_no_cache.wcad");
 
     tool(&mut s, "save", json!({"path": with_cache.to_string_lossy()}));
     tool(&mut s, "save", json!({"path": no_cache.to_string_lossy(), "cache": false}));
@@ -2008,9 +2008,9 @@ fn a_batch_that_leaves_a_feature_failing_is_an_error_that_names_it() {
 /// shell already fails, and the feature ids of the design the batch started on say nothing about it.
 #[test]
 fn a_batch_that_opens_a_design_with_a_failing_feature_names_nothing() {
-    let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-batch-opened-{}", std::process::id()));
+    let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-batch-opened-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let path = folder.join("thick-wall.sc");
+    let path = folder.join("thick-wall.wcad");
     let mut saved = solidcraft_engine_app::session();
     for (command, params) in [
         ("parameters.add", json!({"name": "wall", "expression": "1 mm"})),
@@ -2276,9 +2276,9 @@ fn a_failed_batch_with_file_new_restores_the_original_design() {
 
 #[test]
 fn a_failed_headless_batch_can_restore_its_design_after_opening_another() {
-    let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-batch-open-{}", std::process::id()));
+    let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-batch-open-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let path = folder.join("replacement.sc");
+    let path = folder.join("replacement.wcad");
     solidcraft_engine_app::session().execute("file.save_as", &json!({"path": path, "overwrite": true})).unwrap();
 
     let mut s = server();
@@ -3032,21 +3032,21 @@ fn list_commands_narrows_by_prefix_panel_fields_and_page() {
 fn legacy_design_files_open_by_contents() {
     let mut s = server();
     let saved = String::from_utf8(solidcraft_engine::io::write_design(&solidcraft_engine::doc::Document::default()).unwrap()).unwrap();
-    assert!(saved.contains("\"solidcraft/"), "{saved}");
-    let legacy = saved.replace("\"solidcraft/", "\"solvecraft/");
-    let path = std::env::temp_dir().join(format!("solidcraft-mcp-legacy-{}.solvecraft", std::process::id()));
+    assert!(saved.contains("\"witness-cad/"), "{saved}");
+    let legacy = saved.replace("\"witness-cad/", "\"solvecraft/");
+    let path = std::env::temp_dir().join(format!("witness-cad-mcp-legacy-{}.solvecraft", std::process::id()));
     std::fs::write(&path, legacy).unwrap();
     tool(&mut s, "open", json!({"path": path.to_string_lossy()}));
     let _ = std::fs::remove_file(&path);
-    let d = call(&mut s, 1, "resources/read", json!({"uri": "solidcraft://design"}));
+    let d = call(&mut s, 1, "resources/read", json!({"uri": "witness-cad://design"}));
     assert!(d["result"]["contents"][0]["text"].as_str().unwrap().contains("timeline"));
 
     // `.sc` is what new designs are saved as; a `.solidcraft` file opens and `save {}` writes it
     // back under its own name.
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-ext-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let (new, old) = (dir.join("part.sc"), dir.join("part.solidcraft"));
+    let (new, old) = (dir.join("part.wcad"), dir.join("part.solidcraft"));
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     tool(&mut s, "save", json!({"path": new.to_string_lossy()}));
@@ -3068,10 +3068,10 @@ fn legacy_design_files_open_by_contents() {
 /// refused without it and replaced with it.
 #[test]
 fn save_overwrite_replaces_a_design_file_changed_on_disk() {
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-overwrite-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-overwrite-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("part.sc");
+    let path = dir.join("part.wcad");
     let mut s = server();
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     tool(&mut s, "save", json!({"path": path.to_string_lossy()}));
@@ -3092,7 +3092,7 @@ fn compare_picture_returns_the_overlay_as_an_image() {
     use image::ImageEncoder as _;
     use std::io::Cursor;
     // A scoped server, like `solidcraft-cli mcp`: the reference must be inside the folders.
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-compare-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-compare-{}", std::process::id()));
     let recovery = base.join("recovery");
     std::fs::create_dir_all(&recovery).unwrap();
     let scope = crate::agent_scope_with(Some(recovery.clone()), []);
@@ -3155,7 +3155,7 @@ fn compare_picture_part_fills_crop_is_accepted_and_forwarded() {
     // End-to-end through the MCP server schema check and headless engine: a uniform crop that
     // fills the frame fails background detection without `part_fills_crop: true`, and succeeds
     // with it both directly and as a `batch` step.
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-compare-fills-crop-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-compare-fills-crop-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let recovery = base.join("recovery");
     std::fs::create_dir_all(&recovery).unwrap();
@@ -3208,7 +3208,7 @@ fn compare_picture_part_fills_crop_is_accepted_and_forwarded() {
 /// design is open there, without its hidden files. The working folder doesn't count at all.
 #[test]
 fn the_default_folders_are_the_designs_the_recovery_folder_and_the_scratch_folder() {
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-defaults-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-defaults-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (proj, other, recovery) = (base.join("proj"), base.join("other"), base.join("recovery"));
     std::fs::create_dir_all(&proj).unwrap();
@@ -3257,7 +3257,7 @@ fn the_default_folders_are_the_designs_the_recovery_folder_and_the_scratch_folde
 #[test]
 fn a_folder_the_agent_saved_a_design_in_stays_its_folder() {
     use solidcraft_engine::io::vfs::PathScope;
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-remembered-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-remembered-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (proj, other) = (base.join("proj"), base.join("other"));
     std::fs::create_dir_all(proj.join("sub")).unwrap();
@@ -3309,7 +3309,7 @@ fn a_folder_the_agent_saved_a_design_in_stays_its_folder() {
 #[test]
 fn tool_calls_stay_inside_the_agents_folders() {
     use solidcraft_engine::io::vfs::PathScope;
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-scope-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-scope-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (root, out) = (base.join("root"), base.join("out"));
     std::fs::create_dir_all(&root).unwrap();
@@ -3372,7 +3372,7 @@ fn short_spelling(path: &std::path::Path) -> Option<std::path::PathBuf> {
 #[cfg(windows)]
 #[test]
 fn the_servers_own_folders_work_when_the_temporary_folder_has_a_short_name() {
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-short-names-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-short-names-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (temp, recovery) = (base.join("temporary"), base.join("recovery folder"));
     std::fs::create_dir_all(&temp).unwrap();
@@ -3458,7 +3458,7 @@ fn bridged_open_design_flag_follows_explicit_allow_paths() {
     use std::io::{BufRead, BufReader, Write};
 
     use solidcraft_engine::io::vfs::scoped;
-    let base = std::env::temp_dir().join(format!("solidcraft-mcp-open-flag-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("witness-cad-mcp-open-flag-{}", std::process::id()));
     let existing = base.join("allowed");
     std::fs::create_dir_all(&existing).unwrap();
     let missing = base.join("does-not-exist");
@@ -3537,7 +3537,7 @@ fn a_bridge_holds_no_idle_connection_and_survives_one_closed_before_its_first_ca
 fn a_bridged_server_sends_the_folders_the_agent_saved_designs_in() {
     solidcraft_engine_app::install();
     use solidcraft_engine::io::vfs::PathScope;
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-bridged-folders-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-bridged-folders-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (proj, other) = (base.join("proj"), base.join("other"));
     std::fs::create_dir_all(&proj).unwrap();
@@ -3705,7 +3705,7 @@ fn bridged_screenshots_with_guides_or_labels_are_model_renders() {
             "app".into()
         }
     }
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-guides-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-guides-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("shot.png").to_string_lossy().to_string();
     let shoot = |extra: Value, supports_labels| {
@@ -3815,7 +3815,7 @@ fn a_hidden_window_screenshot_says_so() {
             "app".into()
         }
     }
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-hidden-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-hidden-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("shot.png").to_string_lossy().to_string();
     let shoot = |extra: Value| {
@@ -3940,7 +3940,7 @@ fn hidden_body_stays_hidden_after_save_and_reopen() {
     };
     assert_eq!(visible(&mut s, "Variant"), false);
 
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-visibility-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-visibility-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let design = dir.join("variants.solidcraft");
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
@@ -4054,7 +4054,7 @@ fn compact_reply_counts_repeated_mesh_warnings() {
 fn compact_batch_reply_of_parameters_export_and_script() {
     // A new folder for this test alone, removed however the test ends; each run writes its own
     // files, so the compact run's checks read what the compact run wrote (#19249).
-    let dir = tempfile::Builder::new().prefix("solidcraft-mcp-quiet-").tempdir_in(solidcraft_engine::io::vfs::temp_dir()).unwrap();
+    let dir = tempfile::Builder::new().prefix("witness-cad-mcp-quiet-").tempdir_in(solidcraft_engine::io::vfs::temp_dir()).unwrap();
     let (stl, script) = (dir.path().join("disc.stl"), dir.path().join("disc.json"));
     let steps = json!([
         {"command": "parameters.add", "params": {"name": "R", "expression": "20 mm"}},
@@ -4163,7 +4163,7 @@ fn headless_view_pick_answers_rays_on_the_exact_surface() {
     let z = hit["point"][2].as_f64().unwrap_or(f64::NAN);
     assert!((z - 300f64.sqrt()).abs() < 1e-9, "{r}");
     let refused = raw_tool(&mut s, "execute", json!({"command": "view.pick", "params": {"pixels": [[1, 1]]}}));
-    assert!(refused.to_string().contains("running SolidCraft app"), "{refused}");
+    assert!(refused.to_string().contains("running Witness CAD app"), "{refused}");
 }
 
 /// A connected app sees exactly one engine call; no inventory inspection is needed.
@@ -4195,11 +4195,11 @@ fn compact_execute_uses_one_backend_call_and_keeps_removed_bodies() {
     assert_eq!(v, json!({"feature": 7, "name": "Combine1", "created_bodies": [], "changed_bodies": ["Base"], "removed_bodies": ["Tool"]}));
 }
 
-/// The worked example in `skills/solidcraft-modeling/reference.md` is what agents copy, so it has
+/// The worked example in `skills/witness-cad-modeling/reference.md` is what agents copy, so it has
 /// to keep building with the volume the file documents, and follow a parameter change.
 #[test]
 fn skill_reference_example_builds_as_documented() {
-    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"));
+    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/reference.md"));
     let start = doc.find("{\"commands\":[").expect("the reference has a worked example");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
     let example: Value = serde_json::from_str(&doc[start..end]).expect("the example is JSON");
@@ -4333,7 +4333,7 @@ fn instructions_recipe_builds_a_parametric_shelled_box() {
     axes(&mut s, 30.0, 20.0);
 }
 
-/// The worked example in `skills/solidcraft-sheetmetal/reference.md` is what agents copy: one
+/// The worked example in `skills/witness-cad-sheetmetal/reference.md` is what agents copy: one
 /// request in words, one flange feature with segments, and the numbers the file states.
 #[test]
 fn sheetmetal_skill_example_builds_as_documented() {
@@ -4425,12 +4425,12 @@ fn sketch_plane_axes_match_the_skill_reference() {
     }
 }
 
-/// The worked example in `skills/solidcraft-mechanisms/reference.md` is what agents copy: the
+/// The worked example in `skills/witness-cad-mechanisms/reference.md` is what agents copy: the
 /// actuator has to follow the hinge with the stroke the file computes, the mirrored panel its link,
 /// and the drive has to stop where the rod reaches its limit.
 #[test]
 fn mechanisms_skill_example_moves_as_documented() {
-    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md"));
+    let doc = include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/reference.md"));
     let start = doc.find("{\"commands\":[").expect("the reference has a worked example");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
     let example: Value = serde_json::from_str(&doc[start..end]).expect("the example is JSON");
@@ -4477,16 +4477,16 @@ fn mechanisms_skill_example_moves_as_documented() {
     assert!(value(&list, "Stroke") <= 10.0 + 1e-6 && (value(&list, "Stroke") - stroke(hinge)).abs() < 1e-6, "{list}");
 }
 
-/// The second worked example in `skills/solidcraft-mechanisms/reference.md`: a hinge design
+/// The second worked example in `skills/witness-cad-mechanisms/reference.md`: a hinge design
 /// placed twice in a machine comes in as two rigid occurrences whose components the bill of
 /// materials counts; each made flexible, it has the hinge's joint for itself and its own pose.
 #[test]
 fn mechanisms_skill_linked_subassembly_example_moves_as_documented() {
-    let doc = include_str!("../../../skills/solidcraft-mechanisms/reference.md");
+    let doc = include_str!("../../../skills/witness-cad-mechanisms/reference.md");
     let section = doc.find("## Worked example: a hinge as a linked subassembly").expect("the reference has the linked subassembly example");
     let start = section + doc[section..].find("{\"commands\":[").expect("the example's commands");
     let end = start + doc[start..].find("```").expect("the example's code block ends");
-    let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-linked-example-{}", std::process::id()));
+    let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-linked-example-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let folder = dir.to_string_lossy().replace('\\', "/");
@@ -4561,17 +4561,17 @@ fn every_tool_has_a_name_for_the_person_watching() {
 #[test]
 fn skills_name_only_real_tools_and_commands() {
     let docs = [
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/check-loop.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
-        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/reference.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-editing/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/porting.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/check-loop.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/reference.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/SKILL.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/reference/report-template.md")),
+        include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-sheetmetal/SKILL.md")),
         solidcraft_engine::doc::develop::SHEETMETAL_REFERENCE,
     ];
     let mut s = server();
@@ -4772,8 +4772,8 @@ fn bridged_rollback_batch_refuses_commands_that_can_switch_design_tabs() {
     for (step, command) in [
         (json!({"command": "view.next_tab"}), "view.next_tab"),
         (json!({"command": "execute", "params": {"command": " View.Previous_Tab "}}), "view.previous_tab"),
-        (json!({"command": "open", "params": {"path": "another.sc"}}), "doc.open"),
-        (json!({"command": "open", "params": {"path": "another.sc", "new_tab": true}}), "doc.open"),
+        (json!({"command": "open", "params": {"path": "another.wcad"}}), "doc.open"),
+        (json!({"command": "open", "params": {"path": "another.wcad", "new_tab": true}}), "doc.open"),
         (json!({"id": "file.import", "params": {"path": "another.part"}}), "file.import"),
         (json!({"command": "document.activate", "params": {"document_id": "another"}}), "document.activate"),
         (json!({"command": "document.close", "params": {"document_id": "current"}}), "document.close"),
@@ -4865,7 +4865,7 @@ fn batch_falls_back_while_the_agent_cursor_is_shown() {
 fn batch_does_not_resend_after_a_transport_error() {
     solidcraft_engine_app::install();
     let (b, body, is_error) =
-        recorded_batch(Err("SolidCraft at 127.0.0.1:1: timed out".into()), json!({"commands": [{"command": "a.one"}, {"command": "a.two"}]}));
+        recorded_batch(Err("Witness CAD at 127.0.0.1:1: timed out".into()), json!({"commands": [{"command": "a.one"}, {"command": "a.two"}]}));
     assert_eq!(methods(&b), ["engine.batch"]);
     assert!(is_error);
     assert!(body.as_str().is_some_and(|t| t.contains("may have run") && t.contains("timed out")), "{body}");
@@ -4961,9 +4961,9 @@ fn a_bridge_made_before_the_app_runs_connects_once_it_does() {
     let addr = format!("127.0.0.1:{port}");
     let mut remote = crate::Remote::new(&addr, Some("0123456789abcdef0123456789abcdef"));
     // Still "connected to the SolidCraft app", which the skills read as bridged.
-    assert!(remote.describe().starts_with("connected to the SolidCraft app") && remote.describe().contains("not running"), "{}", remote.describe());
+    assert!(remote.describe().starts_with("connected to the Witness CAD app") && remote.describe().contains("not running"), "{}", remote.describe());
     let e = remote.call("engine.execute", json!({"command": "inspect.measure"})).unwrap_err();
-    assert!(e.starts_with(crate::backend::NOT_RUNNING) && e.contains(&format!("solidcraft --control {port}")), "{e}");
+    assert!(e.starts_with(crate::backend::NOT_RUNNING) && e.contains(&format!("\"Witness CAD\" --control {port}")), "{e}");
     let batch = crate::call_tool(&mut remote, "batch", &json!({"commands": [{"command": "solid.box"}]}));
     let text = batch["content"][0]["text"].as_str().unwrap_or_default();
     assert_eq!(batch["isError"], true);
@@ -5710,7 +5710,7 @@ fn a_failed_batch_reports_what_really_happened() {
 #[test]
 fn batch_runs_a_script_file() {
     use solidcraft_engine::io::vfs::PathScope;
-    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-script-{}", std::process::id()));
+    let base = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-script-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (root, out) = (base.join("root"), base.join("out"));
     std::fs::create_dir_all(&root).unwrap();
@@ -5850,7 +5850,7 @@ fn open_takes_the_kicad_board_options_of_doc_open() {
     let text = open["description"].as_str().unwrap();
     assert!(text.contains("KiCad") && text.contains("`execute` with `doc.open`") && text.contains("--allow-path"), "{text}");
     // A board opens with the options, as `execute` with `doc.open` opens it.
-    let dir = std::env::temp_dir().join(format!("solidcraft-mcp-kicad-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("witness-cad-mcp-kicad-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let board = dir.join("board.kicad_pcb");
     std::fs::write(
@@ -6080,7 +6080,7 @@ fn auto_session_bridges_to_a_late_app_only_while_empty() {
     let r = raw_tool(&mut s, "inspect_design", json!({}));
     assert!(!text(&r).contains("headless session"), "{r}");
     assert!(s.backend().has_ui());
-    assert!(s.backend().describe().contains("connected to the SolidCraft app"));
+    assert!(s.backend().describe().contains("connected to the Witness CAD app"));
     // The headless session's `--param-check` level goes on checking the bridged calls.
     let mut headless = Headless::new(solidcraft_engine_app::session());
     headless.session.param_check = solidcraft_engine::schema::ParamCheck::Strict;
@@ -7012,7 +7012,7 @@ fn plugin_tool_arguments_must_be_objects_before_any_backend_call() {
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 #[test]
 fn plugin_panel_row_action_runs_the_same_entry_over_mcp() {
-    let root = std::env::temp_dir().join(format!("solidcraft-mcp-panel-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("witness-cad-mcp-panel-{}", std::process::id()));
     let folder = root.join("sample");
     std::fs::create_dir_all(&folder).unwrap();
     let manifest = json!({"id":"sample","name":"Sample","version":"1","capabilities":["commands@0.2","ui@0.1"],"runtime":{
@@ -7060,7 +7060,7 @@ fn plugin_panel_row_action_runs_the_same_entry_over_mcp() {
 /// as data, and gone from the next listing once removed.
 #[test]
 fn installed_plugins_are_listed_and_called_as_tools_until_removed() {
-    let root = std::env::temp_dir().join(format!("solidcraft-mcp-plugin-tools-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("witness-cad-mcp-plugin-tools-{}", std::process::id()));
     let plugins = root.join("plugins");
     let write = |id: &str, manifest: Value| {
         std::fs::create_dir_all(plugins.join(id)).unwrap();
@@ -7172,7 +7172,7 @@ fn every_reply_carries_the_selection_and_none_when_nothing_is_selected() {
     let content = r["result"]["content"].as_array().unwrap();
     assert_eq!(content.len(), 2, "{r}");
     let block = content[1]["text"].as_str().unwrap();
-    assert!(block.starts_with("[Selected in SolidCraft right now: 2 item(s)."), "{block}");
+    assert!(block.starts_with("[Selected in Witness CAD right now: 2 item(s)."), "{block}");
     for want in ["Elements:", "face ", "· Body1", "Edge ", "index "] {
         assert!(block.contains(want), "{want:?} missing from {block}");
     }
@@ -7185,22 +7185,22 @@ fn every_reply_carries_the_selection_and_none_when_nothing_is_selected() {
     assert_eq!(r["result"]["content"].as_array().unwrap().len(), 1, "{r}");
 }
 
-/// `solidcraft://selection` reads `document.selection`, and bridged tool replies automatically
+/// `witness-cad://selection` reads `document.selection`, and bridged tool replies automatically
 /// carry picked Assistant composer context returned by `document.selection`.
 #[test]
 fn selection_resource_and_bridged_tool_calls_expose_picked_composer_context() {
     let mut s = server();
-    let empty_res = call(&mut s, 1, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let empty_res = call(&mut s, 1, "resources/read", json!({"uri": "witness-cad://selection"}));
     let empty_json: Value = serde_json::from_str(empty_res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(empty_json, json!({"selection": null}), "{empty_json}");
 
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10, "body_name": "Box1"}}));
     tool(&mut s, "execute", json!({"command": "select.set", "params": {"items": [{"type": "body", "name": "Box1"}]}}));
-    let body_res = call(&mut s, 2, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let body_res = call(&mut s, 2, "resources/read", json!({"uri": "witness-cad://selection"}));
     let body_json: Value = serde_json::from_str(body_res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert!(body_json["selection"].as_str().is_some_and(|t| t.contains("Bodies:\n- Box1")), "{body_json}");
 
-    let picked_block = "Picked context in Assistant composer:\n[Selected in SolidCraft when this message was sent: 1 item(s).]\n«1: Flat face · Box1»\nElements:\n- Flat face · Box1: name F1, planar, index 0";
+    let picked_block = "Picked context in Assistant composer:\n[Selected in Witness CAD when this message was sent: 1 item(s).]\n«1: Flat face · Box1»\nElements:\n- Flat face · Box1: name F1, planar, index 0";
     let picked_json = json!([
         {
             "id": 1,
@@ -7230,7 +7230,7 @@ fn selection_resource_and_bridged_tool_calls_expose_picked_composer_context() {
     assert_eq!(content.len(), 2, "{reply}");
     assert_eq!(content[1]["text"], picked_block, "{reply}");
 
-    let res = call(&mut bridged, 3, "resources/read", json!({"uri": "solidcraft://selection"}));
+    let res = call(&mut bridged, 3, "resources/read", json!({"uri": "witness-cad://selection"}));
     let parsed: Value = serde_json::from_str(res["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(parsed["selection"], picked_block, "{parsed}");
     assert_eq!(parsed["picked_context"], picked_json, "{parsed}");
@@ -7344,11 +7344,11 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     assert_eq!(
         pairs,
         [
-            ("solidcraft://body/{name}", "application/json"),
-            ("solidcraft://sketch/{name}", "application/json"),
-            ("solidcraft://feature/{id}", "application/json"),
-            ("solidcraft://command/{id}", "application/json"),
-            ("solidcraft://skill/{skill}/{file}", "text/markdown"),
+            ("witness-cad://body/{name}", "application/json"),
+            ("witness-cad://sketch/{name}", "application/json"),
+            ("witness-cad://feature/{id}", "application/json"),
+            ("witness-cad://command/{id}", "application/json"),
+            ("witness-cad://skill/{skill}/{file}", "text/markdown"),
         ],
         "{listed}"
     );
@@ -7376,7 +7376,7 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     };
 
     // solidcraft://body/{name} (plain name and percent-encoded occurrence name)
-    let body = read_json(&mut s, 2, "solidcraft://body/MainBox");
+    let body = read_json(&mut s, 2, "witness-cad://body/MainBox");
     assert_eq!(body["name"], "MainBox", "{body}");
     assert_eq!(body["faces"], 6, "{body}");
     assert_eq!(body["edges"], 12, "{body}");
@@ -7386,64 +7386,64 @@ fn resource_templates_list_and_read_body_sketch_feature_command_and_skill() {
     assert_eq!(body["bbox"]["max"], json!([10.0, 20.0, 30.0]), "{body}");
     assert_eq!(body["component"], "Housing", "{body}");
 
-    let copy = read_json(&mut s, 3, "solidcraft://body/MainBox%20(Housing%3A2)");
+    let copy = read_json(&mut s, 3, "witness-cad://body/MainBox%20(Housing%3A2)");
     assert_eq!(copy["name"], "MainBox (Housing:2)", "{copy}");
     assert_eq!(copy["definition"], "MainBox", "{copy}");
     assert_eq!(copy["component"], "Housing", "{copy}");
     assert_eq!(copy["bbox"]["min"], json!([40.0, 0.0, 0.0]), "{copy}");
 
     // solidcraft://sketch/{name}
-    let sketch = read_json(&mut s, 4, "solidcraft://sketch/BaseSketch");
+    let sketch = read_json(&mut s, 4, "witness-cad://sketch/BaseSketch");
     assert_eq!(sketch["name"], "BaseSketch", "{sketch}");
     assert_eq!(sketch["curves"].as_array().unwrap().len(), 4, "{sketch}");
     assert_eq!(sketch["profiles"].as_array().unwrap().len(), 1, "{sketch}");
 
     // solidcraft://feature/{id} by numeric id and by name
-    let feat_by_id = read_json(&mut s, 5, &format!("solidcraft://feature/{box_feature_id}"));
+    let feat_by_id = read_json(&mut s, 5, &format!("witness-cad://feature/{box_feature_id}"));
     assert_eq!(feat_by_id["id"], box_feature_id, "{feat_by_id}");
     assert_eq!(feat_by_id["name"], "BaseBox", "{feat_by_id}");
     assert!(feat_by_id["definition"].is_object(), "{feat_by_id}");
     assert!(feat_by_id["inputs"].is_array(), "{feat_by_id}");
 
-    let feat_by_name = read_json(&mut s, 6, "solidcraft://feature/BaseBox");
+    let feat_by_name = read_json(&mut s, 6, "witness-cad://feature/BaseBox");
     assert_eq!(feat_by_name["id"], box_feature_id, "{feat_by_name}");
     assert_eq!(feat_by_name["name"], "BaseBox", "{feat_by_name}");
 
     // solidcraft://command/{id}
-    let cmd = read_json(&mut s, 7, "solidcraft://command/solid.box");
+    let cmd = read_json(&mut s, 7, "witness-cad://command/solid.box");
     assert_eq!(cmd["id"], "solid.box", "{cmd}");
     assert!(cmd["label"].as_str().is_some_and(|l| !l.is_empty()), "{cmd}");
     assert!(cmd["input"].is_object(), "{cmd}");
 
     // solidcraft://skill/{skill}/{file} (top-level and nested file path)
-    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "solidcraft://skill/solidcraft-modeling/SKILL.md"}));
+    let skill_reply = call(&mut s, 8, "resources/read", json!({"uri": "witness-cad://skill/witness-cad-modeling/SKILL.md"}));
     let skill_block = &skill_reply["result"]["contents"][0];
     assert_eq!(skill_block["mimeType"], "text/markdown");
-    assert_eq!(skill_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md")));
+    assert_eq!(skill_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/SKILL.md")));
 
-    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "solidcraft://skill/solidcraft-checking/reference/porting.md"}));
+    let nested_reply = call(&mut s, 9, "resources/read", json!({"uri": "witness-cad://skill/witness-cad-checking/reference/porting.md"}));
     let nested_block = &nested_reply["result"]["contents"][0];
     assert_eq!(nested_block["mimeType"], "text/markdown");
-    assert_eq!(nested_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md")));
+    assert_eq!(nested_block["text"], include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/porting.md")));
 
     // Existing static resources remain intact.
-    let static_design = read_json(&mut s, 10, "solidcraft://design");
+    let static_design = read_json(&mut s, 10, "witness-cad://design");
     assert!(static_design["timeline"].is_array(), "{static_design}");
-    let static_commands = read_json(&mut s, 11, "solidcraft://commands");
+    let static_commands = read_json(&mut s, 11, "witness-cad://commands");
     assert!(static_commands.as_array().is_some_and(|c| !c.is_empty()), "{static_commands}");
 
     // Unknown targets across every template return RESOURCE_NOT_FOUND (-32002).
     for uri in [
-        "solidcraft://body/DoesNotExist",
-        "solidcraft://body/",
-        "solidcraft://sketch/DoesNotExist",
-        "solidcraft://sketch/BaseBox",
-        "solidcraft://feature/999999",
-        "solidcraft://feature/DoesNotExist",
-        "solidcraft://command/no.such.command",
-        "solidcraft://skill/unknown-skill/SKILL.md",
-        "solidcraft://skill/solidcraft-modeling/missing.md",
-        "solidcraft://skill/solidcraft-modeling",
+        "witness-cad://body/DoesNotExist",
+        "witness-cad://body/",
+        "witness-cad://sketch/DoesNotExist",
+        "witness-cad://sketch/BaseBox",
+        "witness-cad://feature/999999",
+        "witness-cad://feature/DoesNotExist",
+        "witness-cad://command/no.such.command",
+        "witness-cad://skill/unknown-skill/SKILL.md",
+        "witness-cad://skill/witness-cad-modeling/missing.md",
+        "witness-cad://skill/witness-cad-modeling",
     ] {
         let err = call(&mut s, 12, "resources/read", json!({"uri": uri}));
         assert_eq!(err["error"]["code"], -32002, "{uri}: {err}");
@@ -7475,7 +7475,7 @@ fn prompts_list_and_get_cover_cad_workflows_and_validate_arguments() {
     let model = call(&mut s, 3, "prompts/get", json!({"name": "model-part", "arguments": {"part": "L-bracket 60x40x5", "material": "sheet metal"}}));
     let model_text = model["result"]["messages"][0]["content"]["text"].as_str().unwrap();
     assert!(model_text.contains("L-bracket 60x40x5"), "{model_text}");
-    assert!(model_text.contains("solidcraft-sheetmetal"), "{model_text}");
+    assert!(model_text.contains("witness-cad-sheetmetal"), "{model_text}");
 
     let edit = call(&mut s, 4, "prompts/get", json!({"name": "edit-design", "arguments": {"goal": "widen slot by 2 mm", "target": "MainBox"}}));
     let edit_text = edit["result"]["messages"][0]["content"]["text"].as_str().unwrap();
@@ -7521,27 +7521,27 @@ fn completion_suggests_bodies_sketches_features_commands_skills_and_prompt_args(
     };
 
     // ref/resource completions for bodies, sketches, features, commands and skills
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://body/{name}"}), "name", ""), ["Boss", "Bracket"]);
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://body/{name}"}), "name", "br"), ["Bracket"]);
-    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://sketch/{name}"}), "name", "Base"), ["BaseSketch"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://body/{name}"}), "name", ""), ["Boss", "Bracket"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://body/{name}"}), "name", "br"), ["Bracket"]);
+    assert_eq!(complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://sketch/{name}"}), "name", "Base"), ["BaseSketch"]);
 
-    let feat_matches = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://feature/{id}"}), "id", "Main");
+    let feat_matches = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://feature/{id}"}), "id", "Main");
     assert_eq!(feat_matches, ["MainBox"]);
-    let all_feats = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://feature/{id}"}), "id", "");
+    let all_feats = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://feature/{id}"}), "id", "");
     assert!(all_feats.iter().any(|f| f == "MainBox") && all_feats.iter().any(|f| f == "TopBoss"), "{all_feats:?}");
     assert!(all_feats.iter().any(|f| f.chars().all(|c| c.is_ascii_digit())), "numeric feature ids included: {all_feats:?}");
 
-    let cmd_prefix = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://command/{id}"}), "id", "solid.b");
+    let cmd_prefix = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://command/{id}"}), "id", "solid.b");
     assert!(cmd_prefix.iter().any(|c| c == "solid.box"), "{cmd_prefix:?}");
     assert!(cmd_prefix.iter().all(|c| c.starts_with("solid.b")), "{cmd_prefix:?}");
-    let cmd_sub = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://command/{id}"}), "id", "fillet");
+    let cmd_sub = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://command/{id}"}), "id", "fillet");
     assert!(cmd_sub.iter().any(|c| c == "solid.fillet"), "{cmd_sub:?}");
 
-    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/{skill}/{file}"}), "skill", "solidcraft-m");
-    assert_eq!(skills, ["solidcraft-mechanisms", "solidcraft-modeling"]);
-    let all_files = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/{skill}/{file}"}), "file", "");
+    let skills = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://skill/{skill}/{file}"}), "skill", "witness-cad-m");
+    assert_eq!(skills, ["witness-cad-mechanisms", "witness-cad-modeling"]);
+    let all_files = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://skill/{skill}/{file}"}), "file", "");
     assert_eq!(all_files, ["SKILL.md", "reference.md", "reference/check-loop.md", "reference/porting.md", "reference/report-template.md"]);
-    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "solidcraft://skill/solidcraft-checking/{file}"}), "file", "ref");
+    let scoped_files = complete(&mut s, json!({"type": "ref/resource", "uri": "witness-cad://skill/witness-cad-checking/{file}"}), "file", "ref");
     assert_eq!(scoped_files, ["reference/check-loop.md", "reference/porting.md"]);
 
     // ref/prompt argument completions
@@ -7647,7 +7647,7 @@ fn batch_dry_run_refuses_disk_writing_and_external_steps_without_touching_disk_o
     tool(&mut s, "execute", json!({"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10}}));
     let before = tool(&mut s, "inspect_design", json!({"measure": false, "sketches": false}));
     let dir = tempfile::tempdir_in(solidcraft_engine::io::vfs::temp_dir()).unwrap();
-    let sc_path = dir.path().join("dry.sc");
+    let sc_path = dir.path().join("dry.wcad");
     let step_path = dir.path().join("dry.step");
     let stl_path = dir.path().join("dry.stl");
     let csv_path = dir.path().join("dry.csv");
@@ -7729,7 +7729,7 @@ fn batch_dry_run_default_and_false_preserve_normal_behavior() {
 
     // Explicit `dry_run: false` keeps edits and allows `save`.
     let dir = tempfile::tempdir_in(solidcraft_engine::io::vfs::temp_dir()).unwrap();
-    let saved = dir.path().join("kept.sc");
+    let saved = dir.path().join("kept.wcad");
     let r2 = tool(
         &mut s,
         "batch",
@@ -8394,7 +8394,7 @@ fn core_listing_offers_a_headless_picture() {
     let listed = call(&mut s, 1, "tools/list", json!({}));
     let shot = listed["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "screenshot").expect("screenshot is listed");
     let description = shot["description"].as_str().unwrap();
-    assert!(description.starts_with("A picture of the SolidCraft design") && description.contains("no arguments"), "{description}");
+    assert!(description.starts_with("A picture of the Witness CAD design") && description.contains("no arguments"), "{description}");
     assert!(shot["inputSchema"].get("required").is_none_or(|r| r.as_array().is_some_and(Vec::is_empty)), "nothing required: {shot}");
     let init = call(&mut s, 2, "initialize", json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}}));
     assert!(init["result"]["instructions"].as_str().unwrap().contains("`screenshot {}`"));
@@ -8625,16 +8625,16 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
     // Direct check of the default 256-subscription session ceiling.
     let mut bounded = crate::server::ResourceSubscriptions::new(crate::MAX_RESOURCE_SUBSCRIPTIONS);
     for i in 0..crate::MAX_RESOURCE_SUBSCRIPTIONS {
-        assert!(bounded.subscribe(&format!("solidcraft://item/{i}")).is_ok());
+        assert!(bounded.subscribe(&format!("witness-cad://item/{i}")).is_ok());
     }
     assert_eq!(bounded.len(), 256);
     // Re-subscribing an existing URI at capacity is idempotent.
-    assert!(bounded.subscribe("solidcraft://item/0").is_ok());
+    assert!(bounded.subscribe("witness-cad://item/0").is_ok());
     // A 257th distinct URI is refused with InvalidParams.
-    let err = bounded.subscribe("solidcraft://item/256").unwrap_err();
+    let err = bounded.subscribe("witness-cad://item/256").unwrap_err();
     assert!(matches!(err, solidcraft_mcp_server::ResourceError::InvalidParams(_)), "{err:?}");
-    assert!(bounded.unsubscribe("solidcraft://item/0"));
-    assert!(bounded.subscribe("solidcraft://item/256").is_ok());
+    assert!(bounded.unsubscribe("witness-cad://item/0"));
+    assert!(bounded.subscribe("witness-cad://item/256").is_ok());
 
     // End-to-end JSON-RPC validation and limit enforcement on Server.
     let mut s = server();
@@ -8645,7 +8645,7 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
         (json!({"uri": ""}), -32602),
         (json!({"uri": "   "}), -32602),
         (json!({"uri": 42}), -32602),
-        (json!({"uri": "solidcraft://nope"}), -32002),
+        (json!({"uri": "witness-cad://nope"}), -32002),
         (json!({"uri": "https://example.com/design"}), -32002),
     ] {
         let sub = call(&mut s, 1, "resources/subscribe", params.clone());
@@ -8655,21 +8655,21 @@ fn resource_subscribe_and_unsubscribe_validate_uris_and_enforce_limit() {
     }
 
     // Valid subscribe succeeds and is idempotent even at capacity.
-    assert_eq!(call(&mut s, 3, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 4, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(s.subscribed_resources(), ["solidcraft://design"]);
+    assert_eq!(call(&mut s, 3, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 4, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
+    assert_eq!(s.subscribed_resources(), ["witness-cad://design"]);
 
     // Exceeding the session limit refuses the second URI.
-    let over = call(&mut s, 5, "resources/subscribe", json!({"uri": "solidcraft://commands"}));
+    let over = call(&mut s, 5, "resources/subscribe", json!({"uri": "witness-cad://commands"}));
     assert_eq!(over["error"]["code"], -32602, "{over}");
     assert!(over["error"]["message"].as_str().unwrap().contains("limit"), "{over}");
 
     // Unsubscribing frees the slot; repeated unsubscribe on a known URI is idempotent.
-    assert_eq!(call(&mut s, 6, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 7, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 6, "resources/unsubscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 7, "resources/unsubscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
     assert!(s.subscribed_resources().is_empty());
-    assert_eq!(call(&mut s, 8, "resources/subscribe", json!({"uri": "solidcraft://commands"}))["result"], json!({}));
-    assert_eq!(s.subscribed_resources(), ["solidcraft://commands"]);
+    assert_eq!(call(&mut s, 8, "resources/subscribe", json!({"uri": "witness-cad://commands"}))["result"], json!({}));
+    assert_eq!(s.subscribed_resources(), ["witness-cad://commands"]);
 }
 
 #[test]
@@ -8684,8 +8684,8 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
     let take = |seen: &Rc<RefCell<Vec<Value>>>| std::mem::take(&mut *seen.borrow_mut());
 
     // Subscribe to both design and static command catalog.
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
-    assert_eq!(call(&mut s, 2, "resources/subscribe", json!({"uri": "solidcraft://commands"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 2, "resources/subscribe", json!({"uri": "witness-cad://commands"}))["result"], json!({}));
     assert!(take(&seen).is_empty(), "subscribing must not emit notifications");
 
     // Creating a body changes the resource list and updates solidcraft://design (not commands).
@@ -8694,14 +8694,14 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
     // Parameter edit changes design revision without changing the set of bodies/sketches/features:
     // emits `updated` for solidcraft://design only (no unnecessary `list_changed`).
     tool(&mut s, "set_parameter", json!({"name": "width", "value": 20}));
-    assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}})]);
+    assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}})]);
 
     // Batch adding a sketch and extruded body changes both list and design.
     tool(
@@ -8718,7 +8718,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
@@ -8728,7 +8728,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
     tool(&mut s, "redo", json!({}));
@@ -8736,13 +8736,13 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
     // Save + new_design + open: re-saving an already-named design emits nothing; new_design and open replace document_id.
     let dir = tempfile::tempdir().unwrap();
-    let design = dir.path().join("part.sc");
+    let design = dir.path().join("part.wcad");
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
     let _ = take(&seen);
     tool(&mut s, "save", json!({"path": design.to_string_lossy()}));
@@ -8753,7 +8753,7 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
@@ -8762,12 +8762,12 @@ fn mutating_tools_emit_resource_list_changed_and_updated_notifications() {
         take(&seen),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
     // Unsubscribing solidcraft://design stops `updated`, while `list_changed` still fires on structural edits.
-    assert_eq!(call(&mut s, 3, "resources/unsubscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 3, "resources/unsubscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
     tool(&mut s, "execute", json!({"command": "solid.cylinder", "params": {"diameter": 8, "height": 12}}));
     assert_eq!(take(&seen), vec![json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"})]);
 }
@@ -8783,7 +8783,7 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
         Server::new(Box::new(Headless::new(solidcraft_engine_app::session()))).with_notification_sink(move |note| sink.borrow_mut().push(note));
 
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
 
     // Seed one parametric box so measure / body_topology / check_parameters have geometry to inspect.
     tool(&mut s, "set_parameter", json!({"name": "L", "value": 20}));
@@ -8798,14 +8798,14 @@ fn read_only_and_rolled_back_calls_emit_zero_spurious_notifications() {
     tool(&mut s, "inspect_design", json!({}));
     tool(&mut s, "measure", json!({}));
     tool(&mut s, "body_topology", json!({"body": "Box1"}));
-    tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    tool(&mut s, "skill_reference", json!({"skill": "witness-cad-modeling"}));
     tool(&mut s, "crash_reports", json!({"limit": 1}));
     tool(&mut s, "running", json!({}));
     tool(&mut s, "pending", json!({}));
     tool(&mut s, "execute", json!({"command": "document.inspect", "params": {"measure": false}}));
     tool(&mut s, "execute", json!({"command": "document.revision", "params": {}}));
     let _ = call(&mut s, 2, "resources/list", json!({}));
-    let _ = call(&mut s, 3, "resources/read", json!({"uri": "solidcraft://design"}));
+    let _ = call(&mut s, 3, "resources/read", json!({"uri": "witness-cad://design"}));
     let _ = call(&mut s, 4, "ping", json!({}));
 
     // Failed edit, rolled-back batch, and check_parameters (which restores its checkpoint) also emit zero notifications.
@@ -8846,7 +8846,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
     let sink = captured.clone();
     let remote = crate::Remote::connect_with_token(&addr, Some("0123456789abcdef0123456789abcdef")).unwrap();
     let mut s = Server::new(Box::new(remote)).with_notification_sink(move |note| sink.lock().unwrap().push(note));
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
     assert_eq!(s.poll_changes(), 0, "unchanged revision emits nothing");
 
     // Simulate the user or built-in Assistant editing the design directly in the desktop app.
@@ -8856,7 +8856,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
         std::mem::take(&mut *captured.lock().unwrap()),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
     assert_eq!(s.poll_changes(), 0, "subsequent poll without new edits emits nothing");
@@ -8872,7 +8872,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"witness-cad://design"}}}}"#).unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
     let mut read_msg = || {
@@ -8891,7 +8891,7 @@ fn remote_external_changes_emit_resource_notifications_via_poll_and_serve() {
     let note1 = read_msg();
     let note2 = read_msg();
     assert_eq!(note1, json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
 
     drop(to_server);
     handle.join().unwrap();
@@ -9401,7 +9401,7 @@ fn bridged_calls_without_document_act_on_the_tab_this_client_turned_to() {
                 if command == Some("file.new") {
                     json!({"ok": true, "result": {"document_id": id}})
                 } else {
-                    json!({"ok": true, "result": {"path": "other.sc"}})
+                    json!({"ok": true, "result": {"path": "other.wcad"}})
                 }
             }
             (Some("engine.execute"), Some("document.activate")) => {
@@ -9418,12 +9418,12 @@ fn bridged_calls_without_document_act_on_the_tab_this_client_turned_to() {
     let mut s = Server::new(Box::new(crate::Remote::new(&addr, None)));
 
     // A client that has turned to no tab acts on the tab shown, as before.
-    assert_eq!(tool(&mut s, "save", json!({"path": "box.sc"}))["saved"], "first");
+    assert_eq!(tool(&mut s, "save", json!({"path": "box.wcad"}))["saved"], "first");
 
     // Its new design stays its own while another client shows another tab.
     tool(&mut s, "new_design", json!({"new_tab": true}));
     show("first");
-    assert_eq!(tool(&mut s, "save", json!({"path": "box.sc"}))["saved"], "made-1");
+    assert_eq!(tool(&mut s, "save", json!({"path": "box.wcad"}))["saved"], "made-1");
     let executed = tool(&mut s, "execute", json!({"command": "file.save", "params": {}}));
     assert_eq!(executed["saved"], "made-1", "execute acts on it too");
 
@@ -9432,7 +9432,7 @@ fn bridged_calls_without_document_act_on_the_tab_this_client_turned_to() {
 
     // An open's reply names no tab, and the file may open behind the tab shown: the client
     // follows the tab shown again, as before, rather than guess.
-    tool(&mut s, "open", json!({"path": "other.sc", "new_tab": true}));
+    tool(&mut s, "open", json!({"path": "other.wcad", "new_tab": true}));
     show("first");
     assert_eq!(tool(&mut s, "save", json!({}))["saved"], "first");
 
@@ -9457,7 +9457,7 @@ fn bridged_calls_without_document_act_on_the_tab_this_client_turned_to() {
     let ran = tool(
         &mut s,
         "batch",
-        json!({"rollback": false, "commands": [{"command": "new_design", "params": {}}, {"command": "file.save", "params": {"path": "c.sc"}}]}),
+        json!({"rollback": false, "commands": [{"command": "new_design", "params": {}}, {"command": "file.save", "params": {"path": "c.wcad"}}]}),
     );
     assert_eq!(ran["results"][1]["saved"], "made-3", "the save reaches the new design: {ran}");
     assert!(!targets.lock().unwrap().contains(&json!("made-2")), "{:?}", targets.lock().unwrap());
@@ -9544,7 +9544,7 @@ fn remote_control_subscribe_pushes_changes_without_idle_revision_polling() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"witness-cad://design"}}}}"#).unwrap();
     to_server.flush().unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
@@ -9576,19 +9576,19 @@ fn remote_control_subscribe_pushes_changes_without_idle_revision_polling() {
     // Push external change to revision 2, then a duplicate revision 2 (no extra notifications), then revision 3.
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 2}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
 
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 2}}));
     push(json!({"event": "design.changed", "params": {"document_id": "sub-doc-1", "revision": 3}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
     assert_eq!(rev_calls.load(Ordering::SeqCst), 0, "pushed design.changed events must avoid document.revision calls");
 
     // events.dropped triggers one document.revision resync.
     app_rev.store(4, Ordering::SeqCst);
     push(json!({"event": "events.dropped", "params": {"count": 5}}));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
     assert_eq!(rev_calls.load(Ordering::SeqCst), 1, "events.dropped must trigger one resync poll");
 
     drop(to_server);
@@ -9641,7 +9641,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
     let remote = crate::Remote::connect_with_token(&addr, Some("0123456789abcdef0123456789abcdef")).unwrap();
     let mut s = Server::new(Box::new(remote));
     assert!(s.handle_line(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).is_none());
-    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "solidcraft://design"}))["result"], json!({}));
+    assert_eq!(call(&mut s, 1, "resources/subscribe", json!({"uri": "witness-cad://design"}))["result"], json!({}));
     let _ = s.take_notifications();
 
     let count_revisions = |calls: &Arc<Mutex<Vec<String>>>| calls.lock().unwrap().iter().filter(|m| *m == "document.revision").count();
@@ -9649,7 +9649,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
 
     // Purely local tools and read-only calls must emit zero extra `document.revision` calls.
     tool(&mut s, "find_commands", json!({"query": "box"}));
-    tool(&mut s, "skill_reference", json!({"skill": "solidcraft-modeling"}));
+    tool(&mut s, "skill_reference", json!({"skill": "witness-cad-modeling"}));
     tool(&mut s, "list_commands", json!({"filter": "fillet", "compact": true}));
     tool(&mut s, "describe_command", json!({"id": "solid.box"}));
     tool(&mut s, "version", json!({}));
@@ -9667,7 +9667,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
         s.take_notifications(),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 
@@ -9679,7 +9679,7 @@ fn local_and_read_only_tools_skip_document_revision_polling() {
         s.take_notifications(),
         vec![
             json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}),
-            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}),
+            json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}),
         ]
     );
 }
@@ -9758,7 +9758,7 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
 
     writeln!(to_server, r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{{"protocolVersion":"{PROTOCOL_VERSION}"}}}}"#).unwrap();
     writeln!(to_server, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
-    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"solidcraft://design"}}}}"#).unwrap();
+    writeln!(to_server, r#"{{"jsonrpc":"2.0","id":2,"method":"resources/subscribe","params":{{"uri":"witness-cad://design"}}}}"#).unwrap();
     to_server.flush().unwrap();
 
     let mut replies = std::io::BufReader::new(from_server);
@@ -9791,13 +9791,13 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
     to_server.flush().unwrap();
     assert_eq!(read_msg()["id"], 4);
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
     assert_eq!(design_state_calls.load(Ordering::SeqCst), 0, "piggybacked revision from document.selection avoids design_state()");
 
     // Pushed ChangeEvent::Changed wakes serve() immediately without polling.
     on_event(crate::ChangeEvent::Changed(crate::DesignState { document_id: "custom-1".into(), revision: 3, structure: None }));
     assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(read_msg(), json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
     assert_eq!(design_state_calls.load(Ordering::SeqCst), 0);
 
     // Closing the subscription falls back (after backoff) to polling design_state().
@@ -9808,7 +9808,7 @@ fn custom_backend_subscribe_changes_and_closed_fallback_work_in_serve() {
     let note2 = read_msg();
     assert!(Instant::now() < deadline);
     assert_eq!(note1, json!({"jsonrpc": "2.0", "method": "notifications/resources/list_changed"}));
-    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "solidcraft://design"}}));
+    assert_eq!(note2, json!({"jsonrpc": "2.0", "method": "notifications/resources/updated", "params": {"uri": "witness-cad://design"}}));
     assert!(design_state_calls.load(Ordering::SeqCst) >= 1);
 
     drop(to_server);
@@ -9968,15 +9968,15 @@ fn too_many_connections_error_names_holding_clients() {
         let mut line = String::new();
         BufReader::new(stream.try_clone().unwrap()).read_line(&mut line).unwrap();
         let req: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(req["client"]["name"], "solidcraft-mcp");
+        assert_eq!(req["client"]["name"], "witness-cad-mcp");
         assert_eq!(req["client"]["pid"], std::process::id());
         let reply = json!({
             "ok": false,
             "error": "too many connections",
             "limit": 16,
             "clients": [
-                {"pid": 32430, "client": "solidcraft-mcp", "subscribed": true, "idle_s": 3720},
-                {"pid": 50470, "client": "solidcraft-mcp", "idle_s": 82},
+                {"pid": 32430, "client": "witness-cad-mcp", "subscribed": true, "idle_s": 3720},
+                {"pid": 50470, "client": "witness-cad-mcp", "idle_s": 82},
             ],
         });
         writeln!(&stream, "{reply}").unwrap();
@@ -9985,8 +9985,8 @@ fn too_many_connections_error_names_holding_clients() {
     let err = remote.call("engine.execute", json!({"command": "solid.box"})).unwrap_err();
     assert!(err.contains("refused this call without running it"), "{err}");
     assert!(err.contains("Holding connections (2):"), "{err}");
-    assert!(err.contains("solidcraft-mcp (PID 32430, subscribed, idle 1h 2m)"), "{err}");
-    assert!(err.contains("solidcraft-mcp (PID 50470, idle 1m 22s)"), "{err}");
+    assert!(err.contains("witness-cad-mcp (PID 32430, subscribed, idle 1h 2m)"), "{err}");
+    assert!(err.contains("witness-cad-mcp (PID 50470, idle 1m 22s)"), "{err}");
     app.join().unwrap();
 }
 

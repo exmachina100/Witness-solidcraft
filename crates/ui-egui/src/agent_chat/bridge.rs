@@ -500,12 +500,12 @@ fn plan(chat: &AgentChat) -> Result<Plan, String> {
         State::Busy if chat.pending.len() >= MAX_PENDING => Err(format!("the Assistant's queue is full ({MAX_PENDING} messages)")),
         State::Busy => Ok(Plan::Pending),
         State::Ready if !chat.pending.is_empty() => {
-            Err("the person using SolidCraft left messages waiting in this Assistant: they send or clear them first".into())
+            Err("the person using Witness CAD left messages waiting in this Assistant: they send or clear them first".into())
         }
         State::Ready => Ok(Plan::Start),
         State::Starting | State::Off | State::Exited | State::Failed if chat.queued.is_some() => Err(waiting()),
         State::Starting => Ok(Plan::Hold),
-        State::NeedsAuth => Err("the Assistant needs the person using SolidCraft to sign in first".into()),
+        State::NeedsAuth => Err("the Assistant needs the person using Witness CAD to sign in first".into()),
         State::Off | State::Exited | State::Failed => Ok(Plan::Connect),
     }
 }
@@ -1191,7 +1191,7 @@ mod tests {
         let (inside, outside) = (root.join("inside"), root.join("outside"));
         std::fs::create_dir_all(&inside).expect("a folder");
         std::fs::create_dir_all(&outside).expect("a folder");
-        let (open, secret) = (inside.join("open-part.sc"), outside.join("secret-part.sc"));
+        let (open, secret) = (inside.join("open-part.wcad"), outside.join("secret-part.wcad"));
         std::fs::write(&open, b"{}").expect("a file");
         std::fs::write(&secret, b"{}").expect("a file");
         let (mut app, _probe, ctx) = fixture();
@@ -1237,7 +1237,7 @@ mod tests {
         let (inside, outside) = (root.join("inside"), root.join("outside"));
         std::fs::create_dir_all(&inside).expect("a folder");
         std::fs::create_dir_all(&outside).expect("a folder");
-        let secret = outside.join("shown-secret.sc");
+        let secret = outside.join("shown-secret.wcad");
         std::fs::write(&secret, b"{}").expect("a file");
         let (mut app, _probe, ctx) = fixture();
         app.session.path = Some(secret.to_string_lossy().into_owned());
@@ -1772,7 +1772,7 @@ mod tests {
         app.agent_chat.state = Some(State::Busy);
         let (res, rx) = wait_req(&mut app, &ctx, AssistantWait { timeout_ms: Some(10_000), ..empty_wait() });
         assert!(res.expect("parked").is_none());
-        app.agent_chat.push(Item::Permission { key: 2, title: "Save part.sc".into(), options: Vec::new(), answer: None, plan: None });
+        app.agent_chat.push(Item::Permission { key: 2, title: "Save part.wcad".into(), options: Vec::new(), answer: None, plan: None });
         poll_waits(&mut app, &ctx);
         let reply = rx.try_recv().expect("completed when approval requested");
         assert_eq!(reply["ok"], true, "{reply}");

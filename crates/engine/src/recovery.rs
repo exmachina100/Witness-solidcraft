@@ -58,12 +58,20 @@ pub fn default_dir() -> Option<PathBuf> {
 pub fn data_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        Some(env("LOCALAPPDATA")?.join("SolidCraft"))
+        Some(env("LOCALAPPDATA")?.join("Witness CAD"))
     } else if cfg!(target_os = "macos") {
-        Some(env("HOME")?.join("Library/Application Support/SolidCraft"))
+        Some(env("HOME")?.join("Library/Application Support/Witness-CAD"))
     } else {
-        Some(env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share")))?.join("solidcraft"))
+        Some(env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share")))?.join("witnesscad"))
     }
+}
+
+/// [`data_dir`] as it was before this program had a name of its own. Compatibility shim: the desktop
+/// app copies it once, on its first start.
+pub fn legacy_data_dir() -> Option<PathBuf> {
+    let own = data_dir()?;
+    let name = if cfg!(windows) || cfg!(target_os = "macos") { "SolidCraft" } else { "solidcraft" };
+    Some(own.with_file_name(name))
 }
 
 /// SolidCraft's per-user cache folder, for files it can make again (Home's pictures, files sent to
@@ -73,18 +81,19 @@ pub fn data_dir() -> Option<PathBuf> {
 pub fn cache_dir() -> Option<PathBuf> {
     let env = |k: &str| std::env::var_os(k).filter(|d| !d.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        Some(env("LOCALAPPDATA")?.join("SolidCraft"))
+        Some(env("LOCALAPPDATA")?.join("Witness CAD"))
     } else if cfg!(target_os = "macos") {
-        Some(env("HOME")?.join("Library/Caches/SolidCraft"))
+        Some(env("HOME")?.join("Library/Caches/Witness-CAD"))
     } else {
-        Some(env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache")))?.join("solidcraft"))
+        Some(env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache")))?.join("witnesscad"))
     }
 }
 
 /// The recovery folder under the per-user data `root`. Windows and macOS name the app's folder
 /// in title case, other systems in lower case.
 fn dir_under(root: &Path, title_case: bool) -> PathBuf {
-    root.join(if title_case { "SolidCraft" } else { "solidcraft" }).join("recovery")
+    let own = if cfg!(target_os = "macos") { "Witness-CAD" } else { "Witness CAD" };
+    root.join(if title_case { own } else { "witnesscad" }).join("recovery")
 }
 
 /// What an entry's `<id>.json` holds.
@@ -976,7 +985,7 @@ mod tests {
         let mut a = Autosaver::new(&d, Duration::ZERO).unwrap();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         assert!(a.save(&s).unwrap());
-        assert!(d.join(format!("{}.sc", a.id)).is_file());
+        assert!(d.join(format!("{}.wcad", a.id)).is_file());
         assert!(!d.join(format!("{}.solidcraft", a.id)).exists());
         a.discard();
         let _ = fs::remove_dir_all(&d);
@@ -989,7 +998,7 @@ mod tests {
         for written_before_recovery in [true, false] {
             let d = dir(&format!("newer-file-{written_before_recovery}"));
             fs::create_dir_all(&d).unwrap();
-            let path = d.join("part.sc").to_string_lossy().to_string();
+            let path = d.join("part.wcad").to_string_lossy().to_string();
             let recovery = d.join("recovery");
             let boxed = json!({"length": 10, "width": 10, "height": 10});
             let mut s = Session::default();
@@ -1024,7 +1033,7 @@ mod tests {
     fn a_recovered_design_saves_over_its_unchanged_file() {
         let d = dir("unchanged-file");
         fs::create_dir_all(&d).unwrap();
-        let path = d.join("part.sc").to_string_lossy().to_string();
+        let path = d.join("part.wcad").to_string_lossy().to_string();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -1042,8 +1051,8 @@ mod tests {
 
     #[test]
     fn recovery_dirs_are_named_per_platform() {
-        assert_eq!(super::dir_under(Path::new("/data"), false), Path::new("/data/solidcraft/recovery"));
-        assert_eq!(super::dir_under(Path::new("/data"), true), Path::new("/data/SolidCraft/recovery"));
+        assert_eq!(super::dir_under(Path::new("/data"), false), Path::new("/data/witnesscad/recovery"));
+        assert_eq!(super::dir_under(Path::new("/data"), true), Path::new("/data/Witness CAD/recovery"));
     }
 
     use super::*;
@@ -1126,7 +1135,7 @@ mod tests {
         let d = dir("plugin-data");
         fs::create_dir_all(&d).unwrap();
         let source = d.join("original.json");
-        let copy = d.join("copy.sc");
+        let copy = d.join("copy.wcad");
         let mut raw: serde_json::Value = serde_json::from_str(&Document::new("Partial").to_json()).unwrap();
         raw["plugin_data"] = json!({"tool/good.bin": "a2VwdA==", "tool/missing.bin": "!"});
         let original = raw.to_string().into_bytes();
@@ -1282,8 +1291,8 @@ mod tests {
         assert_eq!(s.execute("form.prototype.inspect", &json!({})).unwrap()["finish_options"], options);
         let bytes = capture_bytes(&s).unwrap();
         assert_eq!(solidcraft_io::read_design(&bytes).unwrap(), *original, "normal Open sees the base document");
-        let mut recovered = restore_bytes(&bytes, Some("Example.sc")).unwrap();
-        assert_eq!(recovered.path.as_deref(), Some("Example.sc"));
+        let mut recovered = restore_bytes(&bytes, Some("Example.wcad")).unwrap();
+        assert_eq!(recovered.path.as_deref(), Some("Example.wcad"));
         assert_eq!(*recovered.doc, *original);
         let draft = recovered.execute("form.prototype.inspect", &json!({})).unwrap();
         assert_eq!(draft["editing_feature"], id);
@@ -1293,7 +1302,7 @@ mod tests {
         assert_eq!(recovered.execute("form.prototype.undo", &json!({})).unwrap()["finish_options"], options);
         recovered.execute("form.prototype.redo", &json!({})).unwrap();
 
-        let mut cancel = restore_bytes(&bytes, Some("Example.sc")).unwrap();
+        let mut cancel = restore_bytes(&bytes, Some("Example.wcad")).unwrap();
         cancel.execute("form.prototype.close", &json!({})).unwrap();
         assert_eq!(*cancel.doc, *original);
         assert!(!cancel.is_dirty());
@@ -1660,9 +1669,9 @@ mod tests {
     fn reopen_guard_clears_equivalent_paths_without_looking_up_the_design() {
         let d = dir("reopen-paths");
         #[cfg(windows)]
-        let (saved, finished, other) = (r"D:\company\part.sc", "d:/company/part.sc", "D:/company/Part.sc");
+        let (saved, finished, other) = (r"D:\company\part.wcad", "d:/company/part.wcad", "D:/company/Part.wcad");
         #[cfg(not(windows))]
-        let (saved, finished, other) = ("./company/part.sc", "company/part.sc", "company/Part.sc");
+        let (saved, finished, other) = ("./company/part.wcad", "company/part.wcad", "company/Part.wcad");
         begin_reopen(&d, &[saved.into(), finished.into(), other.into()]);
 
         let calls = solidcraft_io::vfs::file_calls();
@@ -1714,8 +1723,8 @@ mod tests {
 
         // Starting another Autosaver sweeps only the stale SolidCraft-owned lock.
         let next = Autosaver::new(&d, Duration::ZERO).unwrap();
-        assert!(!stale_lock.exists(), "stale SolidCraft lock should be removed");
-        assert!(live_lock.is_file(), "live SolidCraft lock must remain");
+        assert!(!stale_lock.exists(), "stale Witness CAD lock should be removed");
+        assert!(live_lock.is_file(), "live Witness CAD lock must remain");
         assert_eq!(fs::read(&foreign_text).unwrap(), b"other-tool pid=42\n");
         assert_eq!(fs::read(&foreign_empty).unwrap(), b"");
         assert_eq!(fs::read(&foreign_numeric).unwrap(), b"foreign numeric lock");

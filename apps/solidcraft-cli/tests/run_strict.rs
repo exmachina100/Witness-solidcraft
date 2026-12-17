@@ -247,8 +247,8 @@ fn a_clean_timeline_still_writes() {
 #[test]
 fn run_update_links_saves_design_when_chamfer_loses_reference_but_refuses_step_export() {
     let dir = Scratch::new();
-    let part_a = dir.0.join("A.sc");
-    let design_b = dir.0.join("B.sc");
+    let part_a = dir.0.join("A.wcad");
+    let design_b = dir.0.join("B.wcad");
 
     let a_init = dir.0.join("a_init.json");
     std::fs::write(

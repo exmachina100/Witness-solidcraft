@@ -2417,7 +2417,7 @@ fn a_pocket_depth_can_be_placed_on_a_full_section() {
         }),
     );
     let dimension = &added["dimension"];
-    let mut opened = reopened(&mut s, drawing, "section-depth.sc");
+    let mut opened = reopened(&mut s, drawing, "section-depth.wcad");
     let check = |session: &mut Session, value, text| {
         let read = run(session, INSPECT, json!({"dimension": dimension}));
         reads(&read, value, text);
@@ -2946,7 +2946,7 @@ fn an_edge_whose_name_is_past_512_bytes_is_dimensioned_and_found_again_after_reo
     let before = found(&mut s);
     let [x, y, z] = [0, 1, 2].map(|i| before.1[1][0][i].as_f64().unwrap());
     assert!(Vec3::from([x, y, z]).dist(Vec3::from([0.0, 20.0, 10.0])) < 1e-9, "the corner note points at the left corner: {:?}", before.1[1][0]);
-    let mut opened = reopened(&mut s, drawing, "long-edge-names.sc");
+    let mut opened = reopened(&mut s, drawing, "long-edge-names.wcad");
     assert_eq!(found(&mut opened), before, "each finds what it found before the save");
 }
 
@@ -3990,7 +3990,7 @@ fn detail_linear_dimension_needs_both_corners_in_the_region() {
         check["findings"].as_array().unwrap().iter().any(|f| f["object"]["id"] == *id && f["kind"] == "unmeasurable" && f["why"] == read["why"]),
         "{check}"
     );
-    let mut s = reopened(&mut s, drawing, "detail.sc");
+    let mut s = reopened(&mut s, drawing, "detail.wcad");
     assert!(lines_of(&sheet_now(&s), &added).is_none());
     region(&mut s, json!({"circle": {"centre": [95, 15], "radius": 20}}));
     reads(&run(&mut s, INSPECT, json!({"dimension": id})), 30.0, "30.00");
@@ -6042,7 +6042,7 @@ fn a_domes_tip_on_its_axis_is_a_corner() {
     let by_edge = run(&mut s, ADD, json!({"view": section["view"], "kind": by_edge}));
     reads(&by_edge, 8.0, "8.00");
     assert_eq!(by_edge["record"]["kind"]["linear"]["a"], *tip);
-    let mut opened = reopened(&mut s, drawing, "dome-tip.sc");
+    let mut opened = reopened(&mut s, drawing, "dome-tip.wcad");
     let read = run(&mut opened, INSPECT, json!({"dimension": added["dimension"]}));
     reads(&read, 8.0, "8.00");
     assert_eq!(read["record"]["kind"], added["record"]["kind"]);

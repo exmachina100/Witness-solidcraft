@@ -1942,7 +1942,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let save_part = |name: &str| {
-            let path = dir.join(format!("{name}.sc"));
+            let path = dir.join(format!("{name}.wcad"));
             let mut part = Session::default();
             run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "VIS"}));
             run(&mut part, "file.save", json!({"path": path.to_string_lossy()}));

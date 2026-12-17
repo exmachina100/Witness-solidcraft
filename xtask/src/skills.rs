@@ -26,7 +26,7 @@ pub const ROUTER_MAX_CHARS: usize = 5600;
 pub const SKILL_MAX_CHARS: usize = 3600;
 /// Skills written before the size cap (the modelling skills carry their command shapes).
 const LONG_SKILLS: &[&str] =
-    &["solidcraft-checking", "solidcraft-contributing", "solidcraft-editing", "solidcraft-mechanisms", "solidcraft-modeling", "solidcraft-reporting"];
+    &["witness-cad-checking", "solidcraft-contributing", "witness-cad-editing", "witness-cad-mechanisms", "witness-cad-modeling", "witness-cad-reporting"];
 const SKIPPED_ROOTS: &[&str] = &["plan", "target", "target-wasm"];
 /// The skill folders: the dev skills, then the in-app skills.
 pub const SKILL_DIRS: [&str; 2] = [".agents/skills", "skills"];
@@ -590,12 +590,12 @@ mod tests {
         let docs = [
             doc("AGENTS.md", &format!("| `skills/solidcraft-a/SKILL.md` |{}", "y".repeat(ROUTER_MAX_CHARS))),
             doc("skills/solidcraft-a/SKILL.md", &format!("{SKILL}{long}")),
-            doc("skills/solidcraft-modeling/SKILL.md", &format!("{}{long}", SKILL.replace("-a", "-modeling"))),
+            doc("skills/witness-cad-modeling/SKILL.md", &format!("{}{long}", SKILL.replace("-a", "-modeling"))),
         ];
-        let p = problems(&docs, &["skills/solidcraft-a/SKILL.md", "skills/solidcraft-modeling/SKILL.md"]);
+        let p = problems(&docs, &["skills/solidcraft-a/SKILL.md", "skills/witness-cad-modeling/SKILL.md"]);
         assert!(p.iter().any(|m| m.starts_with("AGENTS.md is ")), "{p:?}");
         assert!(p.iter().any(|m| m.starts_with("skills/solidcraft-a/SKILL.md: ") && m.contains("split it")), "{p:?}");
-        assert!(!p.iter().any(|m| m.contains("solidcraft-modeling/SKILL.md: ") && m.contains("split it")), "{p:?}");
+        assert!(!p.iter().any(|m| m.contains("witness-cad-modeling/SKILL.md: ") && m.contains("split it")), "{p:?}");
     }
 
     /// A SKILL.md filled to the size cap, read from a CRLF checkout: its front matter is found

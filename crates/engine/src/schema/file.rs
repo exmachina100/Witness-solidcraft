@@ -69,7 +69,7 @@ pub enum ObjectsParam {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportWriter {
-    /// SolidCraft's own STEP and IGES writers (the default).
+    /// Witness CAD's own STEP and IGES writers (the default).
     Solidcraft,
     /// cadmpeg's, from the design written into its neutral model.
     Cadmpeg,
@@ -101,17 +101,17 @@ pub(crate) fn usd_purpose(value: Option<&Value>, format: Format) -> Result<Optio
     Ok(Some(purpose))
 }
 
-/// `writer` as `file.export` reads it for `format`: `None` when left out (SolidCraft's own writer);
+/// `writer` as `file.export` reads it for `format`: `None` when left out (Witness CAD's own writer);
 /// refused for a format other than STEP and IGES, and for any other word.
 pub(crate) fn export_writer(value: Option<&Value>, format: Format) -> Result<Option<ExportWriter>, String> {
     let writer = match value {
         None | Some(Value::Null) => return Ok(None),
         Some(Value::String(w)) => match w.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => ExportWriter::Solidcraft,
+            "witness-cad" | "solidcraft" => ExportWriter::Solidcraft,
             "cadmpeg" => ExportWriter::Cadmpeg,
-            _ => return Err(format!("`writer` must be solidcraft or cadmpeg, not {w}")),
+            _ => return Err(format!("`writer` must be witness-cad or cadmpeg, not {w}")),
         },
-        Some(v) => return Err(format!("`writer` must be solidcraft or cadmpeg, not {v}")),
+        Some(v) => return Err(format!("`writer` must be witness-cad or cadmpeg, not {v}")),
     };
     if !matches!(format, Format::Step | Format::Iges) {
         return Err(format!("`writer` is for STEP and IGES only: {format:?} has one writer"));
@@ -531,10 +531,10 @@ pub struct ExportParams {
     /// The format: stl, stla, obj, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json,
     /// or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed
     /// exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's
-    /// extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
+    /// extension; an extension Witness CAD does not write goes to the exporter plugin that claims it.
     #[serde(default)]
     pub format: Option<String>,
-    /// An exporter plugin's options, as its slot declares them. Refused for SolidCraft's own
+    /// An exporter plugin's options, as its slot declares them. Refused for Witness CAD's own
     /// formats. Default: the slot's defaults.
     #[serde(default)]
     pub options: Option<serde_json::Map<String, Value>>,
@@ -595,7 +595,7 @@ pub struct ExportParams {
     /// GLB only: true writes each component occurrence as a node named after it, holding its
     /// part's bodies in the part's frame, so a viewer can move each part on its own; false writes
     /// every body directly under the root in world coordinates, named as the model names it (as
-    /// SolidCraft 0.40 did). Default: true. Not read for the other formats.
+    /// Witness CAD 0.40 did). Default: true. Not read for the other formats.
     #[serde(default)]
     pub hierarchy: Option<bool>,
     /// ASCII STL (`stla`) only: `face` writes one named solid for each B-rep face, as
@@ -620,7 +620,7 @@ pub struct ExportParams {
     /// Default: none, each body written with its look.
     #[serde(default)]
     pub render_setup: Option<String>,
-    /// STEP and IGES only: which program writes the file. Default: solidcraft, SolidCraft's own
+    /// STEP and IGES only: which program writes the file. Default: solidcraft, Witness CAD's own
     /// writers; cadmpeg writes it from the design through cadmpeg's neutral model (STEP AP242 with
     /// the components, IGES 5.3 with each body where the design shows it), with warnings for what
     /// it leaves out. Refused for the other formats.
@@ -651,7 +651,7 @@ pub struct ExportParams {
     /// (every joint at its zero, moved into its limits). Default: current.
     #[serde(default)]
     pub pose: Option<RobotPose>,
-    /// STEP (SolidCraft's own writer) only: add the design's provenance stamp to the header's
+    /// STEP (Witness CAD's own writer) only: add the design's provenance stamp to the header's
     /// FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before; refused
     /// for the other formats.
     #[serde(default)]
@@ -723,13 +723,13 @@ fn export_required(schema: &mut Schema) {
     super::motion::require(schema, "path");
 }
 
-/// `stamp` as `file.export` reads it: STEP with SolidCraft's own writer only.
+/// `stamp` as `file.export` reads it: STEP with Witness CAD's own writer only.
 pub(crate) fn step_stamp(value: Option<&Value>, format: Format, writer: Option<ExportWriter>) -> Result<Option<bool>, String> {
     match value {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Bool(false)) => Ok(Some(false)),
         Some(Value::Bool(true)) if format == Format::Step && writer != Some(ExportWriter::Cadmpeg) => Ok(Some(true)),
-        Some(Value::Bool(true)) if format == Format::Step => Err("`stamp` is for SolidCraft's own STEP writer, not cadmpeg's".into()),
+        Some(Value::Bool(true)) if format == Format::Step => Err("`stamp` is for Witness CAD's own STEP writer, not cadmpeg's".into()),
         Some(Value::Bool(true)) => Err("`stamp` is for STEP here; a drawing's PDF, SVG and PNG take it in drawing.export".into()),
         Some(_) => Err("`stamp` must be true or false".into()),
     }
@@ -1312,7 +1312,7 @@ pub enum HistoryParam {
 }
 
 /// `reader` of `doc.open` and `file.insert_step`: which reader reads a STEP, IGES, FreeCAD or
-/// Rhino file, `solidcraft` (SolidCraft's own STEP or IGES reader, which keeps the STEP text; a
+/// Rhino file, `solidcraft` (Witness CAD's own STEP or IGES reader, which keeps the STEP text; a
 /// FreeCAD or Rhino file restated as STEP by cadmpeg's writer first) or `cadmpeg` (cadmpeg's
 /// model read straight into B-rep records: a STEP or IGES file decoded by cadmpeg's STEP or IGES
 /// decoder), read as the handler reads it.
@@ -1335,9 +1335,9 @@ impl JsonSchema for ReaderParam {
     }
     fn json_schema(_: &mut SchemaGenerator) -> Schema {
         json_schema!({
-            "description": "solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
+            "description": "solidcraft (the default) is Witness CAD's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.",
             "type": "string",
-            "enum": ["solidcraft", "cadmpeg"]
+            "enum": ["witness-cad", "cadmpeg"]
         })
     }
 }
@@ -1406,7 +1406,7 @@ fn kicad_representation_schema(_: &mut SchemaGenerator) -> Schema {
     kicad_option_schema("representation")
 }
 
-/// Open a file as the design: a SolidCraft design (`.sc`, or a `.solidcraft` design from an
+/// Open a file as the design: a Witness CAD design (`.wcad`, or a `.solidcraft` design from an
 /// earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with
 /// the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES,
 /// FreeCAD, Rhino, 3MF, STL, OBJ or glTF file (a new design holding the file as a component
@@ -1443,7 +1443,7 @@ pub struct OpenParams {
     #[serde(default)]
     pub folder: Option<bool>,
     /// For a FreeCAD file only (ignored for other files): its sketches and features rebuilt as
-    /// SolidCraft features, or only its solids as one Import feature. Default: features.
+    /// Witness CAD features, or only its solids as one Import feature. Default: features.
     #[serde(default)]
     pub history: Option<HistoryParam>,
     /// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for
@@ -1451,7 +1451,7 @@ pub struct OpenParams {
     /// Default: solidcraft.
     #[serde(default)]
     pub reader: Option<ReaderParam>,
-    /// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body
+    /// For a STEP file (`.step`, `.stp`) read by Witness CAD's own reader: import only the body
     /// occurrence with this zero-based index, in the reader's order. A body that cannot be read
     /// keeps its index, and each placement of a repeated part has an index of its own. An index
     /// past the last, or a file or reader that cannot select, is refused. Default: every body.
@@ -1480,13 +1480,13 @@ pub struct OpenParams {
     #[schemars(schema_with = "linked_bodies_schema")]
     pub linked_bodies: Option<String>,
     /// For a STEP file (`.step` / `.stp`): write each leaf product and assembly node as its
-    /// own `.sc` under `split_folder`, then open the top assembly. Default: false.
+    /// own `.wcad` under `split_folder`, then open the top assembly. Default: false.
     #[serde(default)]
     pub split_to_files: Option<bool>,
-    /// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
+    /// With `split_to_files`: folder for the written `.wcad` files. Default: the STEP file's directory.
     #[serde(default)]
     pub split_folder: Option<String>,
-    /// With `split_to_files`: replace an existing `.sc` at the same path. Default: false.
+    /// With `split_to_files`: replace an existing `.wcad` at the same path. Default: false.
     #[serde(default)]
     pub overwrite: Option<bool>,
     /// With `split_to_files`: keep each linked assembly's components (`structure: true`, the
@@ -1504,7 +1504,7 @@ pub struct OpenParams {
     #[serde(default)]
     pub verify: Option<bool>,
     /// An installed importer plugin to open the file with, as `plugin_id.entry` (see `plugin.list`'s
-    /// `importers`). Default: SolidCraft's own reader when it reads the file, else the installed
+    /// `importers`). Default: Witness CAD's own reader when it reads the file, else the installed
     /// importer that claims its extension.
     #[serde(default)]
     pub format: Option<String>,
@@ -1557,14 +1557,14 @@ pub struct OpenParams {
     pub tab: Option<u64>,
 }
 
-/// Another SolidCraft that has the design open, from its lock file.
+/// Another Witness CAD that has the design open, from its lock file.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct OpenElsewhere {
     /// The computer's name.
     pub host: String,
     /// The user's name.
     pub user: String,
-    /// The SolidCraft version that holds the lock.
+    /// The Witness CAD version that holds the lock.
     pub app: String,
     /// When it opened the design (Unix seconds).
     pub opened: u64,
@@ -1606,10 +1606,10 @@ pub struct OpenedDesign {
     /// Only with `read_only`: true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub read_only: Option<bool>,
-    /// Only when another SolidCraft has the design open (its lock file is fresh).
+    /// Only when another Witness CAD has the design open (its lock file is fresh).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub open_elsewhere: Option<OpenElsewhere>,
-    /// Only when a newer SolidCraft saved the design: it opened all the same, and what this
+    /// Only when a newer Witness CAD saved the design: it opened all the same, and what this
     /// version can't read is named here and kept by saving.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newer_file: Option<NewerFileReport>,
@@ -1631,7 +1631,7 @@ pub struct OpenedDesign {
     /// With `verify: true`, when the file carries a signature: what verification found.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature: Option<SignatureReport>,
-    /// Only when a drawing file (`.scdwg`) was opened: the drawing, now open on the design it draws.
+    /// Only when a drawing file (`.wcaddwg`) was opened: the drawing, now open on the design it draws.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_file: Option<crate::schema::drawing_file::OpenFileResult>,
     /// In the warn parameter-check mode: what the call's parameters got wrong.
@@ -1720,7 +1720,7 @@ pub struct GpgKeyInfo {
     pub on_card: bool,
 }
 
-/// What `doc.open` says about a design a newer SolidCraft saved.
+/// What `doc.open` says about a design a newer Witness CAD saved.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct NewerFileReport {
     /// The design file format it was saved in.
@@ -1859,7 +1859,7 @@ pub struct OpenedFile {
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub enum OpenResult {
-    /// A SolidCraft design.
+    /// A Witness CAD design.
     Design(OpenedDesign),
     /// The desktop window reused the design already open in a tab.
     Reused(ReusedDesign),

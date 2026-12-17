@@ -20,7 +20,7 @@ fn mcp_connect_serves_before_the_app_runs_and_reaches_it_once_it_does() {
         })
         .expect("an unused non-ephemeral test port");
     let addr = format!("127.0.0.1:{port}");
-    let control_dir = std::env::temp_dir().join(format!("solidcraft-mcp-connect-{}-{port}", std::process::id()));
+    let control_dir = std::env::temp_dir().join(format!("witness-cad-mcp-connect-{}-{port}", std::process::id()));
     std::fs::create_dir_all(&control_dir).unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_solidcraft-cli"))
         .args(["mcp", "--connect", &addr, "--allow-any-path"])
@@ -106,7 +106,7 @@ fn mcp_connect_without_a_port_is_refused_at_start() {
 fn mcp_without_arguments_finds_the_running_app() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
-    let control_dir = std::env::temp_dir().join(format!("solidcraft-mcp-discover-{}-{port}", std::process::id()));
+    let control_dir = std::env::temp_dir().join(format!("witness-cad-mcp-discover-{}-{port}", std::process::id()));
     std::fs::create_dir_all(&control_dir).unwrap();
     let token = "fedcba9876543210".repeat(4);
     std::fs::write(control_dir.join(format!("{port}.token")), &token).unwrap();
@@ -180,7 +180,7 @@ mod setup {
     use std::process::Command;
 
     fn home(name: &str) -> PathBuf {
-        let h = std::env::temp_dir().join(format!("solidcraft-mcp-setup-{name}-{}", std::process::id()));
+        let h = std::env::temp_dir().join(format!("witness-cad-mcp-setup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&h);
         std::fs::create_dir_all(&h).unwrap();
         h
@@ -226,7 +226,7 @@ mod setup {
         assert_eq!(v["theme"], "x");
         assert_eq!(v["mcp"]["other"], old["mcp"]["other"]);
         assert_eq!(v["mcp"]["solidcraft"], json!({"type": "local", "command": [exe(), "mcp"], "enabled": true}));
-        assert_eq!(v["mcp"]["solidcraft-live"]["command"], json!([exe(), "mcp", "--connect", "127.0.0.1:7878"]));
+        assert_eq!(v["mcp"]["witness-cad-live"]["command"], json!([exe(), "mcp", "--connect", "127.0.0.1:7878"]));
         assert_eq!(json_of(&oc.join("opencode.json.bak")), old);
         let c = json_of(&h.join(".cursor/mcp.json"));
         assert_eq!(c["mcpServers"]["other"], json!({"command": "o"}));
@@ -301,7 +301,7 @@ mod setup {
         let out = run(&h, &["--client", "claude-desktop", "--live"]);
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         let read = json_of(&data.join("claude_desktop_config.json"));
-        assert!(read["mcpServers"]["solidcraft"].is_object() && read["mcpServers"]["solidcraft-live"].is_object(), "{read}");
+        assert!(read["mcpServers"]["solidcraft"].is_object() && read["mcpServers"]["witness-cad-live"].is_object(), "{read}");
         assert_eq!(read["mcpServers"]["mine"], serde_json::json!({"command": "mine"}));
         assert!(json_of(&pkg.join("claude_desktop_config.json"))["mcpServers"]["solidcraft"].is_object());
         assert!(!other.join("claude_desktop_config.json").exists());
@@ -317,7 +317,7 @@ mod scratch_cleanup {
     use std::path::{Path, PathBuf};
 
     fn command(case: &str) -> (PathBuf, Command) {
-        let dir = std::env::temp_dir().join(format!("solidcraft-mcp-lifecycle-{case}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("witness-cad-mcp-lifecycle-{case}-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let mut command = Command::new(env!("CARGO_BIN_EXE_solidcraft-cli"));
         command
@@ -336,7 +336,7 @@ mod scratch_cleanup {
         std::fs::read_dir(dir)
             .unwrap()
             .map(|entry| entry.unwrap().path())
-            .filter(|path| path.file_name().unwrap().to_string_lossy().starts_with("solidcraft-mcp-"))
+            .filter(|path| path.file_name().unwrap().to_string_lossy().starts_with("witness-cad-mcp-"))
             .collect()
     }
 
@@ -353,7 +353,7 @@ mod scratch_cleanup {
     #[test]
     fn eof_removes_only_the_process_scratch_folder() {
         let (dir, command) = command("eof");
-        let unrelated = dir.join("solidcraft-mcp-unrelated");
+        let unrelated = dir.join("witness-cad-mcp-unrelated");
         std::fs::create_dir(&unrelated).unwrap();
         let out = run(command, initialize());
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));

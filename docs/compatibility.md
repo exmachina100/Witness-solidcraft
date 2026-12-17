@@ -1,5 +1,29 @@
 # Compatibility with earlier names
 
+## Witness CAD and SolidCraft
+
+Witness CAD is made from SolidCraft, and has names of its own since 0.65.0. What it writes, and what
+it still reads:
+
+| | Written | Read too |
+|---|---|---|
+| Design, part, assembly | `.wcad`, `.wcadprt`, `.wcadasm` | `.sc`, `.scprt`, `.scasm`, `.solidcraft` |
+| Drawing, drawing template | `.wcaddwg`, `.wcaddwgt` | `.scdwg`, `.scdwgt` |
+| The format inside a design | `witness-cad/N`, `witness-cad-container/1` | `solidcraft/N`, `solidcraft-container/1`, `solvecraft/…` |
+| The format inside a drawing | `witness-cad-drawing/N` | `solidcraft-drawing/N` |
+| STEP export stamp | `witness-cad:` | `solidcraft:` |
+| Settings and per-user data | `Witness CAD` (`Witness-CAD` on macOS, `witnesscad` on Linux) | SolidCraft's folders, copied once at the first start and left as they were |
+| API keys in the system keychain | `Witness CAD agent chat` | `SolidCraft agent chat` |
+| MCP server, resources | `witness-cad`, `witness-cad://` | the old server names, in tool titles |
+
+Saving an opened `.sc` file keeps its name, but SolidCraft itself can't read it afterwards: it doesn't
+know the format name. Export STEP for that. The numbers (`N`) are SolidCraft's, so its format changes
+can still be merged. Plugins keep their interface (`craft:plugin`, `x-solidcraft-…`), and
+`solidcraft://workshop/` links are the SolidCraft project's. The code, the crates, the environment variables
+(`SOLIDCRAFT_*`) and `solidcraft-cli` keep their names, so changes from SolidCraft can be merged.
+
+The rest of this page is SolidCraft's own history of names.
+
 SolidCraft was first called SolveCraft. That name is gone: there is no `solvecraft-cli`, no
 `SOLVECRAFT_*` variable, no `.solvecraft` file association and no pre-rename settings-folder
 copy. What stays is what an existing design or install still needs:

@@ -1830,8 +1830,8 @@ mod tests {
     #[test]
     fn a_file_with_a_very_long_name_saves_again_and_again() {
         let d = dir("long-name");
-        for stem in ["o".repeat(202), "a".repeat(240), "b".repeat(246), "c".repeat(249), "d".repeat(252), "é".repeat(126)] {
-            let p = d.join(format!("{stem}.sc"));
+        for stem in ["o".repeat(202), "a".repeat(240), "b".repeat(246), "c".repeat(249), "d".repeat(250), "é".repeat(125)] {
+            let p = d.join(format!("{stem}.wcad"));
             let len = p.file_name().map_or(0, |n| n.len());
             write_atomic(&p, b"one", true).unwrap_or_else(|e| panic!("first save of a {len}-byte name: {e}"));
             write_atomic(&p, b"two", true).unwrap_or_else(|e| panic!("second save of a {len}-byte name: {e}"));
@@ -1845,14 +1845,14 @@ mod tests {
             fs::remove_file(left).unwrap();
             // As is one from a save made before the name was cut, where its name fitted.
             if len <= 230 {
-                let old = d.join(format!(".{stem}.sc.new.1.2.tmp"));
+                let old = d.join(format!(".{stem}.wcad.new.1.2.tmp"));
                 fs::write(&old, b"half").unwrap();
                 assert_eq!(stale_temps(&p), std::slice::from_ref(&old));
                 fs::remove_file(old).unwrap();
             }
         }
         // Two names that differ only past the cut keep their own backups and temporary files.
-        let [p, q] = ["x", "y"].map(|end| d.join(format!("{}{end}.sc", "e".repeat(251))));
+        let [p, q] = ["x", "y"].map(|end| d.join(format!("{}{end}.wcad", "e".repeat(249))));
         for (path, first) in [(&p, b"p1"), (&q, b"q1")] {
             write_atomic(path, first, true).unwrap();
             write_atomic(path, b"next", true).unwrap();
@@ -1862,7 +1862,7 @@ mod tests {
         fs::write(&left, b"half").unwrap();
         assert!(stale_temps(&q).is_empty());
         // A name that fits keeps the backup name it always had.
-        assert_eq!(backup_path(&d.join("plate.sc")), d.join("plate.sc.bak"));
+        assert_eq!(backup_path(&d.join("plate.wcad")), d.join("plate.wcad.bak"));
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -2109,10 +2109,10 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn document_portal_path_pattern_detected() {
-        assert!(is_document_portal(Path::new("/run/user/1000/doc/mcJmI00tnfPW0n4s09JqYw/xyz.sc")));
-        assert!(is_document_portal(Path::new("/run/flatpak/doc/mcJmI00tnfPW0n4s09JqYw/xyz.sc")));
-        assert!(!is_document_portal(Path::new("/run/user/1000/gvfs/smb-share:server=nas,share=cad/doc/part.sc")));
-        assert!(!is_document_portal(Path::new("/home/user/designs/xyz.sc")));
+        assert!(is_document_portal(Path::new("/run/user/1000/doc/mcJmI00tnfPW0n4s09JqYw/xyz.wcad")));
+        assert!(is_document_portal(Path::new("/run/flatpak/doc/mcJmI00tnfPW0n4s09JqYw/xyz.wcad")));
+        assert!(!is_document_portal(Path::new("/run/user/1000/gvfs/smb-share:server=nas,share=cad/doc/part.wcad")));
+        assert!(!is_document_portal(Path::new("/home/user/designs/xyz.wcad")));
     }
 
     #[test]
@@ -2159,7 +2159,7 @@ mod tests {
     fn document_portal_save_writes_in_place_and_preserves_content() {
         let directory = fresh_dir("portal");
         fs::create_dir_all(&directory).unwrap();
-        let path = directory.join("test.sc");
+        let path = directory.join("test.wcad");
         fs::write(&path, b"initial file contents that are long").unwrap();
 
         SIMULATE_PORTAL.with(|p| p.set(true));
@@ -2211,7 +2211,7 @@ mod tests {
     fn create_atomic_in_document_portal() {
         let directory = fresh_dir("create-portal");
         fs::create_dir_all(&directory).unwrap();
-        let path = directory.join("new_file.sc");
+        let path = directory.join("new_file.wcad");
 
         SIMULATE_PORTAL.with(|p| p.set(true));
         let res = create_atomic(&path, b"brand new file content");
@@ -2226,7 +2226,7 @@ mod tests {
     fn create_atomic_in_document_portal_refuses_existing() {
         let directory = fresh_dir("create-portal-exists");
         fs::create_dir_all(&directory).unwrap();
-        let path = directory.join("existing_file.sc");
+        let path = directory.join("existing_file.wcad");
         fs::write(&path, b"original content").unwrap();
 
         SIMULATE_PORTAL.with(|p| p.set(true));
@@ -2396,7 +2396,7 @@ mod rename_retry_tests {
             let d = std::env::temp_dir().join(format!("solidcraft-read-only-bak-{refused}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&d);
             fs::create_dir(&d).unwrap();
-            let p = d.join("plate.sc");
+            let p = d.join("plate.wcad");
             write_atomic(&p, b"one", true).unwrap();
             write_atomic(&p, b"two", true).unwrap();
             let writable = fs::metadata(&p).unwrap().permissions();
@@ -2452,25 +2452,25 @@ mod rename_retry_tests {
         let (ro, rw) = (d.join("ro"), d.join("rw"));
         fs::create_dir_all(&ro).unwrap();
         fs::create_dir_all(&rw).unwrap();
-        fs::write(ro.join("kept.sc"), b"keep").unwrap();
+        fs::write(ro.join("kept.wcad"), b"keep").unwrap();
         let app_own = dir("read-only-app");
         let scope = crate::vfs::PathScope::new([ro.clone(), rw.clone()]).without_hidden().with_read_only([ro.clone()]);
         let denied = |r: std::io::Result<()>| matches!(&r, Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied && e.to_string().contains("needs write access to"));
         crate::vfs::scoped(Some(scope), || {
-            assert!(denied(write_atomic(&ro.join("kept.sc"), b"lost", true)), "replace");
-            assert!(denied(write_design_atomic(&ro.join("new.sc"), b"x").map(drop)), "save a design");
-            assert!(denied(create_atomic(&ro.join("created.sc"), b"x")), "create");
+            assert!(denied(write_atomic(&ro.join("kept.wcad"), b"lost", true)), "replace");
+            assert!(denied(write_design_atomic(&ro.join("new.wcad"), b"x").map(drop)), "save a design");
+            assert!(denied(create_atomic(&ro.join("created.wcad"), b"x")), "create");
             assert!(denied(write_atomic_no_follow(&ro.join("beside.json"), b"x")), "small file beside");
-            assert!(denied(move_no_replace(&rw.join("missing"), &ro.join("moved.sc"))), "move in");
+            assert!(denied(move_no_replace(&rw.join("missing"), &ro.join("moved.wcad"))), "move in");
             assert!(denied(write_files_atomic(&ro.join("folder"), &[], false)), "folder of files");
-            write_atomic(&rw.join("out.sc"), b"ok", false).unwrap();
-            write_atomic(&app_own.join("autosave.sc"), b"ok", false).unwrap();
+            write_atomic(&rw.join("out.wcad"), b"ok", false).unwrap();
+            write_atomic(&app_own.join("autosave.wcad"), b"ok", false).unwrap();
         });
-        assert_eq!(fs::read(ro.join("kept.sc")).unwrap(), b"keep");
+        assert_eq!(fs::read(ro.join("kept.wcad")).unwrap(), b"keep");
         let mut left: Vec<_> = fs::read_dir(&ro).unwrap().map(|e| e.unwrap().file_name()).collect();
         left.sort();
-        assert_eq!(left, vec![std::ffi::OsString::from("kept.sc")], "nothing else, temporary files included, was made");
-        assert!(rw.join("out.sc").is_file() && app_own.join("autosave.sc").is_file());
+        assert_eq!(left, vec![std::ffi::OsString::from("kept.wcad")], "nothing else, temporary files included, was made");
+        assert!(rw.join("out.wcad").is_file() && app_own.join("autosave.wcad").is_file());
         fs::remove_dir_all(d).unwrap();
         fs::remove_dir_all(app_own).unwrap();
     }

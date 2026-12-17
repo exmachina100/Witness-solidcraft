@@ -388,7 +388,7 @@ pub(crate) static PROFILE_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(()
 #[path = "diagnostics_tests.rs"]
 mod tests;
 
-/// File a problem report on tickets.solidcraft.io for the person using SolidCraft, as the report
+/// File a problem report on tickets.solidcraft.io for the person using Witness CAD, as the report
 /// dialog would: the app gathers system info, the failed operation, the log and a screenshot,
 /// sends them as a draft and opens it in the person's browser to review and file. Ask the person
 /// first. Their design and crash dumps are never sent on an agent's word: asking for them shows

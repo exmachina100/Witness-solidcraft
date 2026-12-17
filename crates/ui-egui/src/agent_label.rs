@@ -23,7 +23,11 @@ pub fn tool_of(raw: &str) -> &str {
     let server = rest.split_once("__").or_else(|| rest.split_once(['.', ':', '/']));
     match server {
         Some((_, tool)) if !tool.is_empty() => tool,
-        _ => rest.strip_prefix("solidcraft_").or_else(|| rest.strip_prefix("solidcraft-")).filter(|t| !t.is_empty()).unwrap_or(rest),
+        _ => ["witness-cad_", "witness-cad-", "solidcraft_", "solidcraft-"]
+            .iter()
+            .find_map(|server| rest.strip_prefix(server))
+            .filter(|t| !t.is_empty())
+            .unwrap_or(rest),
     }
 }
 
@@ -35,7 +39,13 @@ fn is_mcp_name(raw: &str) -> bool {
 /// Whether `raw` is the id of one of SolidCraft's own MCP tools (`mcp__solidcraft-app__batch`
 /// and its dotted forms). Another server's tool is not ours to rename: it keeps its title.
 pub fn is_mcp_id(raw: &str) -> bool {
-    is_mcp_name(raw) && raw.to_ascii_lowercase().contains("solidcraft")
+    is_mcp_name(raw) && is_own_server(&raw.to_ascii_lowercase())
+}
+
+/// Whether `name` (in lower case) names one of this program's MCP servers, now or before it had
+/// a name of its own.
+pub(crate) fn is_own_server(name: &str) -> bool {
+    name.contains("witness-cad") || name.contains("solidcraft")
 }
 
 /// A word list from an id: `set_parameter`, `ui.prefs`, `solid-fillet` read "Set parameter",
@@ -136,7 +146,7 @@ mod tests {
 
     #[test]
     fn the_server_is_taken_off_a_tool_name() {
-        for raw in ["mcp__solidcraft-app__batch", "mcp.solidcraft-app.batch", "mcp:solidcraft/batch", "mcp.solidcraft_batch", "batch"] {
+        for raw in ["mcp__solidcraft-app__batch", "mcp.witness-cad-app.batch", "mcp:solidcraft/batch", "mcp.solidcraft_batch", "batch"] {
             assert_eq!(tool_of(raw), "batch", "{raw}");
         }
         assert_eq!(tool_of("solid.fillet"), "solid.fillet");

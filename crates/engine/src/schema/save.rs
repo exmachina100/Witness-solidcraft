@@ -62,7 +62,7 @@ pub struct SaveParams {
     /// left out.
     #[serde(default)]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.wcad`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]
@@ -108,7 +108,7 @@ pub struct SaveParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signing_key: Option<String>,
     /// Once the design file is written, also export the design beside it with the same base
-    /// name (`part.sc` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with
+    /// name (`part.wcad` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with
     /// nothing selected and its default options. A file already there is replaced; each is
     /// written atomically. An export that fails is listed in the reply's `also_exported` with
     /// its error and does not fail the save. A design with no bodies writes none. Default: the
@@ -119,7 +119,7 @@ pub struct SaveParams {
     pub also_export: Option<Vec<String>>,
 }
 
-/// Write the design to a new file (a design file name, `.sc` as a rule) and make that file the
+/// Write the design to a new file (a design file name, `.wcad` as a rule) and make that file the
 /// design's own. A name that opens as another kind of file (`.step`, `.stl`, `.dxf` and the like)
 /// is refused: `file.export` writes those. A design with no name of its own, or one borrowed from
 /// the file it was saved as before, takes the new file's name. Not an undo step.
@@ -131,7 +131,7 @@ pub struct SaveAsParams {
     #[serde(default, deserialize_with = "save_as_path", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "save_as_path_schema")]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.wcad`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]
@@ -176,7 +176,7 @@ pub struct SaveAsParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signing_key: Option<String>,
     /// Once the design file is written, also export the design beside it with the same base
-    /// name (`part.sc` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with
+    /// name (`part.wcad` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with
     /// nothing selected and its default options. A file already there is replaced; each is
     /// written atomically. An export that fails is listed in the reply's `also_exported` with
     /// its error and does not fail the save. A design with no bodies writes none. Default: the
@@ -208,7 +208,7 @@ pub struct SaveResult {
     pub bytes: usize,
     /// The design's name once saved (a design with no name of its own takes the file's).
     pub name: String,
-    /// A file a newer SolidCraft saved: the format number it keeps.
+    /// A file a newer Witness CAD saved: the format number it keeps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept_format: Option<String>,
     /// A requested model cache was omitted and the next open will rebuild the design (#18815).
@@ -269,7 +269,7 @@ pub struct PackageParams {
     #[serde(default, deserialize_with = "save_as_path", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "save_as_path_schema")]
     pub path: Option<String>,
-    /// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise
+    /// container (`.wcad`) or json. Default: json for a path ending in `.json`, otherwise
     /// container. The handler refuses any other word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "format_schema")]

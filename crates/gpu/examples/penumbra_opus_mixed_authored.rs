@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let detail = detail || quality;
     let quality = quality || quality_wide;
     if !(a.len() == 5 || a.len() == 6 && (detail || quality)) {
-        return Err("usage: penumbra_opus_mixed SUBSET.sc PROVENANCE.json REPO_ROOT NEW_OUT".into());
+        return Err("usage: penumbra_opus_mixed SUBSET.wcad PROVENANCE.json REPO_ROOT NEW_OUT".into());
     }
     let bytes = fs::read(&a[1])?;
     assert!(bytes.len() < (8 << 20));

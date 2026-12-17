@@ -446,7 +446,7 @@ fn a_command_panic_is_reported_once_with_the_design_and_the_command() {
     assert!(!bt.iter().any(|f| f.as_str().unwrap().contains("crash::hook")), "the hook's own frames are dropped: {bt:?}");
     assert_eq!(v["recent_commands"][0]["command"], "solid.box");
     // The design from before the command, and the command: together they reproduce the crash.
-    assert!(v["design_path"].as_str().unwrap().ends_with("design.sc"), "{v}");
+    assert!(v["design_path"].as_str().unwrap().ends_with("design.wcad"), "{v}");
     let design = solidcraft_io::read_design(&fs::read(v["design_path"].as_str().unwrap()).unwrap()).unwrap();
     assert_eq!(design.features.len(), 1);
     let replay: Value = serde_json::from_slice(&fs::read(v["replay_path"].as_str().unwrap()).unwrap()).unwrap();
@@ -648,9 +648,9 @@ fn an_idle_unclean_exit_of_another_version_is_not_reported() {
     let mut messages: Vec<String> = list(&d).into_iter().map(|s| s.message).collect();
     messages.sort();
     assert_eq!(messages.len(), 3, "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.8") && m.contains("while running `solid.fillet`")), "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.8") && m.contains("during startup (device creation")), "{messages:?}");
-    assert!(messages.iter().any(|m| m.starts_with("SolidCraft 9.9.9") && m.contains("between commands")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Witness CAD 9.9.8") && m.contains("while running `solid.fillet`")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Witness CAD 9.9.8") && m.contains("during startup (device creation")), "{messages:?}");
+    assert!(messages.iter().any(|m| m.starts_with("Witness CAD 9.9.9") && m.contains("between commands")), "{messages:?}");
     let _ = fs::remove_dir_all(&d);
     // Each on its own, as they would share the report above (the signature leaves out numbers):
     // a run with no startup step recorded never got up, so it did not end idle; and a journal
@@ -665,7 +665,7 @@ fn an_idle_unclean_exit_of_another_version_is_not_reported() {
         fs::write(&p, lines.join("\n")).unwrap();
         unclean_exit(&d, &build(), &p);
         let messages: Vec<String> = list(&d).into_iter().map(|s| s.message).collect();
-        assert!(messages.len() == 1 && messages[0].starts_with("SolidCraft 9.9.8"), "{name}: {messages:?}");
+        assert!(messages.len() == 1 && messages[0].starts_with("Witness CAD 9.9.8"), "{name}: {messages:?}");
         let _ = fs::remove_dir_all(&d);
     }
 }
@@ -684,7 +684,7 @@ fn a_dead_session_says_what_its_copy_lacks() {
         "20261128-160158-4242-0",
         &[
             header,
-            r#"{"base":{"autosave":"/r/1.sc"}}"#,
+            r#"{"base":{"autosave":"/r/1.wcad"}}"#,
             r#"{"phase":"running","ms":900}"#,
             r#"{"run":"solid.box","params":{"length":1}}"#,
             r#"{"ok":true}"#,
@@ -792,7 +792,7 @@ fn a_copy_keeps_its_command_if_the_live_journal_rebases() {
     let base = ComputeBase::Journal { generation: 100, bytes: prefix.len() as u64 };
     fs::write(&path, format!("{prefix}{}\n", json!({"phase":"opening file","ms":50}))).unwrap();
 
-    let record = |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.sc"}},"thread":thread}).to_string();
+    let record = |id, thread| json!({"base":base,"commands":[],"running":{"command":id,"params":{"path":"private.wcad"}},"thread":thread}).to_string();
     fs::write(path.with_extension("compute-1"), record("file.export", "export")).unwrap();
     fs::write(path.with_extension("compute-2"), record("doc.open", "file-load")).unwrap();
     fs::write(path.with_extension("compute-3"), "{\"running\":").unwrap();
@@ -807,7 +807,7 @@ fn a_copy_keeps_its_command_if_the_live_journal_rebases() {
     assert_eq!(report["command"], json!({"command":"doc.open"}));
     assert!(!summary.replayable);
     assert!(report.get("replay_path").is_none());
-    assert!(!report.to_string().contains("private.sc"));
+    assert!(!report.to_string().contains("private.wcad"));
     let _ = fs::remove_dir_all(dir);
 }
 
@@ -994,7 +994,7 @@ fn graphics_failures_are_told_apart_from_other_crashes() {
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\DriverStore\\igvk64.dll"}})));
     assert!(graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Windows\\System32\\nvoglv64.dll"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit", "startup_phase": {"step": "design"}})));
-    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\SolidCraft\\solidcraft.exe"}})));
+    assert!(!graphics_failure(&json!({"kind": "unclean_exit", "native": {"module": "C:\\Program Files\\Witness CAD\\solidcraft.exe"}})));
     assert!(!graphics_failure(&json!({"kind": "unclean_exit"})));
     assert!(!graphics_failure(&json!({"kind": "command_panic", "startup_phase": {"step": "device creation"}})));
 }

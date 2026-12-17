@@ -158,7 +158,7 @@ fn crease_audit(mesh: &MeshData) -> Result<Value, Box<dyn Error>> {
 fn main() -> Result<(), Box<dyn Error>> {
     solidcraft_engine_app::install();
     let mut args = std::env::args_os().skip(1);
-    let baseline = PathBuf::from(args.next().ok_or("usage: opus_quality_fixture BASELINE.sc NEW_OUTPUT_DIRECTORY")?);
+    let baseline = PathBuf::from(args.next().ok_or("usage: opus_quality_fixture BASELINE.wcad NEW_OUTPUT_DIRECTORY")?);
     let output = PathBuf::from(args.next().ok_or("missing new output directory")?);
     require(args.next().is_none(), "unexpected argument")?;
     fs::create_dir(&output)?;
@@ -210,7 +210,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             && session.doc.assembly == baseline_doc.assembly,
         "assembly, pose or occurrence metadata changed",
     )?;
-    let copy_path = output.join("OPUS-04-physical-reference.sc");
+    let copy_path = output.join("OPUS-04-physical-reference.wcad");
     let copy = solidcraft_io::write_design_container(&session.doc)?;
     fs::write(&copy_path, &copy)?;
     let reopened = solidcraft_io::read_design(&copy)?;

@@ -53,7 +53,7 @@ fn parametric_design(scratch: &Scratch) -> PathBuf {
         .to_string(),
     )
     .unwrap();
-    let design = scratch.0.join("parametric.sc");
+    let design = scratch.0.join("parametric.wcad");
     let saved = cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
     assert!(saved.status.success(), "{}", String::from_utf8_lossy(&saved.stderr));
     design
@@ -93,7 +93,7 @@ fn mcp_rejects_unknown_flags_and_missing_values() {
 #[test]
 fn parameters_that_are_not_an_object_are_refused_by_exec_and_run() {
     let dir = Scratch::new("params-not-object");
-    let saved = dir.0.join("sketch.sc");
+    let saved = dir.0.join("sketch.wcad");
     let output = cli().args(["exec", "sketch.create", r#""{\"plane\": \"XZ\"}""#, "--save"]).arg(&saved).output().unwrap();
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -114,7 +114,7 @@ fn parameters_that_are_not_an_object_are_refused_by_exec_and_run() {
 fn an_option_given_twice_is_refused_instead_of_using_the_first() {
     let dir = Scratch::new("option-twice");
     let design = parametric_design(&dir);
-    let (design, a, b) = (design.to_str().unwrap(), dir.0.join("a.sc"), dir.0.join("b.sc"));
+    let (design, a, b) = (design.to_str().unwrap(), dir.0.join("a.wcad"), dir.0.join("b.wcad"));
     let (a, b) = (a.to_str().unwrap(), b.to_str().unwrap());
     let cases: [(&[&str], &str); 16] = [
         (&["run", "--in", design, "--save", a, "--save", b], "run: --save may be given only once"),
@@ -240,7 +240,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
         {"command": "file.export", "params": {"path": planted.to_str().unwrap()}}
     ])
     .to_string();
-    for name in ["bracket.sc", "bracket.solidcraft", "bracket.SC", "bracket"] {
+    for name in ["bracket.wcad", "bracket.solidcraft", "bracket.SC", "bracket"] {
         let design = received.join(name);
         std::fs::write(&design, &script).unwrap();
         let thumb = received.join("thumb.png");
@@ -256,7 +256,7 @@ fn a_script_named_as_a_design_runs_none_of_its_commands() {
         assert_eq!(snapshot.status.code(), Some(1), "{name}");
         assert!(String::from_utf8_lossy(&snapshot.stderr).contains(".json"), "{name}: {}", String::from_utf8_lossy(&snapshot.stderr));
         assert!(!thumb.exists(), "{name}: snapshot wrote its output from a script");
-        let saved = received.join("saved.sc");
+        let saved = received.join("saved.wcad");
         for args in [
             vec!["eval".into(), design.clone().into_os_string()],
             vec!["run".into(), design.clone().into_os_string()],
@@ -421,8 +421,8 @@ fn run_reads_script_from_stdin_dash() {
 #[test]
 fn exec_supports_optional_in_and_save() {
     let dir = Scratch::new("exec-in-save");
-    let base = dir.0.join("base.sc");
-    let two = dir.0.join("two.sc");
+    let base = dir.0.join("base.wcad");
+    let two = dir.0.join("two.wcad");
 
     let created =
         json_output(cli().args(["exec", "--save"]).arg(&base).args(["solid.box", r#"{"length":2,"width":3,"height":4}"#]).output().unwrap());
@@ -453,7 +453,7 @@ fn exec_supports_optional_in_and_save() {
     let measured_base = json_output(cli().args(["exec", "--in"]).arg(&base).arg("inspect.measure").output().unwrap());
     assert_eq!(measured_base["body_count"], 1, "original design must remain untouched");
 
-    let never = dir.0.join("never.sc");
+    let never = dir.0.join("never.wcad");
     let bad = cli().args(["exec", "--in"]).arg(&base).arg("--save").arg(&never).args(["solid.box", "{bad"]).output().unwrap();
     assert_eq!(bad.status.code(), Some(1));
     assert!(!never.exists());
@@ -477,7 +477,7 @@ fn a_run_leaves_the_step_import_it_converted_for_the_next_one() {
         assert!(output.status.success(), "{name}: {}", String::from_utf8_lossy(&output.stderr));
     };
     let part = dir.0.join("part.step");
-    let design = dir.0.join("design.sc");
+    let design = dir.0.join("design.wcad");
     let part_path = part.to_string_lossy().into_owned();
     let plates = json!([
         {"command": "solid.box", "params": {"length": 20, "width": 10, "height": 4, "body_name": "Plate"}},

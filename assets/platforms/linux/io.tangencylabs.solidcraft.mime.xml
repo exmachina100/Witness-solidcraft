@@ -3,41 +3,46 @@
 <!-- shared-mime-info definitions for types the system database may not have.
      Installed to /usr/share/mime/packages/ (update-mime-database runs on install). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-solidcraft">
-    <comment>SolidCraft design</comment>
-    <comment xml:lang="ru">Дизайн SolidCraft</comment>
+  <mime-type type="application/x-witness-cad">
+    <comment>Witness CAD design</comment>
+    <comment xml:lang="ru">Дизайн Witness CAD</comment>
     <icon name="io.tangencylabs.solidcraft"/>
     <sub-class-of type="application/json"/>
+    <glob pattern="*.wcad"/>
     <!-- shared-mime-info also gives *.sc to Scala scripts (text/x-scala, weight 50); with
-         SolidCraft installed its designs win. -->
+         Witness CAD installed its designs win. -->
     <glob pattern="*.sc" weight="60"/>
-    <!-- Compatibility shim (docs/compatibility.md): designs saved before .sc. -->
+    <!-- Compatibility shim (docs/compatibility.md): designs of SolidCraft before .sc. -->
     <glob pattern="*.solidcraft"/>
   </mime-type>
-  <!-- Linked design files (docs/book/src/guide/files.md): the same design container as .sc, named
+  <!-- Linked design files (docs/book/src/guide/files.md): the same design container as .wcad, named
        for what they hold. Each has its own document icon (assets/icons/documents). -->
-  <mime-type type="application/x-solidcraft-part">
-    <comment>SolidCraft Part</comment>
+  <mime-type type="application/x-witness-cad-part">
+    <comment>Witness CAD Part</comment>
     <icon name="io.tangencylabs.solidcraft.part"/>
-    <sub-class-of type="application/x-solidcraft"/>
+    <sub-class-of type="application/x-witness-cad"/>
+    <glob pattern="*.wcadprt"/>
     <glob pattern="*.scprt"/>
   </mime-type>
-  <mime-type type="application/x-solidcraft-assembly">
-    <comment>SolidCraft Assembly</comment>
+  <mime-type type="application/x-witness-cad-assembly">
+    <comment>Witness CAD Assembly</comment>
     <icon name="io.tangencylabs.solidcraft.assembly"/>
-    <sub-class-of type="application/x-solidcraft"/>
+    <sub-class-of type="application/x-witness-cad"/>
+    <glob pattern="*.wcadasm"/>
     <glob pattern="*.scasm"/>
   </mime-type>
-  <mime-type type="application/x-solidcraft-drawing">
-    <comment>SolidCraft Drawing</comment>
+  <mime-type type="application/x-witness-cad-drawing">
+    <comment>Witness CAD Drawing</comment>
     <icon name="io.tangencylabs.solidcraft.drawing"/>
     <sub-class-of type="application/json"/>
+    <glob pattern="*.wcaddwg"/>
     <glob pattern="*.scdwg"/>
   </mime-type>
-  <mime-type type="application/x-solidcraft-drawing-template">
-    <comment>SolidCraft Drawing Template</comment>
+  <mime-type type="application/x-witness-cad-drawing-template">
+    <comment>Witness CAD Drawing Template</comment>
     <icon name="io.tangencylabs.solidcraft.drawing-template"/>
     <sub-class-of type="application/json"/>
+    <glob pattern="*.wcaddwgt"/>
     <glob pattern="*.scdwgt"/>
   </mime-type>
 </mime-info>

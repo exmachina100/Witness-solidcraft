@@ -70,7 +70,7 @@ fn transcript_paste_does_not_insert_a_previously_copied_body() {
         assert_eq!(h.app.session.undo.len(), undo);
         // A deliberate click outside the panel returns ownership to CAD.
         transcript_click(&mut h, egui::pos2(700.0, 500.0));
-        h.frame_with(vec![egui::Event::Paste("SolidCraft bodies".into())]);
+        h.frame_with(vec![egui::Event::Paste("Witness CAD bodies".into())]);
         assert_eq!(h.app.session.model.state().bodies.len(), 2, "{layout:?}: CAD paste still works after returning to the model");
     }
 }
@@ -118,7 +118,7 @@ fn transcript_shortcut_ownership_ends_when_the_panel_is_hidden() {
             }
             _ => h.app.preferences.ai_features = false,
         }
-        h.frame_with(vec![egui::Event::Paste("SolidCraft bodies".into())]);
+        h.frame_with(vec![egui::Event::Paste("Witness CAD bodies".into())]);
         assert_eq!(h.app.session.model.state().bodies.len(), 2, "{hidden}: the invisible panel must not retain CAD keys");
     }
 }
@@ -530,7 +530,7 @@ fn boxed(x: f64) -> Value {
 fn files_ask_an_endpoint_but_not_an_agent_program() {
     let path_text = json!({"command": "solid.box", "params": {"name": "/home/u/Documents/secret.png"}});
     let file_param = json!({"command": "solid.box", "params": {"file": "/home/u/Documents/secret.png"}});
-    let save = json!({"command": "file.save_as", "params": {"path": "/home/u/Documents/part.sc"}});
+    let save = json!({"command": "file.save_as", "params": {"path": "/home/u/Documents/part.wcad"}});
     let mut cases = Vec::new();
     for request in [path_text, file_param, save] {
         cases.push((None, request.clone(), true));
@@ -1402,9 +1402,9 @@ fn the_agents_own_questions_are_answered_by_the_mode_or_asked() {
     };
     let answer = |key: u64| script.calls().into_iter().rev().find(|c| c.starts_with(&format!("permission: {key} ")));
     let before = app.agent_chat.items.len();
-    on_permission(&mut app, question(1, "mcp__solidcraft-app__batch".into(), Some("other"), opts(), None));
+    on_permission(&mut app, question(1, "mcp__witness-cad-app__batch".into(), Some("other"), opts(), None));
     assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"));
-    assert_eq!(app.agent_chat.items.len(), before, "SolidCraft's own tool leaves nothing in the chat");
+    assert_eq!(app.agent_chat.items.len(), before, "Witness CAD's own tool leaves nothing in the chat");
     on_permission(&mut app, question(2, "Run ls".into(), None, opts(), None));
     assert!(matches!(app.agent_chat.items.last(), Some(Item::Permission { answer: None, .. })));
     let n = app.agent_chat.items.len() - 1;
@@ -1433,8 +1433,8 @@ fn automatic_answers_leave_nothing_in_the_chat() {
     let answer = |key: u64| script.calls().into_iter().rev().find(|c| c.starts_with(&format!("permission: {key} ")));
     let before = app.agent_chat.items.len();
     app.preferences.agent_permissions.insert("codex".into(), agents::Mode::Ask);
-    on_permission(&mut app, question(1, "mcp__solidcraft-app__find_commands".into(), Some("other"), opts(), None));
-    assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"), "SolidCraft's own tool");
+    on_permission(&mut app, question(1, "mcp__witness-cad-app__find_commands".into(), Some("other"), opts(), None));
+    assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"), "Witness CAD's own tool");
     agents::remember(&mut app.preferences, "codex", "Run make");
     on_permission(&mut app, question(2, "Run make".into(), Some("execute"), opts(), None));
     assert_eq!(answer(2).as_deref(), Some("permission: 2 Some(\"always\")"), "remembered");
@@ -1627,9 +1627,9 @@ fn claude_code_reads_files_in_allowed_folders() {
 fn claude_code_reads_back_its_saved_tool_results() {
     let d = attachable("tool_results");
     let claude = d.join("claude");
-    let cwd = std::path::Path::new("/Users/me/Library/Application Support/SolidCraft/agent-chat/work");
+    let cwd = std::path::Path::new("/Users/me/Library/Application Support/Witness CAD/agent-chat/work");
     let project = acp::claude_project_dir(&claude, cwd).unwrap();
-    assert_eq!(project, claude.join("projects").join("-Users-me-Library-Application-Support-SolidCraft-agent-chat-work"));
+    assert_eq!(project, claude.join("projects").join("-Users-me-Library-Application-Support-Witness-CAD-agent-chat-work"));
     assert_eq!(
         acp::claude_project_dir(&claude, std::path::Path::new("/Users/Проєкт/w")).unwrap(),
         claude.join("projects").join("-Users--------w"),
@@ -1642,7 +1642,7 @@ fn claude_code_reads_back_its_saved_tool_results() {
     for dir in [&results, &other_session, &other_project, &results.join("deeper")] {
         std::fs::create_dir_all(dir).unwrap();
     }
-    let saved = results.join("mcp-solidcraft-app-inspect_design-17.txt");
+    let saved = results.join("mcp-witness-cad-app-inspect_design-17.txt");
     for f in
         [&saved, &other_session.join("b.txt"), &other_project.join("c.txt"), &results.join("deeper").join("d.txt"), &project.join("3392f191.jsonl")]
     {
@@ -1925,7 +1925,7 @@ fn plan_mode_changes_nothing_in_the_design() {
         app.agent_chat.mode = "plan".into();
         let undo = app.session.undo.len();
         let change = ask(&tx, "engine.execute", boxed(0.0));
-        let save = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/x.sc"}}));
+        let save = ask(&tx, "engine.execute", json!({"command": "file.save", "params": {"path": "/tmp/x.wcad"}}));
         let read = ask(&tx, "document.inspect", json!({}));
         frame(&mut app);
         let refused = get(change);
@@ -2078,8 +2078,8 @@ fn a_title_that_mentions_solidcraft_goes_through_the_users_mode() {
         ("run solidcraft-cli; ls", Some("execute")),
         ("run solidcraft-cli; ls", None),
         ("Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt", Some("edit")),
-        ("mcp__solidcraft__batch", Some("other")),
-        ("mcp__solidcraft-app__batch", Some("execute")),
+        ("mcp__witness-cad__batch", Some("other")),
+        ("mcp__witness-cad-app__batch", Some("execute")),
     ];
     for mode in [agents::Mode::Ask, agents::Mode::Edits] {
         app.preferences.agent_permissions.insert("codex".into(), mode);
@@ -2089,7 +2089,7 @@ fn a_title_that_mentions_solidcraft_goes_through_the_users_mode() {
             app.agent_chat.items.clear();
         }
         // The chat's own tool stays a single question, the gate's.
-        on_permission(&mut app, question(2, "mcp__solidcraft-app__batch".into(), Some("other"), opts(), None));
+        on_permission(&mut app, question(2, "mcp__witness-cad-app__batch".into(), Some("other"), opts(), None));
         assert_eq!(answer(2).as_deref(), Some("permission: 2 Some(\"allow\")"), "{mode:?}");
         assert!(app.agent_chat.items.is_empty(), "{mode:?}");
         script.calls.lock().unwrap().clear();
@@ -2289,7 +2289,7 @@ fn a_late_sign_in_retry_or_permission_cannot_restart_a_stopped_turn() {
     crate::documents::open_tab(&mut app, solidcraft_engine_app::session()).unwrap();
     script.report(Event::Permission {
         key: 7,
-        title: "mcp__solidcraft-app__batch".into(),
+        title: "mcp__witness-cad-app__batch".into(),
         kind: None,
         options: vec![PermissionOption { id: "allow".into(), name: "Allow".into(), kind: "allow_once".into() }],
         reads: None,
@@ -2454,7 +2454,7 @@ fn shared_session_keeps_conversation_and_backend_across_tab_switches() {
 
     let mut sub = solidcraft_engine_app::session();
     sub.doc_mut().name = "SubAssembly".into();
-    sub.path = Some("sub_assembly.sc".into());
+    sub.path = Some("sub_assembly.wcad".into());
     crate::documents::open_tab(&mut app, sub).unwrap();
     assert!(app.agent_chat.backend.is_some());
     assert!(app.agent_chat.items.iter().any(|i| matches!(i, Item::User { text, .. } if text == "inspect master")));
@@ -2468,7 +2468,7 @@ fn shared_session_keeps_conversation_and_backend_across_tab_switches() {
     send(&mut app, &ctx, "inspect sub".into());
     let prompt = script.calls().pop().unwrap_or_default();
     assert!(prompt.contains("The active design tab changed from \"MasterAssembly\" to \"SubAssembly\""), "{prompt}");
-    assert!(prompt.contains("(sub_assembly.sc)"), "{prompt}");
+    assert!(prompt.contains("(sub_assembly.wcad)"), "{prompt}");
     script.report(Event::Text { thought: false, text: "Sub inspected.".into() });
     ended(&script, "");
     poll(&mut app, &ctx);
@@ -6030,7 +6030,7 @@ fn an_attached_selection_goes_as_text_for_the_agent_and_as_chips_in_the_conversa
     *app.agent_chat.attach_selection = true;
     send(&mut app, &ctx, "round this".into());
     let prompt = script.calls().pop().expect("a prompt");
-    assert!(prompt.starts_with("prompt: round this\n\n[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.starts_with("prompt: round this\n\n[Selected in Witness CAD"), "{prompt}");
     for want in ["Elements:", "- Flat face ", "planar", "area ", "- Edge ", "length ", "name ", "Features:", "feature id", "Bodies:", "- Body1"] {
         assert!(prompt.contains(want), "{want:?} missing from {prompt}");
     }
@@ -6056,7 +6056,7 @@ fn attach_selection_starts_on() {
     app.session.selection = box_selection(&mut app);
     send(&mut app, &ctx, "round this".into());
     let prompt = script.calls().pop().expect("a prompt");
-    assert!(prompt.starts_with("prompt: round this\n\n[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.starts_with("prompt: round this\n\n[Selected in Witness CAD"), "{prompt}");
 }
 
 /// A queued message keeps the selection of the moment it was typed; queued messages go as one
@@ -6681,7 +6681,7 @@ fn picks_reach_the_agent_at_the_place_they_were_made() {
     let prompt = script.calls().pop().expect("a prompt");
     assert!(prompt.starts_with("prompt: make «1: Flat face"), "the face picked second stands first and is 1: {prompt}");
     assert!(prompt.contains(" match «2: Body1» \n\n[Selected"), "the body's mark follows 'match': {prompt}");
-    let block = &prompt[prompt.find("[Selected in SolidCraft").expect("the block")..];
+    let block = &prompt[prompt.find("[Selected in Witness CAD").expect("the block")..];
     assert!(block.contains("stands for the numbered group below"), "{block}");
     let g1 = block.find("\n«1: ").expect("group 1");
     let g2 = block.find("\n«2: Body1»\nBodies:\n- Body1").expect("group 2");
@@ -7549,7 +7549,7 @@ fn tool_calls_read_as_what_they_did() {
     assert_eq!(said("execute: solid.extrude", extrude.clone(), None).as_deref(), Some("Extrude Sketch1 by 10 mm"));
     // As an ACP agent names the bridged tool, with the body the result made.
     let made = r#"{"feature": 4, "name": "Extrude1", "created_bodies": ["Body2"], "changed_bodies": []}"#;
-    assert_eq!(said("mcp__solidcraft-app__execute", extrude, Some(made)).as_deref(), Some("Extrude Sketch1 by 10 mm → Body2"));
+    assert_eq!(said("mcp__witness-cad-app__execute", extrude, Some(made)).as_deref(), Some("Extrude Sketch1 by 10 mm → Body2"));
     let edges = json!([[20, 0, 20], [20, 30, 20], [0, 15, 20], [40, 15, 20]]);
     let batch = json!({"commands": [
         {"command": "solid.box", "params": {"length": 40, "width": 30, "height": 20}},
@@ -7579,9 +7579,9 @@ fn tool_calls_read_as_what_they_did() {
 #[test]
 fn tool_cards_show_file_names_never_paths() {
     crate::i18n::install();
-    let shot = r"ui.screenshot: C:\Users\bherbruck\AppData\Local\Temp\solidcraft-mcp-8608-b4c7b64\shot-0.png";
+    let shot = r"ui.screenshot: C:\Users\bherbruck\AppData\Local\Temp\witness-cad-mcp-8608-b4c7b64\shot-0.png";
     assert_eq!(said(shot, json!({}), None).as_deref(), Some("Screenshot"));
-    assert_eq!(said("mcp__solidcraft-app__ui.screenshot", json!({}), None).as_deref(), Some("Screenshot"));
+    assert_eq!(said("mcp__witness-cad-app__ui.screenshot", json!({}), None).as_deref(), Some("Screenshot"));
     // The fallback title (another agent's tools) is cut to file names; temp files drop out.
     assert_eq!(summary::plain_title(shot), "ui.screenshot");
     assert_eq!(summary::plain_title(r"Read C:\Users\Jane Doe\Documents\part.step"), "Read part.step");
@@ -7638,7 +7638,7 @@ fn unknown_or_malformed_tool_calls_keep_their_title_and_never_panic() {
         Some(r#"{"bodies": [{"bbox": {"min": [1], "max": "x"}}]}"#),
         Some(r#"{"created_bodies": [1, null, "B"]}"#),
     ];
-    for tool in ["execute", "batch", "measure", "save", "export", "open", "new_design", "set_parameter", "mcp__solidcraft__batch"] {
+    for tool in ["execute", "batch", "measure", "save", "export", "open", "new_design", "set_parameter", "mcp__witness-cad__batch"] {
         for input in &hostile {
             for output in outputs {
                 for done in [true, false] {
@@ -7769,7 +7769,7 @@ fn a_screenshot_card_hides_the_path_until_details() {
     let mut h = crate::scenario::Harness::new();
     h.call("ui.agent_chat", json!({"open": true}));
     h.frames(3);
-    let path = r"C:\Users\bherbruck\AppData\Local\Temp\solidcraft-mcp-8608-b4c7b64\shot-0.png";
+    let path = r"C:\Users\bherbruck\AppData\Local\Temp\witness-cad-mcp-8608-b4c7b64\shot-0.png";
     let n = h.app.agent_chat.items.len();
     h.app.agent_chat.items.push(Item::Tool {
         id: "s".into(),
@@ -9148,7 +9148,7 @@ fn allowed_folders_preference_manages_chips_and_extends_chat_scope() {
 
     // Runtime scope: `pump_tools` appends `agent_allowed_paths` to requests that carry `allow_paths`
     // (bridged MCP) as well as requests without one (API backend), letting `doc.open` reach them.
-    let design = sub_a.join("part.sc");
+    let design = sub_a.join("part.wcad");
     let mut s = solidcraft_engine_app::session();
     s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
     s.execute("file.save", &json!({"path": design.to_string_lossy()})).unwrap();
@@ -9235,7 +9235,7 @@ fn markdown_snapshot_preserves_retained_message_bodies_in_order() {
     assert_eq!(
         snapshot,
         format!(
-            "# SolidCraft Assistant conversation\n\n> Snapshot of the retained conversation. Earlier messages may have been discarded.\n\n\
+            "# Witness CAD Assistant conversation\n\n> Snapshot of the retained conversation. Earlier messages may have been discarded.\n\n\
              ## User\n\n{prompt}\n\n## Assistant\n\n{reply}\n\n## Assistant\n\n \t\n  \n\n## User\n\n\n\n"
         )
     );
@@ -11049,7 +11049,7 @@ fn sending_and_queueing_quotes_expand_blockquotes_and_preserve_selection_pills()
     assert!(prompt.contains("> First quoted paragraph\n> with two lines"), "{prompt}");
     assert!(prompt.contains("> Second quoted passage with extra detail"), "{prompt}");
     assert!(prompt.contains("compare them"), "{prompt}");
-    assert!(prompt.contains("«1: Body1»") && prompt.contains("[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.contains("«1: Body1»") && prompt.contains("[Selected in Witness CAD"), "{prompt}");
 
     let Some(Item::User { text, quotes, context, .. }) = h.app.agent_chat.items.last() else {
         panic!("expected sent Item::User");
@@ -11319,7 +11319,7 @@ fn shared_session_open_document_on_blank_other_tab_preserves_busy_turn() {
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn external_mcp_doc_open_and_document_activate_keep_busy_assistant_turn_alive() {
-    let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-mcp-open-activate-keep-chat-{}", std::process::id()));
+    let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("witness-cad-mcp-open-activate-keep-chat-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let doc_path = dir.join("mcp_part.solidcraft");

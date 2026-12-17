@@ -57,8 +57,8 @@ fn a_part_placed_only_inside_once_its_other_placement_is_deleted_goes_along() {
         run(&mut s, "occurrence.reparent", json!({"occurrence": o, "parent": holder}));
     }
     assert_eq!(s.doc.components.iter().find(|c| c.id == screw).map(|c| c.parent), Some(0), "the screw is still defined at the root");
-    run(&mut s, "file.save", json!({"path": dir.join("asm.sc")}));
-    let file = dir.join("Holder.scprt");
+    run(&mut s, "file.save", json!({"path": dir.join("asm.wcad")}));
+    let file = dir.join("Holder.wcadprt");
 
     // Still placed at the root too: refused, and nothing changes
     let before = serde_json::to_value(&*s.doc).unwrap();
@@ -93,7 +93,7 @@ fn a_part_placed_only_inside_once_its_other_placement_is_deleted_goes_along() {
 #[test]
 fn a_root_subassembly_with_a_flexible_occurrence_placed_only_inside_is_refused() {
     let dir = folder("adopted-flexible");
-    let linked_path = dir.join("hinge.sc");
+    let linked_path = dir.join("hinge.wcad");
     {
         let mut linked = Session::default();
         run(&mut linked, "component.create", json!({"name": "Base", "grounded": true}));
@@ -135,8 +135,8 @@ fn a_root_subassembly_with_a_flexible_occurrence_placed_only_inside_is_refused()
         "inserted occurrence must be flexible"
     );
 
-    run(&mut s, "file.save", json!({"path": dir.join("asm.sc")}));
-    let file = dir.join("Holder.scprt");
+    run(&mut s, "file.save", json!({"path": dir.join("asm.wcad")}));
+    let file = dir.join("Holder.wcadprt");
     let before = serde_json::to_value(&*s.doc).unwrap();
     let err = s.execute("component.save_part", &json!({"component": holder, "path": file})).unwrap_err().to_string();
     let expected = format!(

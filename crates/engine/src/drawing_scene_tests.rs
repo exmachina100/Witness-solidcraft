@@ -1318,7 +1318,7 @@ fn a_title_block_reads_name_split_properties_through_rename_undo_and_reopen() {
     shown(&mut s, ["MANUAL", "Housing"]);
     in_the_model(&mut s, "edit.redo", json!({}));
     shown(&mut s, ["MANUAL", "Lid_Assembly"]);
-    let mut s = reopened(&mut s, drawing, "derived-title.sc");
+    let mut s = reopened(&mut s, drawing, "derived-title.wcad");
     shown(&mut s, ["MANUAL", "Lid_Assembly"]);
 
     in_the_model(&mut s, "component.metadata.set", json!({"component": component, "properties": {"Num": null}}));
@@ -1502,7 +1502,7 @@ fn a_dimension_writes_its_length_in_a_format_of_its_own() {
 
     // Saved with the dimension, and read back so.
     let drawing = s.open_drawing.unwrap();
-    let mut opened = reopened(&mut s, drawing, "dimension-length-format.sc");
+    let mut opened = reopened(&mut s, drawing, "dimension-length-format.wcad");
     assert_eq!((text(&mut opened, follows).as_deref(), text(&mut opened, own).as_deref()), (Some("3 15/16"), Some("3.9370")));
 
     // A fraction alone changes the fraction of a dimension written in one, here the drawing's.
@@ -9098,7 +9098,7 @@ fn automatic_marks_do_not_scan_or_retain_host_circles_for_another_design() {
     assert_eq!(excluded["exclusions"][0]["status"], "ok");
 
     let folder = crate::tests::Folder::new("automatic-centre-another-design");
-    let path = folder.path("foreign.sc");
+    let path = folder.path("foreign.wcad");
     let mut foreign = Session::default();
     run(&mut foreign, "solid.box", json!({"length":24,"width":12,"height":8,"body_name":"Foreign"}));
     run(&mut foreign, "file.save", json!({"path":path}));

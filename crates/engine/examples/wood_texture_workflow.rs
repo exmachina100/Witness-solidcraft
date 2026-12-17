@@ -85,7 +85,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let json = session.doc.to_json();
     fs::write(output.join("wood.json"), &json)?;
-    fs::write(output.join("wood.sc"), solidcraft_io::write_design_container(&session.doc)?)?;
+    fs::write(output.join("wood.wcad"), solidcraft_io::write_design_container(&session.doc)?)?;
     fs::remove_file(map)?;
     fs::remove_file(normal)?;
     fs::remove_file(roughness)?;

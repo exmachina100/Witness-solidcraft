@@ -4349,7 +4349,7 @@ fn drive_filters_fully_constrained_joints_and_explains_when_picked() {
 fn drive_lists_a_joint_inside_a_flexible_subassembly() {
     let dir = std::env::temp_dir().join(format!("solidcraft-drive-flexible-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let (base, arm, hinge) = (dir.join("base.sc"), dir.join("arm.sc"), dir.join("hinge.sc"));
+    let (base, arm, hinge) = (dir.join("base.wcad"), dir.join("arm.wcad"), dir.join("hinge.wcad"));
     for (path, size) in [(&base, [40, 20, 5]), (&arm, [30, 4, 4])] {
         let mut s = solidcraft_engine_app::session();
         s.execute("solid.box", &json!({"length": size[0], "width": size[1], "height": size[2], "corner": [0, 0, 0]})).unwrap();

@@ -140,7 +140,7 @@ fn main() {
         match msg.get("method").and_then(Value::as_str) {
             Some("initialize") => reply(json!({
                 "protocolVersion": 1,
-                "agentInfo": {"name": "acp-test-agent", "title": "SolidCraft test agent", "version": env!("CARGO_PKG_VERSION")},
+                "agentInfo": {"name": "acp-test-agent", "title": "Witness CAD test agent", "version": env!("CARGO_PKG_VERSION")},
                 "agentCapabilities": {"promptCapabilities": {"image": true}},
                 "authMethods": [],
             })),
@@ -159,13 +159,13 @@ fn main() {
                     .to_lowercase();
                 let images = msg.pointer("/params/prompt").and_then(Value::as_array).map_or(0, |a| a.iter().filter(|b| b["type"] == "image").count());
                 let Some(m) = mcp.as_mut() else {
-                    say(session, "I have no SolidCraft tools in this session.");
+                    say(session, "I have no Witness CAD tools in this session.");
                     reply(json!({"stopReason": "end_turn"}));
                     continue;
                 };
                 // "save": only the save (the design is there already).
                 if text.contains("save") {
-                    let path = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default().join("Documents/block.sc");
+                    let path = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default().join("Documents/block.wcad");
                     let title = format!("save {}", path.display());
                     say(session, "I'll save the design to your Documents folder.");
                     tool(session, "t4", &title, "edit", "in_progress", None);
@@ -185,7 +185,7 @@ fn main() {
                     send(&json!({"jsonrpc": "2.0", "id": 900, "method": "session/request_permission", "params": {
                         "sessionId": session,
                         // Named as the Claude Code adapter names an MCP tool.
-                        "toolCall": {"toolCallId": "t1", "title": "mcp__solidcraft-app__batch", "kind": "other"},
+                        "toolCall": {"toolCallId": "t1", "title": "mcp__witness-cad-app__batch", "kind": "other"},
                         "options": [{"optionId": "allow", "name": "Allow", "kind": "allow_once"}, {"optionId": "reject", "name": "Reject", "kind": "reject_once"}],
                     }}));
                     // Wait for the answer (other lines are not expected meanwhile).

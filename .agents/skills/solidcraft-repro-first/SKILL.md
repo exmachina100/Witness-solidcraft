@@ -14,7 +14,7 @@ These bugs show up on one kind of machine and not on yours. A fix written from a
 ## Before you write code
 - Get a recording or the log from a **released build** (a release or a nightly, with its version) on the machine where it fails. A build of your own branch doesn't count: it is not what users run.
 - Record the configuration: the operating system and version, the graphics backend, the GPU and driver version, the display scaling, and how the app was installed.
-- Say what the user does, what they expect and what happens. Strip user names, home folders and private designs from logs (`skills/solidcraft-reporting/SKILL.md`).
+- Say what the user does, what they expect and what happens. Strip user names, home folders and private designs from logs (`skills/witness-cad-reporting/SKILL.md`).
 - No evidence yet: ask for it on the issue, and don't open a speculative fix.
 
 ## The fix

@@ -207,7 +207,7 @@ fn linked_tapped_body_and_its_mirror_report_threads_in_inspect_holes() {
     let dir = std::env::temp_dir().join(format!("sc_30981_linked_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let part_path = dir.join("A.sc");
+    let part_path = dir.join("A.wcad");
 
     let mut part = crate::session();
     run(&mut part, "solid.box", json!({"length": 100, "width": 20, "height": 30, "corner": [0, 10, -30], "operation": "new", "body_name": "A"}));

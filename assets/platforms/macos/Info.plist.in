@@ -56,10 +56,10 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft design</string>
+      <string>Witness CAD design</string>
       <key>CFBundleTypeExtensions</key>
       <!-- solidcraft: designs saved before .sc (compatibility shim, docs/compatibility.md). -->
-      <array><string>sc</string><string>solidcraft</string></array>
+      <array><string>wcad</string><string>sc</string><string>solidcraft</string></array>
       <key>LSItemContentTypes</key>
       <array><string>io.tangencylabs.solidcraft.design</string></array>
       <key>CFBundleTypeRole</key>
@@ -71,9 +71,9 @@
          own document icon (assets/icons/documents). -->
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Part</string>
+      <string>Witness CAD Part</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>scprt</string></array>
+      <array><string>wcadprt</string><string>scprt</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>Part</string>
       <key>LSItemContentTypes</key>
@@ -85,9 +85,9 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Assembly</string>
+      <string>Witness CAD Assembly</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>scasm</string></array>
+      <array><string>wcadasm</string><string>scasm</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>Assembly</string>
       <key>LSItemContentTypes</key>
@@ -99,9 +99,9 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Drawing</string>
+      <string>Witness CAD Drawing</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>scdwg</string></array>
+      <array><string>wcaddwg</string><string>scdwg</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>Drawing</string>
       <key>LSItemContentTypes</key>
@@ -113,9 +113,9 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Drawing Template</string>
+      <string>Witness CAD Drawing Template</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>scdwgt</string></array>
+      <array><string>wcaddwgt</string><string>scdwgt</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>DrawingTemplate</string>
       <key>LSItemContentTypes</key>
@@ -145,22 +145,22 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.design</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft design</string>
+      <string>Witness CAD design</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.data</string><string>public.content</string></array>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>sc</string><string>solidcraft</string></array>
+        <array><string>wcad</string><string>sc</string><string>solidcraft</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-solidcraft</string></array>
+        <array><string>application/x-witness-cad</string></array>
       </dict>
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.part</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Part</string>
+      <string>Witness CAD Part</string>
       <key>UTTypeIconFile</key>
       <string>Part</string>
       <key>UTTypeConformsTo</key>
@@ -168,16 +168,16 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>scprt</string></array>
+        <array><string>wcadprt</string><string>scprt</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-solidcraft-part</string></array>
+        <array><string>application/x-witness-cad-part</string></array>
       </dict>
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.assembly</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Assembly</string>
+      <string>Witness CAD Assembly</string>
       <key>UTTypeIconFile</key>
       <string>Assembly</string>
       <key>UTTypeConformsTo</key>
@@ -185,16 +185,16 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>scasm</string></array>
+        <array><string>wcadasm</string><string>scasm</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-solidcraft-assembly</string></array>
+        <array><string>application/x-witness-cad-assembly</string></array>
       </dict>
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.drawing</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Drawing</string>
+      <string>Witness CAD Drawing</string>
       <key>UTTypeIconFile</key>
       <string>Drawing</string>
       <key>UTTypeConformsTo</key>
@@ -202,16 +202,16 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>scdwg</string></array>
+        <array><string>wcaddwg</string><string>scdwg</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-solidcraft-drawing</string></array>
+        <array><string>application/x-witness-cad-drawing</string></array>
       </dict>
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.drawing-template</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Drawing Template</string>
+      <string>Witness CAD Drawing Template</string>
       <key>UTTypeIconFile</key>
       <string>DrawingTemplate</string>
       <key>UTTypeConformsTo</key>
@@ -219,9 +219,9 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>scdwgt</string></array>
+        <array><string>wcaddwgt</string><string>scdwgt</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-solidcraft-drawing-template</string></array>
+        <array><string>application/x-witness-cad-drawing-template</string></array>
       </dict>
     </dict>
   </array>

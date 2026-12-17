@@ -1144,7 +1144,7 @@ fn a_sheet_note_refused_after_field_expansion_is_reported_when_checking_and_expo
     });
     s.drawing(CHECK).unwrap().validate().unwrap();
     let drawing = s.open_drawing.unwrap();
-    let mut s = reopened(&mut s, drawing, "expanded-sheet-note.sc");
+    let mut s = reopened(&mut s, drawing, "expanded-sheet-note.wcad");
     s.drawing(CHECK).unwrap().validate().unwrap();
     for (note, tail) in [(&drawn, "I"), (&refused, "II")] {
         let saved = run(&mut s, "drawing.note.inspect", json!({"note": note}));

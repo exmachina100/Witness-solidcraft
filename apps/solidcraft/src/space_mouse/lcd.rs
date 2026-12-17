@@ -114,7 +114,7 @@ pub fn messages(page: &Page) -> Vec<ClientMessage> {
             commands.push(command);
         }
     }
-    messages.push(ClientMessage::SetCommands { app: App::new("SolidCraft").with_icon(APP_ICON), commands });
+    messages.push(ClientMessage::SetCommands { app: App::new("Witness CAD").with_icon(APP_ICON), commands });
     messages.push(environments(page));
     messages.push(ClientMessage::SetEnvironment { id: ENVIRONMENT.into() });
     messages
@@ -246,7 +246,7 @@ mod tests {
         assert!(lines[1].contains(r#""id":"prefs_mouse3d""#) && lines[1].contains("<svg"), "{}", lines[1]);
         assert_eq!(
             lines[2].trim_end(),
-            r#"{"type":"set_commands","app":{"name":"SolidCraft","icon":"solidcraft"},"commands":[{"id":"settings","label":"Settings","icon":"prefs_mouse3d"},{"id":"view.front","label":"View(\"front\")"}]}"#
+            r#"{"type":"set_commands","app":{"name":"Witness CAD","icon":"solidcraft"},"commands":[{"id":"settings","label":"Settings","icon":"prefs_mouse3d"},{"id":"view.front","label":"View(\"front\")"}]}"#
         );
         assert_eq!(
             lines[3].trim_end(),

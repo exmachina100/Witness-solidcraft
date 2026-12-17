@@ -293,7 +293,7 @@ fn demo(assets: &Path, out: &Path, quick: bool) -> R<()> {
     let rows = inventory(&mut s)?;
     let data=cases.iter().map(|(label,k,_,_,f)|json!({"name":label,"kind":k,"stable_target":rows.iter().find(|r|r["name"]==*label).unwrap()["stable_target"],"frame":f})).collect::<Vec<_>>();
     let base = solidcraft_io::write_design_container(&s.doc)?;
-    save_new(&out.join("unassigned-coupons.sc"), &base)?;
+    save_new(&out.join("unassigned-coupons.wcad"), &base)?;
     fs::write(out.join("material-plan.json"), serde_json::to_vec_pretty(&json!({"name":SETUP,"assignments":data}))?)?;
     let make = |values: Vec<Value>| -> R<Plan> { Ok(serde_json::from_value(json!({"name":SETUP,"assignments":values}))?) };
     let mut malformed = data.clone();
@@ -310,7 +310,7 @@ fn demo(assets: &Path, out: &Path, quick: bool) -> R<()> {
     assert!(apply(&mut bad, &make(tint)?, assets).err().unwrap().to_string().contains("would be ignored"));
     apply(&mut s, &make(data)?, assets)?;
     let document = solidcraft_io::write_design_container(&s.doc)?;
-    save_new(&out.join("material-library.sc"), &document)?;
+    save_new(&out.join("material-library.wcad"), &document)?;
     let mut fresh = Session::new(solidcraft_io::read_design(&document)?);
     let host = wavefront::host()?;
     for (idx, key, session, xyz, w, h, dist) in
@@ -343,6 +343,6 @@ fn main() -> R<()> {
             let _ = lower(&mut after, &plan.name)?;
             save_new(Path::new(&a[5]), &b)
         }
-        _ => Err("usage: demo ASSET_ROOT NEW_OUT all|quick | apply INPUT.sc PLAN.json ASSET_ROOT NEW_OUTPUT.sc".into()),
+        _ => Err("usage: demo ASSET_ROOT NEW_OUT all|quick | apply INPUT.wcad PLAN.json ASSET_ROOT NEW_OUTPUT.wcad".into()),
     }
 }

@@ -1,10 +1,10 @@
 # Build, check, fix: the checks and the commands that run them
 
-The loop is in `solidcraft-checking` (SKILL.md, "The check loop"). This file maps each kind of check to the command that answers it with a number, then works two designs through the loop. Every command here runs through `call_command` or as a `batch` step; `describe_command {"id":...}` (or `find_commands` in the core listing) gives its full parameters.
+The loop is in `witness-cad-checking` (SKILL.md, "The check loop"). This file maps each kind of check to the command that answers it with a number, then works two designs through the loop. Every command here runs through `call_command` or as a `batch` step; `describe_command {"id":...}` (or `find_commands` in the core listing) gives its full parameters.
 
 ## Write the checks first
 
-Before the first build call, write a table: what must be true, the command that measures it, the number you expect, and the tolerance. Work the expected numbers out by hand from the request, not from what SolidCraft builds. A check whose expected value came from the model checks nothing.
+Before the first build call, write a table: what must be true, the command that measures it, the number you expect, and the tolerance. Work the expected numbers out by hand from the request, not from what Witness CAD builds. A check whose expected value came from the model checks nothing.
 
 | Check | Expected | Tolerance |
 |---|---|---|
@@ -42,7 +42,7 @@ Before the first build call, write a table: what must be true, the command that 
 
 **Holes and free space on bought parts**
 - An imported STEP part is exact geometry: read it with commands, not by parsing the file. `inspect.holes {"body":...}` lists each hole with `center`, `axis`, `diameter` and `depth`; `inspect.hole_stacks {}` finds holes that line up through several parts, such as a board stack's mounting holes.
-- Insert a bought part with `file.insert_step {"path":...}`. It keeps a link to the STEP file by default, but a new design still saves a copy of the linked bodies. Save it once with `file.save {"linked_bodies": false}` to keep only the link (see "Kept in a repo" in SKILL.md, which lists when the bodies are kept all the same). `component.insert_design` is for SolidCraft designs and files an importer plugin reads; it does not read STEP files.
+- Insert a bought part with `file.insert_step {"path":...}`. It keeps a link to the STEP file by default, but a new design still saves a copy of the linked bodies. Save it once with `file.save {"linked_bodies": false}` to keep only the link (see "Kept in a repo" in SKILL.md, which lists when the bodies are kept all the same). `component.insert_design` is for Witness CAD designs and files an importer plugin reads; it does not read STEP files.
 - Free space: `view.pick {"rays":[{"origin":[x,y,z],"dir":[dx,dy,dz]}]}` answers where each ray first meets a body, with its `point`, `normal`, `face` and `depth` (the distance), on the exact faces and with no app needed. `all: true` lists every body the ray passes, nearest first. A few rays give a bay's floor height and wall positions without a mesh export. Rays meet only shown bodies (`bodies` narrows them to some of the shown ones): show a hidden part first for a ray to hit it.
 
 **Cables and wires**

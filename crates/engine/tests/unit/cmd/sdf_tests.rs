@@ -267,7 +267,7 @@ fn each_placement_of_a_linked_subassembly_moves_as_the_design_moves_it() {
     let d = temp("linked-copies");
     let mut unit = super::urdf_tests::two_cubes();
     super::urdf_tests::joint(&mut unit, "revolute", "Turn", json!([[-30, 45]]));
-    let unit_path = d.join("unit.sc");
+    let unit_path = d.join("unit.wcad");
     run(&mut unit, "file.save", json!({"path": unit_path.to_string_lossy()}));
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": unit_path.to_string_lossy(), "structure": true, "flexible": true}));

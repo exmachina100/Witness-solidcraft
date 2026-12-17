@@ -63,7 +63,7 @@ fn index_json(key_id: &str) -> Value {
             },
             {
                 "id": "evil", "kind": "model", "owner": "x", "slug": "evil", "name": "Elsewhere", "tier": "unverified",
-                "versions": [{"version": "1.0.0", "files": [file("design", "https://example.com/evil.sc")]}]
+                "versions": [{"version": "1.0.0", "files": [file("design", "https://example.com/evil.wcad")]}]
             }
         ],
         "delisted": [{"id": "old-thing", "kind": "model", "reason": "Author asked"}],
@@ -130,11 +130,11 @@ fn good_links_parse() {
 fn bad_links_are_refused() {
     for bad in [
         "",
-        "solidcraft://",
+        "witness-cad://",
         "solidcraft://workshop/",
         "solidcraft://workshop/model",
         "solidcraft://workshop/theme/maker/gears",
-        "solidcraft://other/model/maker/gears",
+        "witness-cad://other/model/maker/gears",
         "https://workshop.solidcraft.io/model/maker/gears",
         "file:///etc/passwd",
         "solidcraft://workshop/model/maker/gears/extra",
@@ -158,7 +158,7 @@ fn bad_links_are_refused() {
         "solidcraft://workshop/model/maker/ge ars",
         "solidcraft://workshop/model/maker/gears\n",
         "solidcraft://workshop/model\\maker\\gears",
-        "solidcraft://user@workshop/model/maker/gears",
+        "witness-cad://user@workshop/model/maker/gears",
         "SOLIDCRAFT://workshop/model/maker/gears",
     ] {
         assert_eq!(link::parse(bad), None, "{bad:?}");
@@ -168,7 +168,7 @@ fn bad_links_are_refused() {
     let huge = std::format!("solidcraft://workshop/model/{}", "a/".repeat(400));
     assert_eq!(link::parse(&huge), None);
     assert!(link::looks_like_link("solidcraft://workshop/x"));
-    assert!(!link::looks_like_link("/home/me/solidcraft://workshop/part.sc"));
+    assert!(!link::looks_like_link("/home/me/solidcraft://workshop/part.wcad"));
 }
 
 #[test]
@@ -441,17 +441,17 @@ fn a_parts_library_unpacks_only_parts() {
     std::fs::create_dir_all(&dir).unwrap();
     let root = dir.join("libraries");
     let good = dir.join("good.zip");
-    zip_with(&good, &[("Fasteners/README.md", b"hi"), ("Fasteners/M3/bolt.sc", b"{}"), ("Fasteners/M3/nut.step", b"ISO")], None);
+    zip_with(&good, &[("Fasteners/README.md", b"hi"), ("Fasteners/M3/bolt.wcad", b"{}"), ("Fasteners/M3/nut.step", b"ISO")], None);
     let shown = library::install(&good, &root, "tangency-labs.fasteners", "1.2.0").unwrap();
     assert_eq!(shown, root.join("tangency-labs.fasteners/1.2.0/Fasteners"));
-    assert!(shown.join("M3/bolt.sc").is_file());
+    assert!(shown.join("M3/bolt.wcad").is_file());
     // Installed once: the same version is reused.
     assert_eq!(library::install(&good, &root, "tangency-labs.fasteners", "1.2.0").unwrap(), shown);
     for (name, entries, link) in [
-        ("up.zip", vec![("../escape.sc", &b"x"[..])], None),
-        ("exe.zip", vec![("Lib/part.sc", &b"x"[..]), ("Lib/setup.exe", &b"MZ"[..])], None),
+        ("up.zip", vec![("../escape.wcad", &b"x"[..])], None),
+        ("exe.zip", vec![("Lib/part.wcad", &b"x"[..]), ("Lib/setup.exe", &b"MZ"[..])], None),
         ("script.zip", vec![("Lib/run.SH", &b"x"[..])], None),
-        ("link.zip", vec![("Lib/part.sc", &b"x"[..])], Some("Lib/passwd.sc")),
+        ("link.zip", vec![("Lib/part.wcad", &b"x"[..])], Some("Lib/passwd.wcad")),
     ] {
         let zip = dir.join(name);
         zip_with(&zip, &entries, link);
@@ -459,7 +459,7 @@ fn a_parts_library_unpacks_only_parts() {
         assert!(matches!(result, Err(Refusal::LibraryContents(_))), "{name}: {result:?}");
         assert!(!root.join("maker.bad/1.0.0").exists(), "{name}: nothing is left");
     }
-    assert!(!dir.join("escape.sc").exists());
+    assert!(!dir.join("escape.wcad").exists());
     assert!(matches!(library::install(&good, &root, "../x", "1.0.0"), Err(Refusal::BadItem(_))));
     let _ = std::fs::remove_dir_all(&dir);
 }

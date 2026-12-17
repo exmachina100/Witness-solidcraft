@@ -43,9 +43,9 @@ fn remove_first_hole_point(plate: &mut Session) {
 #[test]
 fn deleting_a_hole_point_keeps_surviving_linked_joints() {
     let dir = folder("hole-point-deletion");
-    let before = dir.join("plate-before.sc");
-    let after = dir.join("plate-after.sc");
-    let pin = dir.join("pin.sc");
+    let before = dir.join("plate-before.wcad");
+    let after = dir.join("plate-after.wcad");
+    let pin = dir.join("pin.wcad");
     let mut plate = three_hole_plate();
     run(&mut plate, "file.save", json!({"path": before}));
     remove_first_hole_point(&mut plate);
@@ -129,7 +129,7 @@ fn threaded_part(path: &Path, length: Option<u32>) -> Session {
 #[test]
 fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
     let dir = folder("cosmetic-threads-insert");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     let mut source = threaded_part(&file, Some(5));
     run(&mut source, "solid.box", json!({"length": 20, "width": 20, "height": 10, "corner": [20,0,0], "body_name": "Plate"}));
     run(&mut source, "solid.hole", json!({"position": [30,10,10], "direction": [0,0,-1], "thread": "M6", "depth": 8, "thread_depth": 4}));
@@ -167,7 +167,7 @@ fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
         }
     };
     check(&s);
-    let assembly = dir.join("assembly.sc");
+    let assembly = dir.join("assembly.wcad");
     run(&mut s, "file.save", json!({"path": assembly}));
     std::fs::remove_file(&file).unwrap();
     let mut reopened = Session::default();
@@ -204,7 +204,7 @@ fn linked_cosmetic_threads_keep_their_bodies_placements_and_saved_records() {
 #[test]
 fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() {
     let dir = folder("cosmetic-threads-update");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     threaded_part(&file, Some(5));
     let mut s = Session::default();
     let first = run(&mut s, "component.insert_design", json!({"path": file}));
@@ -221,7 +221,7 @@ fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() 
         }
         assert_eq!(run(&mut s, "component.update_links", json!({}))["unchanged"].as_array().unwrap().len(), 2);
     }
-    let other = dir.join("other.sc");
+    let other = dir.join("other.wcad");
     threaded_part(&other, Some(3));
     run(&mut s, "component.relink", json!({"component": first["component"], "path": other}));
     assert_eq!(s.model.state().threads.len(), 1);
@@ -235,7 +235,7 @@ fn linked_cosmetic_threads_follow_thread_only_updates_cached_reads_and_relink() 
 #[test]
 fn linked_cosmetic_threads_on_split_bodies_warn_instead_of_duplicating_records() {
     let dir = folder("cosmetic-threads-split");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     let mut source = Session::default();
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10, "body_name": "A"}));
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10, "base": [20,0,0], "body_name": "B"}));
@@ -256,7 +256,7 @@ fn linked_cosmetic_threads_on_split_bodies_warn_instead_of_duplicating_records()
 #[test]
 fn linked_cosmetic_threads_preserve_the_source_occurrence_frame() {
     let dir = folder("cosmetic-threads-source-frame");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     let mut source = Session::default();
     let component = run(&mut source, "component.create", json!({"name": "Stud", "grounded": false}));
     run(&mut source, "solid.cylinder", json!({"radius": 3, "height": 10}));
@@ -284,7 +284,7 @@ fn linked_cosmetic_threads_preserve_the_source_occurrence_frame() {
 #[test]
 fn linked_cosmetic_threads_refuse_invalid_saved_records_without_partial_state() {
     let dir = folder("cosmetic-threads-invalid");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     threaded_part(&file, Some(5));
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": file}));
@@ -320,7 +320,7 @@ fn linked_designs_bring_their_canvases_and_decals() {
         crate::tests::image_file(&b)
     };
     let dir = folder("images-insert");
-    let file = dir.join("panel.sc");
+    let file = dir.join("panel.wcad");
     let mut source = Session::default();
     run(&mut source, "solid.box", json!({"length": 40, "width": 20, "height": 10, "corner": [0,0,0]}));
     run(&mut source, "canvas.decal", json!({"path": png(20, 10), "face": [10,10,10], "width": 10, "name": "Logo"}));
@@ -374,7 +374,7 @@ fn update_links_follows_the_canvases_a_linked_design_brings() {
         crate::tests::image_file(&b)
     };
     let dir = folder("images-update");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     let mut source = Session::default();
     run(&mut source, "solid.box", json!({"length": 40, "width": 20, "height": 5, "name": "Plate"}));
     let top =
@@ -899,7 +899,7 @@ fn reused_design_insertion_is_free_even_before_a_link_exists() {
 #[test]
 fn reused_design_insertion_uses_the_requested_position_and_survives_undo_and_reopen() {
     let dir = folder("reuse-position");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     part(&file, 30);
     for first_reuses in [false, true] {
         let mut s = Session::default();
@@ -919,7 +919,7 @@ fn reused_design_insertion_uses_the_requested_position_and_survives_undo_and_reo
         assert_eq!(s.doc.to_json(), before);
         run(&mut s, "edit.redo", json!({}));
         assert_linked_bounds(&mut s, occurrence, [40.0, 5.0, 7.0], [50.0, 25.0, 37.0]);
-        let assembly = dir.join("assembly.sc");
+        let assembly = dir.join("assembly.wcad");
         run(&mut s, "file.save", json!({"path": assembly}));
         let mut cold = Session::default();
         run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -944,7 +944,7 @@ fn assert_linked_bounds(s: &mut Session, occurrence: u64, min: [f64; 3], max: [f
 #[test]
 fn reused_design_insertion_ignores_existing_moves_and_uses_the_destination_parent() {
     let dir = folder("reuse-parent");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     part(&file, 30);
     for capture in [false, true] {
         let mut s = Session::default();
@@ -1177,9 +1177,9 @@ fn linked_split_face_strips_keep_distinct_colours_through_link_reopen_update_and
     use solidcraft_kernel::api::record::Vec3;
 
     let dir = folder("split-face-strip-colours");
-    let part_path = dir.join("cp.sc");
-    let asm_path = dir.join("ca.sc");
-    let legacy_path = dir.join("ca-legacy.sc");
+    let part_path = dir.join("cp.wcad");
+    let asm_path = dir.join("ca.wcad");
+    let legacy_path = dir.join("ca-legacy.wcad");
 
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 30, "width": 10, "height": 10, "name": "Bar", "body_name": "Bar"}));
@@ -1371,7 +1371,7 @@ fn part_property(s: &Session, component: u64, key: &str) -> Option<String> {
 #[test]
 fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly() {
     let dir = folder("part-properties");
-    let file = dir.join("plate.sc");
+    let file = dir.join("plate.wcad");
     let mut part = numbered_part(&file, json!({"part_number": "P-1", "revision": "A", "description": "Plate"}));
     let mut s = Session::default();
     let c = run(&mut s, "component.insert_design", json!({"path": file}))["component"].as_u64().unwrap();
@@ -1413,7 +1413,7 @@ fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly(
     run(&mut part, "file.save", json!({}));
     run(&mut s, "component.update_links", json!({}));
     assert_eq!(part_property(&s, c, "revision"), None);
-    let assembly = dir.join("assembly.sc");
+    let assembly = dir.join("assembly.wcad");
     run(&mut s, "file.save", json!({"path": assembly}));
     let mut cold = Session::default();
     run(&mut cold, "doc.open", json!({"path": assembly}));
@@ -1426,7 +1426,7 @@ fn linked_part_properties_follow_the_design_and_keep_values_set_in_the_assembly(
 #[test]
 fn linked_part_properties_of_old_links_fill_gaps_without_overwriting_and_follow_a_relink() {
     let dir = folder("part-properties-legacy");
-    let (first, second) = (dir.join("first.sc"), dir.join("second.sc"));
+    let (first, second) = (dir.join("first.wcad"), dir.join("second.wcad"));
     numbered_part(&first, json!({"part_number": "P-1", "revision": "A"}));
     numbered_part(&second, json!({"part_number": "P-2", "revision": "A", "description": "Second plate"}));
     let mut s = Session::default();
@@ -1452,7 +1452,7 @@ fn linked_part_properties_of_old_links_fill_gaps_without_overwriting_and_follow_
 #[test]
 fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() {
     let dir = folder("part-properties-large-floats");
-    let part_path = dir.join("part.sc");
+    let part_path = dir.join("part.wcad");
     let expected = json!({"figure": 3.1e11, "negative": -2_147_483_647.0});
     numbered_part(&part_path, json!({"com.example.test": expected}));
 
@@ -1463,7 +1463,7 @@ fn linked_part_with_large_float_design_metadata_saves_and_reopens_in_assembly() 
     run(&mut s, "component.metadata.set", json!({"component": local, "values": {"com.example.local": {"resistivity": 1.0e12}}}));
 
     // Save both packed (.sc) and text (.json) assemblies and reopen each.
-    for file in ["assembly.sc", "assembly.json"] {
+    for file in ["assembly.wcad", "assembly.json"] {
         let path = dir.join(file);
         run(&mut s, "file.save", json!({"path": path}));
         let mut cold = Session::default();
@@ -1565,7 +1565,7 @@ fn relink_rejects_bad_sources_and_targets_without_touching_the_design_or_undo() 
 #[test]
 fn relink_takes_a_json_design_as_insert_design_does() {
     let dir = folder("json");
-    let (container, plain) = (dir.join("source.sc"), dir.join("source.json"));
+    let (container, plain) = (dir.join("source.wcad"), dir.join("source.json"));
     part(&container, 30);
     part(&plain, 45);
     assert!(!solidcraft_io::is_design_container(&std::fs::read(&plain).unwrap()), "file.save writes a .json design as plain JSON");
@@ -2027,8 +2027,8 @@ fn assert_variant_length(s: &mut Session, occurrence: u64, length: f64) {
 #[test]
 fn linked_configurations_keep_distinct_sizes_through_reuse_updates_and_offline_reopen() {
     let dir = folder("configuration-lifecycle");
-    let file = dir.join("family.sc");
-    let assembly = dir.join("assembly.sc");
+    let file = dir.join("family.wcad");
+    let assembly = dir.join("assembly.wcad");
     let (mut source, short, long) = configured_part(&file);
     let bytes = std::fs::read(&file).unwrap();
     let mut s = Session::default();
@@ -2081,7 +2081,7 @@ fn linked_configurations_keep_distinct_sizes_through_reuse_updates_and_offline_r
 #[test]
 fn linked_configurations_reject_invalid_or_deleted_rows_without_retargeting() {
     let dir = folder("configuration-errors");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (mut source, short, long) = configured_part(&file);
     run(&mut source, "config.row", json!({"name": "Degenerate", "values": {"L": "0 mm"}}));
     run(&mut source, "file.save", json!({"path": file}));
@@ -2130,7 +2130,7 @@ fn linked_configurations_reject_invalid_or_deleted_rows_without_retargeting() {
 #[test]
 fn linked_configurations_follow_a_source_rebuilt_by_the_same_steps() {
     let dir = folder("configuration-rebuilt");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (source, _, long) = configured_part(&file);
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": file, "configuration": "Long"}));
@@ -2164,7 +2164,7 @@ fn linked_configurations_follow_a_source_rebuilt_by_the_same_steps() {
 #[test]
 fn linked_configurations_do_not_follow_a_row_made_again_after_undo() {
     let dir = folder("configuration-undo-same-name");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (mut source, _, _) = configured_part(&file);
     run(&mut source, "config.row", json!({"name": "Extra", "values": {"L": "35 mm"}}));
     let row = source.doc.configs.rows.iter().find(|r| r.name == "Extra").unwrap().id;
@@ -2197,7 +2197,7 @@ fn linked_configurations_do_not_follow_a_row_made_again_after_undo() {
 #[test]
 fn update_links_says_a_row_the_source_deleted_was_deleted() {
     let dir = folder("configuration-deleted");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (mut source, _, long) = configured_part(&file);
     let mut s = Session::default();
     let inserted = run(&mut s, "component.insert_design", json!({"path": file, "configuration": long}));
@@ -2223,8 +2223,8 @@ fn update_links_says_a_row_the_source_deleted_was_deleted() {
 fn linked_configurations_reject_row_ids_recycled_after_source_undo() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "configuration-undo-legacy" } else { "configuration-undo" });
-        let file = dir.join("family.sc");
-        let assembly = dir.join("assembly.sc");
+        let file = dir.join("family.wcad");
+        let assembly = dir.join("assembly.wcad");
         let (mut source, _, _) = configured_part(&file);
         run(&mut source, "config.row", json!({"name": "Victim", "values": {"L": "35 mm"}}));
         let row = source.doc.configs.rows.iter().find(|r| r.name == "Victim").unwrap().id;
@@ -2287,7 +2287,7 @@ fn linked_configurations_reject_row_ids_recycled_after_source_undo() {
 fn insert_configuration_identity_accepts_the_same_row_after_a_rename() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "insert-identity-rename-legacy" } else { "insert-identity-rename" });
-        let file = dir.join("family.sc");
+        let file = dir.join("family.wcad");
         let (mut source, _, row) = configured_part(&file);
         if legacy {
             std::sync::Arc::make_mut(&mut source.doc_mut().configs.row_identities).remove(&row);
@@ -2315,7 +2315,7 @@ fn insert_configuration_identity_accepts_the_same_row_after_a_rename() {
 fn insert_configuration_identity_refuses_a_recycled_row_before_new_or_reused_insert() {
     for legacy in [false, true] {
         let dir = folder(if legacy { "insert-identity-recycled-legacy" } else { "insert-identity-recycled" });
-        let file = dir.join("family.sc");
+        let file = dir.join("family.wcad");
         let (mut source, _, _) = configured_part(&file);
         run(&mut source, "config.row", json!({"name": "Victim", "values": {"L": "35 mm"}}));
         let row = source.doc.configs.rows.iter().find(|r| r.name == "Victim").unwrap().id;
@@ -2377,7 +2377,7 @@ fn insert_configuration_identity_refuses_a_recycled_row_before_new_or_reused_ins
 #[test]
 fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements() {
     let dir = folder("configuration-placement");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (_, short, long) = configured_part(&file);
     let mut s = Session::default();
     let small = run(&mut s, "component.insert_design", json!({"path": file, "configuration": short, "reuse": true}));
@@ -2408,7 +2408,7 @@ fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements()
     assert_eq!(s.doc.links[&linked].configuration, None);
     assert_variant_length(&mut s, second, 25.0);
     run(&mut s, "component.relink", json!({"component": linked, "path": file, "configuration": long}));
-    let other = dir.join("other.sc");
+    let other = dir.join("other.wcad");
     part(&other, 45);
     run(&mut s, "component.relink", json!({"component": linked, "path": other}));
     assert_eq!(s.doc.links[&linked].configuration, None, "a different file does not inherit source-local row ids");
@@ -2420,8 +2420,8 @@ fn relinking_one_occurrence_selects_a_configuration_and_keeps_other_placements()
 #[test]
 fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
     let dir = folder("configuration-alias");
-    let file = dir.join("family.sc");
-    let alias = dir.join("alias.sc");
+    let file = dir.join("family.wcad");
+    let alias = dir.join("alias.wcad");
     let (mut source, short, long) = configured_part(&file);
     run(&mut source, "config.activate", json!({"row": long}));
     run(&mut source, "file.save", json!({"path": file}));
@@ -2437,7 +2437,7 @@ fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
         assert_variant_length(&mut s, occurrence, 25.0);
     }
     // Repairing a refused old source must still work, without treating it as an alias.
-    s.doc_mut().links.get_mut(&component).unwrap().path = r"\\blocked-link-server\parts\family.sc".into();
+    s.doc_mut().links.get_mut(&component).unwrap().path = r"\\blocked-link-server\parts\family.wcad".into();
     run(&mut s, "component.relink", json!({"component": component, "path": file}));
     assert_eq!(s.doc.links[&component].configuration, None);
     run(&mut s, "component.relink", json!({"component": component, "path": file, "configuration": short}));
@@ -2450,7 +2450,7 @@ fn relinking_through_a_source_alias_preserves_the_selected_configuration() {
 #[test]
 fn linked_configuration_cache_keeps_materials_distinct_for_identical_geometry() {
     let dir = folder("configuration-material-cache");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let mut source = properties_part(&file, "Steel", None, [12, 34, 56]);
     run(&mut source, "config.configure", json!({"materials": ["Cube"]}));
     run(&mut source, "config.row", json!({"name": "Default", "rename": "Steel row"}));
@@ -2470,7 +2470,7 @@ fn linked_configuration_cache_keeps_materials_distinct_for_identical_geometry() 
 #[test]
 fn replace_with_link_by_path_does_not_reuse_a_pinned_configuration() {
     let dir = folder("configuration-replacement");
-    let file = dir.join("family.sc");
+    let file = dir.join("family.wcad");
     let (mut source, short, long) = configured_part(&file);
     let mut s = Session::default();
     let pinned = run(&mut s, "component.insert_design", json!({"path": file, "configuration": short}));
@@ -2497,7 +2497,7 @@ fn replace_with_link_by_path_does_not_reuse_a_pinned_configuration() {
 #[test]
 fn insert_design_accepts_matrix_and_rotation_placement() {
     let dir = folder("placement-test");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     part(&file, 20);
 
     let mut s = Session::default();
@@ -2550,7 +2550,7 @@ fn insert_design_accepts_matrix_and_rotation_placement() {
 #[test]
 fn deleting_a_component_keeps_a_linked_part_another_component_still_places() {
     let dir = folder("delete-shared-link");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     part(&file, 30);
     let mut s = Session::default();
     let route1 = run(&mut s, "component.create", json!({"name": "Route 1", "grounded": false}))["component"].as_u64().unwrap();
@@ -2593,7 +2593,7 @@ fn deleting_a_component_keeps_a_linked_part_another_component_still_places() {
 #[test]
 fn a_kept_linked_part_moves_up_to_the_component_the_deleted_one_sat_in() {
     let dir = folder("delete-shared-link-nested");
-    let file = dir.join("part.sc");
+    let file = dir.join("part.wcad");
     part(&file, 30);
     let mut s = Session::default();
     let outer = run(&mut s, "component.create", json!({"name": "Outer", "grounded": false}))["component"].as_u64().unwrap();
@@ -2637,7 +2637,7 @@ fn linked_bodies(s: &Session, component: u64) -> std::collections::BTreeMap<Stri
 /// is replaced by a new one built last, so the design lists the same number of bodies in
 /// another order. The assembly gave the middle box a name of its own.
 fn reordered_versions(dir: &Path) -> (PathBuf, PathBuf) {
-    let (v1, v2) = (dir.join("child_v1.sc"), dir.join("child_v2.sc"));
+    let (v1, v2) = (dir.join("child_v1.wcad"), dir.join("child_v2.wcad"));
     boxes(&v1, &[("PartA", 10, 0, "Aluminum"), ("PartB", 20, 50, "Steel"), ("PartC", 30, 100, "Brass")]);
     boxes(&v2, &[("PartB", 20, 50, "Steel"), ("PartC", 30, 100, "Brass"), ("PartA_New", 10, 0, "Steel")]);
     (v1, v2)
@@ -2686,7 +2686,7 @@ fn update_links_keeps_each_body_its_name_when_the_design_lists_its_bodies_in_ano
 /// Two versions of one design with two steel boxes named `Pin` and `Pin (2)`. In the second,
 /// the boxes hold each other's numbered name, so each name is on the other box.
 fn swapped_pin_versions(dir: &Path) -> (PathBuf, PathBuf) {
-    let (v1, v2) = (dir.join("pins_v1.sc"), dir.join("pins_v2.sc"));
+    let (v1, v2) = (dir.join("pins_v1.wcad"), dir.join("pins_v2.wcad"));
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Pin", "corner": [0, 0, 0]}));
     run(&mut part, "solid.box", json!({"length": 20, "width": 20, "height": 20, "body_name": "Pin (2)", "corner": [50, 0, 0]}));
@@ -2767,7 +2767,7 @@ fn linked_payloads(file: &Path) -> Vec<bool> {
 #[test]
 fn a_design_saved_without_linked_bodies_reads_them_from_the_linked_files_when_it_opens() {
     let dir = folder("left-out");
-    for (part_name, assembly) in [("part.json", "assembly.json"), ("part.sc", "assembly.sc")] {
+    for (part_name, assembly) in [("part.json", "assembly.json"), ("part.wcad", "assembly.wcad")] {
         let source = dir.join(part_name);
         part(&source, 30);
         let mut whole = Session::default();
@@ -2824,7 +2824,7 @@ fn corrupt_first_link_record(kind: &mut solidcraft_doc::FeatureKind) {
 #[test]
 fn unchanged_link_reports_a_host_record_refused_on_reopen() {
     let dir = folder("left-out-host-refusal");
-    let source = dir.join("part.sc");
+    let source = dir.join("part.wcad");
     let mut valid = Session::default();
     run(&mut valid, "solid.box", json!({"length": 10, "width": 20, "height": 30, "body_name": "LinkedPin"}));
     run(&mut valid, "file.save", json!({"path": source}));
@@ -2856,8 +2856,8 @@ fn unchanged_link_reports_a_host_record_refused_on_reopen() {
 #[test]
 fn unchanged_link_reports_a_source_record_refused_during_evaluation() {
     let dir = folder("left-out-source-refusal");
-    let seed = dir.join("seed.sc");
-    let source = dir.join("part.sc");
+    let seed = dir.join("seed.wcad");
+    let source = dir.join("part.wcad");
     let mut valid = Session::default();
     run(&mut valid, "solid.box", json!({"length": 10, "width": 20, "height": 30, "body_name": "LostPin"}));
     run(&mut valid, "file.save", json!({"path": seed}));
@@ -2897,8 +2897,8 @@ fn unchanged_link_reports_a_source_record_refused_during_evaluation() {
 #[test]
 fn a_link_names_the_refusal_when_its_source_keeps_no_body() {
     let dir = folder("left-out-source-refusal-alone");
-    let seed = dir.join("seed.sc");
-    let source = dir.join("part.sc");
+    let seed = dir.join("seed.wcad");
+    let source = dir.join("part.wcad");
     let mut valid = Session::default();
     run(&mut valid, "solid.box", json!({"length": 10, "width": 20, "height": 30, "body_name": "LostPin"}));
     run(&mut valid, "file.save", json!({"path": seed}));
@@ -2953,7 +2953,7 @@ fn named_boxes(s: &mut Session) -> Vec<(String, Vec<f64>)> {
 #[test]
 fn a_link_that_keeps_the_components_reads_its_bodies_back_once_per_placement() {
     let dir = folder("left-out-structure");
-    let source = dir.join("part.sc");
+    let source = dir.join("part.wcad");
     let mut part = Session::default();
     let block = run(&mut part, "component.create", json!({"name": "Block", "activate": true}))["occurrence"].as_u64().unwrap();
     run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0,0,0], "body_name": "Block"}));
@@ -2961,7 +2961,7 @@ fn a_link_that_keeps_the_components_reads_its_bodies_back_once_per_placement() {
     run(&mut part, "file.save", json!({"path": source}));
     // One 10 mm cube for each placement: at the origin, and 30 mm along X.
     let placed = [vec![0.0, 0.0, 0.0, 10.0, 10.0, 10.0], vec![30.0, 0.0, 0.0, 40.0, 10.0, 10.0]];
-    for (assembly, flat_too) in [("assembly.sc", false), ("both.sc", true)] {
+    for (assembly, flat_too) in [("assembly.wcad", false), ("both.wcad", true)] {
         let mut s = Session::default();
         run(&mut s, "component.insert_design", json!({"path": source, "structure": true}));
         if flat_too {
@@ -3688,9 +3688,9 @@ fn a_collision_shape_survives_a_link_update() {
 #[test]
 fn hole_on_linked_qualified_face_survives_relink_when_distant_cut_deleted() {
     let dir = folder("hole-qualified-face-relink");
-    let before = dir.join("beam-before.sc");
-    let after = dir.join("beam-after.sc");
-    let replaced = dir.join("beam-replaced.sc");
+    let before = dir.join("beam-before.wcad");
+    let after = dir.join("beam-after.wcad");
+    let replaced = dir.join("beam-replaced.wcad");
 
     let mut beam = Session::default();
     run(&mut beam, "solid.box", json!({"corner": [0, 0, 0], "length": 200, "width": 40, "height": 20, "body_name": "Beam"}));
@@ -3800,9 +3800,9 @@ fn hole_on_linked_qualified_face_survives_relink_when_distant_cut_deleted() {
 #[test]
 fn relink_reports_incompatible_face_rebinding_and_occurrence_displacement() {
     let dir = folder("relink-incompatible-face");
-    let frame_v1 = dir.join("base_frame_v1.sc");
-    let frame_v2 = dir.join("base_frame_v2.sc");
-    let slide = dir.join("slide_block.sc");
+    let frame_v1 = dir.join("base_frame_v1.wcad");
+    let frame_v2 = dir.join("base_frame_v2.wcad");
+    let slide = dir.join("slide_block.wcad");
 
     let mut v1 = Session::default();
     run(&mut v1, "solid.box", json!({"length": 100, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "BaseFrame"}));
@@ -3871,9 +3871,9 @@ fn relink_reports_incompatible_face_rebinding_and_occurrence_displacement() {
 #[test]
 fn relink_reports_mild_face_shift_without_flagging_incompatible() {
     let dir = folder("relink-mild-shift");
-    let plate_short = dir.join("mount_plate_short.sc");
-    let plate_tall = dir.join("mount_plate_tall.sc");
-    let cap_file = dir.join("cap_block.sc");
+    let plate_short = dir.join("mount_plate_short.wcad");
+    let plate_tall = dir.join("mount_plate_tall.wcad");
+    let cap_file = dir.join("cap_block.wcad");
 
     part(&plate_short, 30);
     part(&plate_tall, 45);
@@ -3923,9 +3923,9 @@ fn relink_reports_mild_face_shift_without_flagging_incompatible() {
 #[test]
 fn relink_placement_refuses_incompatible_face_fallback() {
     let dir = folder("relink-placement-opposite-face");
-    let block_v1 = dir.join("mount_block_v1.sc");
-    let block_v2 = dir.join("mount_block_v2.sc");
-    let cap_file = dir.join("cap_block.sc");
+    let block_v1 = dir.join("mount_block_v1.wcad");
+    let block_v2 = dir.join("mount_block_v2.wcad");
+    let cap_file = dir.join("cap_block.wcad");
 
     let mut v1 = Session::default();
     run(&mut v1, "solid.box", json!({"length": 100, "width": 40, "height": 20, "corner": [0, 0, 0], "body_name": "MountBlock"}));
@@ -3977,8 +3977,8 @@ fn relink_placement_refuses_incompatible_face_fallback() {
 #[test]
 fn between_faces_midplane_origin_survives_component_relink() {
     let dir = folder("between-faces-midplane-relink");
-    let clevis_v1 = dir.join("clevis_v1.sc");
-    let clevis_v2 = dir.join("clevis_v2.sc");
+    let clevis_v1 = dir.join("clevis_v1.wcad");
+    let clevis_v2 = dir.join("clevis_v2.wcad");
 
     let save_clevis = |path: &Path, upper_z: f64| {
         let mut s = Session::default();
@@ -4030,8 +4030,8 @@ fn between_faces_midplane_origin_survives_component_relink() {
 #[test]
 fn link_status_ignores_cache_only_resaves_and_detects_design_edits() {
     let dir = folder("cache-only-resave");
-    let source = dir.join("source.sc");
-    let assembly = dir.join("assembly.sc");
+    let source = dir.join("source.wcad");
+    let assembly = dir.join("assembly.wcad");
     part(&source, 10);
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": source}));
@@ -4063,7 +4063,7 @@ fn link_status_ignores_cache_only_resaves_and_detects_design_edits() {
 
 /// A links to B. C links to A. All three files are initially acyclic.
 fn link_chain(dir: &Path) -> (Session, Value) {
-    let (a, b, c) = (dir.join("a.sc"), dir.join("b.sc"), dir.join("c.sc"));
+    let (a, b, c) = (dir.join("a.wcad"), dir.join("b.wcad"), dir.join("c.wcad"));
     part(&b, 10);
     let mut assembly = Session::default();
     let b_component = run(&mut assembly, "component.insert_design", json!({"path": b}))["component"].clone();
@@ -4095,12 +4095,12 @@ fn inserting_a_design_refuses_a_transitive_link_cycle() {
     let dir = folder("insert-transitive");
     link_chain(&dir);
     let mut leaf = Session::default();
-    run(&mut leaf, "doc.open", json!({"path": dir.join("b.sc")}));
+    run(&mut leaf, "doc.open", json!({"path": dir.join("b.wcad")}));
     let before = leaf.doc.to_json();
     let undo = leaf.undo.len();
     // The proposed B → C edge closes B → C → A → B.
-    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.sc"), "reuse": true})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc", "c.sc"]), "{error}");
+    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.wcad"), "reuse": true})).unwrap_err().to_string();
+    assert!(names_link_cycle(&error, &["a.wcad", "b.wcad", "c.wcad"]), "{error}");
     assert_eq!(leaf.doc.to_json(), before);
     assert_eq!(leaf.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4114,9 +4114,9 @@ fn inserting_a_design_refuses_a_transitive_cycle_through_a_path_alias() {
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&original_dir).unwrap();
     std::fs::create_dir_all(&alias_dir).unwrap();
-    let a = original_dir.join("a.sc");
-    let a_alias = alias_dir.join("a.sc");
-    let b = dir.join("b.sc");
+    let a = original_dir.join("a.wcad");
+    let a_alias = alias_dir.join("a.wcad");
+    let b = dir.join("b.wcad");
     part(&a, 10);
     std::os::unix::fs::symlink(&a, &a_alias).unwrap();
 
@@ -4130,7 +4130,7 @@ fn inserting_a_design_refuses_a_transitive_cycle_through_a_path_alias() {
 
     // From either directory, ../b.sc is the same design. It already links to A's alias.
     let error = destination.execute("component.insert_design", &json!({"path": b})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.wcad", "b.wcad"]), "{error}");
     assert_eq!(destination.doc.to_json(), before);
     assert_eq!(destination.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4143,8 +4143,8 @@ fn relinking_refuses_a_link_cycle_without_replacing_the_source() {
     let before = assembly.doc.to_json();
     let undo = assembly.undo.len();
     // Replacing A → B with A → C would leave C → A in place.
-    let error = assembly.execute("component.relink", &json!({"component": b_component, "path": dir.join("c.sc")})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "c.sc"]), "{error}");
+    let error = assembly.execute("component.relink", &json!({"component": b_component, "path": dir.join("c.wcad")})).unwrap_err().to_string();
+    assert!(names_link_cycle(&error, &["a.wcad", "c.wcad"]), "{error}");
     assert_eq!(assembly.doc.to_json(), before);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4157,9 +4157,9 @@ fn updating_refuses_a_cycle_introduced_while_the_assembly_is_open() {
     let before = assembly.doc.to_json();
     let undo = assembly.undo.len();
     // Simulate an external change to B. Its replacement has the relative link to A from C.
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.wcad"), dir.join("b.wcad")).unwrap();
     let error = assembly.execute("component.update_links", &json!({"component": b_component})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.wcad", "b.wcad"]), "{error}");
     assert_eq!(assembly.doc.to_json(), before);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4170,13 +4170,13 @@ fn opening_a_saved_cyclic_design_warns_and_keeps_its_cached_bodies() {
     let dir = folder("open-transitive");
     link_chain(&dir);
     // Reproduce a cycle already present on disk, without asking a command to create one.
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.wcad"), dir.join("b.wcad")).unwrap();
     let mut opened = Session::default();
-    let reply = run(&mut opened, "doc.open", json!({"path": dir.join("a.sc")}));
+    let reply = run(&mut opened, "doc.open", json!({"path": dir.join("a.wcad")}));
     assert!(
         reply["warnings"]
             .as_array()
-            .is_some_and(|warnings| warnings.iter().filter_map(Value::as_str).any(|warning| names_link_cycle(warning, &["a.sc", "b.sc"]))),
+            .is_some_and(|warnings| warnings.iter().filter_map(Value::as_str).any(|warning| names_link_cycle(warning, &["a.wcad", "b.wcad"]))),
         "{reply}"
     );
     assert!((volume(&mut opened) - 2000.0).abs() < 1e-6);
@@ -4187,12 +4187,12 @@ fn opening_a_saved_cyclic_design_warns_and_keeps_its_cached_bodies() {
 fn updating_a_list_keeps_the_cyclic_link_and_updates_the_valid_link() {
     let dir = folder("update-list-transitive");
     let (mut assembly, b_component) = link_chain(&dir);
-    let valid = dir.join("valid.sc");
+    let valid = dir.join("valid.wcad");
     part(&valid, 10);
     let valid_component = run(&mut assembly, "component.insert_design", json!({"path": valid, "translate": [20,0,0]}))["component"].clone();
     let b_key = b_component.as_u64().unwrap();
     let before = assembly.doc.links[&b_key].clone();
-    std::fs::copy(dir.join("c.sc"), dir.join("b.sc")).unwrap();
+    std::fs::copy(dir.join("c.wcad"), dir.join("b.wcad")).unwrap();
     part(&valid, 20);
 
     let reply = run(&mut assembly, "component.update_links", json!({"components": [b_component, valid_component]}));
@@ -4200,7 +4200,7 @@ fn updating_a_list_keeps_the_cyclic_link_and_updates_the_valid_link() {
     assert_eq!(reply["failed"].as_array().map(Vec::len), Some(1), "{reply}");
     assert_eq!(reply["failed"][0]["component"], b_component, "{reply}");
     let reason = reply["failed"][0]["error"].as_str().unwrap();
-    assert!(names_link_cycle(reason, &["a.sc", "b.sc"]), "{reply}");
+    assert!(names_link_cycle(reason, &["a.wcad", "b.wcad"]), "{reply}");
     assert_eq!(assembly.doc.links.get(&b_key), Some(&before));
     assert!((volume(&mut assembly) - 6000.0).abs() < 1e-6);
     let _ = std::fs::remove_dir_all(dir);
@@ -4212,11 +4212,11 @@ fn reusing_a_linked_definition_refuses_a_cycle_introduced_in_its_source() {
     let (mut assembly, _) = link_chain(&dir);
     let occurrences = assembly.doc.occurrences.len();
     let undo = assembly.undo.len();
-    let source = dir.join("b.sc");
-    std::fs::copy(dir.join("c.sc"), &source).unwrap();
+    let source = dir.join("b.wcad");
+    std::fs::copy(dir.join("c.wcad"), &source).unwrap();
 
     let error = assembly.execute("component.insert_design", &json!({"path": source, "reuse": true})).unwrap_err().to_string();
-    assert!(names_link_cycle(&error, &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error, &["a.wcad", "b.wcad"]), "{error}");
     assert_eq!(assembly.doc.occurrences.len(), occurrences);
     assert_eq!(assembly.undo.len(), undo);
     let _ = std::fs::remove_dir_all(dir);
@@ -4278,7 +4278,7 @@ fn insert_design_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn insert_design_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_insert_fingerprint_fallback("insert-damaged.sc");
+    assert_insert_fingerprint_fallback("insert-damaged.wcad");
 }
 
 fn assert_update_fingerprint_fallback(name: &str) {
@@ -4303,12 +4303,12 @@ fn update_links_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn update_links_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_update_fingerprint_fallback("update-damaged.sc");
+    assert_update_fingerprint_fallback("update-damaged.wcad");
 }
 
 fn assert_relink_fingerprint_fallback(name: &str) {
     let dir = folder(name);
-    let previous = dir.join("previous.sc");
+    let previous = dir.join("previous.wcad");
     part(&previous, 10);
     let source = dir.join(name);
     part(&source, 20);
@@ -4327,7 +4327,7 @@ fn relink_uses_a_whole_file_digest_for_untagged_json() {
 
 #[test]
 fn relink_uses_a_whole_file_digest_for_a_damaged_unused_blob() {
-    assert_relink_fingerprint_fallback("relink-damaged.sc");
+    assert_relink_fingerprint_fallback("relink-damaged.wcad");
 }
 
 #[test]
@@ -4336,38 +4336,38 @@ fn cycle_walk_follows_links_in_untagged_json_dependencies() {
     let (assembly, _) = link_chain(&dir);
     let untagged = without_design_format(&solidcraft_io::write_design(&assembly.doc).unwrap());
     assert_eq!(solidcraft_io::read_design(&untagged).unwrap().links.len(), 1);
-    std::fs::write(dir.join("a.sc"), untagged).unwrap();
+    std::fs::write(dir.join("a.wcad"), untagged).unwrap();
 
     let mut leaf = Session::default();
-    run(&mut leaf, "doc.open", json!({"path": dir.join("b.sc")}));
-    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.sc")})).unwrap_err();
+    run(&mut leaf, "doc.open", json!({"path": dir.join("b.wcad")}));
+    let error = leaf.execute("component.insert_design", &json!({"path": dir.join("c.wcad")})).unwrap_err();
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
-    assert!(names_link_cycle(&error.to_string(), &["a.sc", "b.sc", "c.sc"]), "{error}");
+    assert!(names_link_cycle(&error.to_string(), &["a.wcad", "b.wcad", "c.wcad"]), "{error}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
 fn a_long_acyclic_link_graph_opens_and_can_be_inserted() {
     let dir = folder("long-link-chain");
-    let source = dir.join("source.sc");
+    let source = dir.join("source.wcad");
     part(&source, 10);
     let mut assembly = Session::default();
     run(&mut assembly, "component.insert_design", json!({"path": source}));
-    let entry = dir.join("entry.sc");
+    let entry = dir.join("entry.wcad");
     run(&mut assembly, "file.save", json!({"path": entry}));
     let mut doc = (*assembly.doc).clone();
-    doc.links.values_mut().next().unwrap().path = "node0.sc".into();
+    doc.links.values_mut().next().unwrap().path = "node0.wcad".into();
     std::fs::write(&entry, solidcraft_io::write_design(&doc).unwrap()).unwrap();
 
     // The descendants need only link metadata. The entry retains the real body's snapshot.
     let mut node = solidcraft_doc::Document::new("Dependency");
     for i in 0..4_097 {
         if i < 4_096 {
-            node.links.insert(1, solidcraft_doc::DesignLink { path: format!("node{}.sc", i + 1), ..Default::default() });
+            node.links.insert(1, solidcraft_doc::DesignLink { path: format!("node{}.wcad", i + 1), ..Default::default() });
         } else {
             node.links.clear();
         }
-        std::fs::write(dir.join(format!("node{i}.sc")), solidcraft_io::write_design(&node).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("node{i}.wcad")), solidcraft_io::write_design(&node).unwrap()).unwrap();
     }
 
     let mut opened = Session::default();
@@ -4379,23 +4379,23 @@ fn a_long_acyclic_link_graph_opens_and_can_be_inserted() {
     // A loop at the far end, node4095 <-> node4096, does not pass through the unsaved session
     // the entry is linked into: nothing can link back to a design that has no file, so the new
     // edge closes no loop and the insert is valid. Opening the entry still warns about the loop.
-    node.links.insert(1, solidcraft_doc::DesignLink { path: "node4095.sc".into(), ..Default::default() });
-    std::fs::write(dir.join("node4096.sc"), solidcraft_io::write_design(&node).unwrap()).unwrap();
+    node.links.insert(1, solidcraft_doc::DesignLink { path: "node4095.wcad".into(), ..Default::default() });
+    std::fs::write(dir.join("node4096.wcad"), solidcraft_io::write_design(&node).unwrap()).unwrap();
     let inserted = Session::default().execute("component.insert_design", &json!({"path": entry}));
     assert!(inserted.is_ok(), "{}", inserted.unwrap_err());
     let reopened = run(&mut Session::default(), "doc.open", json!({"path": entry}));
     let warning = reopened["link_warning"].as_str().unwrap_or_default();
-    assert!(names_link_cycle(warning, &["node4095.sc", "node4096.sc"]), "{reopened}");
+    assert!(names_link_cycle(warning, &["node4095.wcad", "node4096.wcad"]), "{reopened}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 fn assert_filing_cycle(error: crate::EngineError) {
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
-    assert!(names_link_cycle(&error.to_string(), &["a.sc", "b.sc"]), "{error}");
+    assert!(names_link_cycle(&error.to_string(), &["a.wcad", "b.wcad"]), "{error}");
 }
 
 fn assert_save_as_preserves_session_on_link_cycle(dir: &Path, destination: &Path) {
-    let original = dir.join("c.sc");
+    let original = dir.join("c.wcad");
     let original_bytes = std::fs::read(&original).unwrap();
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": original}));
@@ -4409,14 +4409,14 @@ fn assert_save_as_preserves_session_on_link_cycle(dir: &Path, destination: &Path
     assert_eq!(s.undo.len(), undo);
     assert_eq!(std::fs::read(&original).unwrap(), original_bytes);
     assert!(!destination.exists());
-    assert!(!dir.join("b.sc").exists());
+    assert!(!dir.join("b.wcad").exists());
 }
 
 #[test]
 fn save_as_refuses_to_close_a_link_cycle_without_changing_the_session_or_disk() {
     let dir = folder("save-as-link-cycle");
     link_chain(&dir);
-    let destination = dir.join("b.sc");
+    let destination = dir.join("b.wcad");
     std::fs::remove_file(&destination).unwrap();
     assert_save_as_preserves_session_on_link_cycle(&dir, &destination);
     let _ = std::fs::remove_dir_all(dir);
@@ -4430,10 +4430,10 @@ fn save_as_refuses_a_link_cycle_at_a_missing_destination_through_a_directory_ali
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&target_dir).unwrap();
     link_chain(&target_dir);
-    std::fs::remove_file(target_dir.join("b.sc")).unwrap();
+    std::fs::remove_file(target_dir.join("b.wcad")).unwrap();
     std::os::unix::fs::symlink(&target_dir, &alias_dir).unwrap();
 
-    assert_save_as_preserves_session_on_link_cycle(&target_dir, &alias_dir.join("b.sc"));
+    assert_save_as_preserves_session_on_link_cycle(&target_dir, &alias_dir.join("b.wcad"));
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -4442,11 +4442,11 @@ fn save_as_refuses_a_link_cycle_at_a_missing_destination_through_a_directory_ali
 fn save_as_refuses_a_link_cycle_at_the_missing_target_of_a_symbolic_link() {
     let dir = folder("save-as-dangling-link-cycle");
     link_chain(&dir);
-    std::fs::remove_file(dir.join("b.sc")).unwrap();
+    std::fs::remove_file(dir.join("b.wcad")).unwrap();
     let alias_dir = dir.join("alias");
     std::fs::create_dir_all(&alias_dir).unwrap();
-    let alias = alias_dir.join("b.sc");
-    let target = Path::new("../b.sc");
+    let alias = alias_dir.join("b.wcad");
+    let target = Path::new("../b.wcad");
     std::os::unix::fs::symlink(target, &alias).unwrap();
 
     assert_save_as_preserves_session_on_link_cycle(&dir, &alias);
@@ -4457,7 +4457,7 @@ fn save_as_refuses_a_link_cycle_at_the_missing_target_of_a_symbolic_link() {
 fn assert_transfer_preserves_files_on_link_cycle(command: &str, case: &str) {
     let dir = folder(case);
     link_chain(&dir);
-    let (original, destination) = (dir.join("c.sc"), dir.join("b.sc"));
+    let (original, destination) = (dir.join("c.wcad"), dir.join("b.wcad"));
     std::fs::remove_file(&destination).unwrap();
     let original_bytes = std::fs::read(&original).unwrap();
     let error = Session::default().execute(command, &json!({"path": original, "destination": destination})).unwrap_err();
@@ -4491,16 +4491,16 @@ fn design_linking(path: &Path, links: &[&str]) {
 
 /// B links C and C links B, both saved: a loop on disk below B.
 fn loop_below_b(dir: &Path) -> PathBuf {
-    design_linking(&dir.join("b.sc"), &["c.sc"]);
-    design_linking(&dir.join("c.sc"), &["b.sc"]);
-    dir.join("b.sc")
+    design_linking(&dir.join("b.wcad"), &["c.wcad"]);
+    design_linking(&dir.join("c.wcad"), &["b.wcad"]);
+    dir.join("b.wcad")
 }
 
 #[test]
 fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
     let dir = folder("loop-below-insert");
     let b = loop_below_b(&dir);
-    let a = dir.join("a.sc");
+    let a = dir.join("a.wcad");
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 1, "width": 1, "height": 1, "corner": [100, 0, 0]}));
     run(&mut s, "file.save", json!({"path": a}));
@@ -4513,7 +4513,7 @@ fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
     assert!(fresh.is_ok(), "{}", fresh.unwrap_err());
     // A loop through the target still refuses: C is linked from B and links B.
     let mut in_loop = Session::default();
-    run(&mut in_loop, "doc.open", json!({"path": dir.join("c.sc")}));
+    run(&mut in_loop, "doc.open", json!({"path": dir.join("c.wcad")}));
     let error = in_loop.execute("component.insert_design", &json!({"path": b})).unwrap_err();
     assert!(matches!(error, crate::EngineError::LinkCycle { .. }), "{error}");
     let _ = std::fs::remove_dir_all(dir);
@@ -4523,12 +4523,12 @@ fn a_loop_below_b_does_not_block_linking_b_into_an_unrelated_design() {
 fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
     let dir = folder("loop-below-save-as");
     loop_below_b(&dir);
-    let x = dir.join("x.sc");
-    design_linking(&x, &["b.sc"]);
+    let x = dir.join("x.wcad");
+    design_linking(&x, &["b.wcad"]);
     let mut open = Session::default();
     let opened = run(&mut open, "doc.open", json!({"path": x}));
     assert!(opened["link_warning"].is_string(), "{opened}");
-    let (y, z) = (dir.join("y.sc"), dir.join("z.sc"));
+    let (y, z) = (dir.join("y.wcad"), dir.join("z.wcad"));
     let saved = open.execute("file.save_as", &json!({"path": y}));
     assert!(saved.is_ok(), "{}", saved.unwrap_err());
     let copied = Session::default().execute("file.copy", &json!({"path": x, "destination": z}));
@@ -4538,7 +4538,7 @@ fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
         assert_eq!(doc.links.len(), 1, "{}", file.display());
     }
     // Writing into the loop itself is still refused: C -> B -> C.
-    let error = Session::default().execute("file.copy", &json!({"path": x, "destination": dir.join("c.sc")}));
+    let error = Session::default().execute("file.copy", &json!({"path": x, "destination": dir.join("c.wcad")}));
     assert!(error.is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -4546,35 +4546,35 @@ fn save_as_and_copy_of_a_design_linking_into_a_loop_are_not_refused() {
 #[test]
 fn a_loop_past_the_edge_limit_is_never_silent_on_insert_or_open() {
     let dir = folder("loop-past-limit");
-    let (a, b) = (dir.join("a.sc"), dir.join("b.sc"));
+    let (a, b) = (dir.join("a.wcad"), dir.join("b.wcad"));
     // B: 65,537 links to a missing file (one past the walk limit), then a link back to A.
     let mut bs = Session::default();
     run(&mut bs, "solid.box", json!({"length": 3, "width": 3, "height": 3, "corner": [0, 0, 0]}));
     let mut doc = (*bs.doc).clone();
     for id in 0..=65_536u64 {
-        doc.links.insert(id, solidcraft_doc::DesignLink { path: "missing.sc".into(), feature: 1, ..Default::default() });
+        doc.links.insert(id, solidcraft_doc::DesignLink { path: "missing.wcad".into(), feature: 1, ..Default::default() });
     }
-    doc.links.insert(65_537, solidcraft_doc::DesignLink { path: "a.sc".into(), feature: 1, ..Default::default() });
+    doc.links.insert(65_537, solidcraft_doc::DesignLink { path: "a.wcad".into(), feature: 1, ..Default::default() });
     std::fs::write(&b, solidcraft_io::write_design_container(&doc).unwrap()).unwrap();
     part(&a, 10);
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": a}));
     let inserted = run(&mut s, "component.insert_design", json!({"path": b}));
     let warnings = inserted["warnings"].as_array().cloned().unwrap_or_default();
-    assert!(warnings.iter().any(|w| w.as_str().is_some_and(|w| w.contains("b.sc") && w.contains("reached its limit"))), "{inserted}");
+    assert!(warnings.iter().any(|w| w.as_str().is_some_and(|w| w.contains("b.wcad") && w.contains("reached its limit"))), "{inserted}");
     run(&mut s, "file.save", json!({}));
     let reopened = run(&mut Session::default(), "doc.open", json!({"path": a}));
-    assert!(reopened["link_warning"].as_str().is_some_and(|w| w.contains("a.sc") && w.contains("reached its limit")), "{reopened}");
+    assert!(reopened["link_warning"].as_str().is_some_and(|w| w.contains("a.wcad") && w.contains("reached its limit")), "{reopened}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
 fn transfer_with_missing_links(command: &str, filename: &str, link_count: u64) -> Value {
     let dir = folder(&format!("{command}-{filename}-{link_count}"));
-    let source = dir.join("assembly.sc");
+    let source = dir.join("assembly.wcad");
     let destination = dir.join(filename);
     let mut assembly = solidcraft_doc::Document::new("Assembly");
     assembly.links =
-        (1..=link_count).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=link_count).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.wcad".into(), feature: 1, ..Default::default() })).collect();
     let bytes = solidcraft_io::write_design(&assembly).unwrap();
     std::fs::write(&source, &bytes).unwrap();
 
@@ -4590,26 +4590,26 @@ fn transfer_with_missing_links(command: &str, filename: &str, link_count: u64) -
 
 #[test]
 fn copy_names_the_destination_in_the_headless_link_check_warning() {
-    let reply = transfer_with_missing_links("file.copy", "copy.sc", 65_537);
+    let reply = transfer_with_missing_links("file.copy", "copy.wcad", 65_537);
     assert_eq!(
         reply["warnings"],
-        json!(["The link check for copy.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for copy.wcad reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
 #[test]
 fn move_names_the_destination_in_the_headless_link_check_warning() {
-    let reply = transfer_with_missing_links("file.move", "moved.sc", 65_537);
+    let reply = transfer_with_missing_links("file.move", "moved.wcad", 65_537);
     assert_eq!(
         reply["warnings"],
-        json!(["The link check for moved.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for moved.wcad reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
 #[test]
 fn transfers_have_no_warnings_when_the_link_check_finishes() {
     for command in ["file.copy", "file.move"] {
-        let reply = transfer_with_missing_links(command, "destination.sc", 10);
+        let reply = transfer_with_missing_links(command, "destination.wcad", 10);
         assert!(reply.get("warnings").is_none_or(|warnings| warnings.as_array().is_some_and(Vec::is_empty)), "{reply}");
     }
 }
@@ -4618,12 +4618,12 @@ fn transfers_have_no_warnings_when_the_link_check_finishes() {
 fn move_can_break_an_existing_link_cycle_when_the_source_path_disappears() {
     let dir = folder("move-breaks-link-cycle");
     link_chain(&dir);
-    let (original, destination) = (dir.join("b.sc"), dir.join("moved.sc"));
+    let (original, destination) = (dir.join("b.wcad"), dir.join("moved.wcad"));
     // A already names B. Replace B out of band with a saved design that names A.
-    std::fs::copy(dir.join("c.sc"), &original).unwrap();
+    std::fs::copy(dir.join("c.wcad"), &original).unwrap();
     let mut s = Session::default();
     let open = run(&mut s, "doc.open", json!({"path": original}));
-    assert!(names_link_cycle(open["link_warning"].as_str().unwrap(), &["a.sc", "b.sc"]), "{open}");
+    assert!(names_link_cycle(open["link_warning"].as_str().unwrap(), &["a.wcad", "b.wcad"]), "{open}");
 
     let mut fresh = Session::default();
     run(&mut fresh, "file.move", json!({"path": original, "destination": destination}));
@@ -4636,15 +4636,15 @@ fn move_can_break_an_existing_link_cycle_when_the_source_path_disappears() {
 #[test]
 fn save_as_says_when_the_link_check_stops_at_its_limit_as_opening_the_copy_does() {
     let dir = folder("save-as-link-check-limit");
-    let source = dir.join("assembly.sc");
+    let source = dir.join("assembly.wcad");
     let mut assembly = solidcraft_doc::Document::new("Assembly");
     assembly.links =
-        (1..=65_537).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=65_537).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.wcad".into(), feature: 1, ..Default::default() })).collect();
     std::fs::write(&source, solidcraft_io::write_design(&assembly).unwrap()).unwrap();
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": source}));
 
-    for (command, filename) in [("file.save_as", "copy.sc"), ("file.save", "other.sc")] {
+    for (command, filename) in [("file.save_as", "copy.wcad"), ("file.save", "other.wcad")] {
         let copy = dir.join(filename);
         let saved = run(&mut s, command, json!({"path": copy}));
         let warning = saved["link_warning"].as_str().unwrap_or_else(|| panic!("{command}: {saved}"));
@@ -4668,8 +4668,8 @@ fn save_as_says_when_the_link_check_stops_at_its_limit_as_opening_the_copy_does(
 #[test]
 fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     let dir = folder("relink-hidden-generic-body");
-    let old_part = dir.join("Battery.sc");
-    let new_part = dir.join("Battery PAP 20 B3.sc");
+    let old_part = dir.join("Battery.wcad");
+    let new_part = dir.join("Battery PAP 20 B3.wcad");
 
     // Source design: visible Housing, hidden solid Body3, hidden surface Surface Partition.
     let mut part = Session::default();
@@ -4730,7 +4730,7 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     //    unhid `Body3` in Battery:1: surviving visibility stays intact, and the newly added hidden
     //    body starts hidden across every placement.
     run(&mut s, "browser.visibility", json!({"items": ["Body3"], "visible": true}));
-    let v2_part = dir.join("Battery PAP 20 B3 v2.sc");
+    let v2_part = dir.join("Battery PAP 20 B3 v2.wcad");
     run(&mut part, "solid.box", json!({"length": 5, "width": 5, "height": 5, "corner": [60, 0, 0], "body_name": "Helper"}));
     run(&mut part, "browser.visibility", json!({"items": ["Helper"], "visible": false}));
     run(&mut part, "file.save", json!({"path": v2_part}));
@@ -4744,8 +4744,8 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
     // 4. Relinking a deleted locally renamed body when the new source introduces a different body
     //    bearing that local assembly name must not falsely match the deleted body via `old_names`
     //    when valid old records exist (the replacement gets a disambiguated name and fresh visibility).
-    let replace_v1 = dir.join("replace_v1.sc");
-    let replace_v2 = dir.join("replace_v2.sc");
+    let replace_v1 = dir.join("replace_v1.wcad");
+    let replace_v2 = dir.join("replace_v2.wcad");
     let mut r1 = Session::default();
     run(&mut r1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Keep"}));
     run(&mut r1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [20, 0, 0], "body_name": "PartA"}));
@@ -4776,8 +4776,8 @@ fn relink_all_instances_preserves_generic_body_name_and_hidden_visibility() {
 #[test]
 fn relink_sync_names_batches_multi_body_and_preserves_refs_and_warnings() {
     let dir = folder("relink-sync-batch");
-    let v1 = dir.join("v1.sc");
-    let v2 = dir.join("v2.sc");
+    let v1 = dir.join("v1.wcad");
+    let v2 = dir.join("v2.wcad");
     named_parts(&v1, &["Alpha", "Beta", "Gamma", "Delta"]);
     // All four source names differ from v1 (so realign keeps old slots and sync_names renames
     // by position): SyncA / SyncB succeed, ClashBody collides with a local body, KeptRemoved
@@ -4864,7 +4864,7 @@ fn relink_sync_names_batches_multi_body_and_preserves_refs_and_warnings() {
 #[test]
 fn relink_sync_names_gives_a_taken_name_a_number_as_insert_design_does() {
     let dir = folder("relink-sync-taken");
-    let (a1, a2, b1) = (dir.join("a1.sc"), dir.join("a2.sc"), dir.join("b1.sc"));
+    let (a1, a2, b1) = (dir.join("a1.wcad"), dir.join("a2.wcad"), dir.join("b1.wcad"));
     named_parts(&a1, &["Part_A"]);
     named_parts(&a2, &["Part_B"]);
     named_parts(&b1, &["Part_B"]);
@@ -4897,7 +4897,7 @@ fn relink_sync_names_gives_a_taken_name_a_number_as_insert_design_does() {
 #[test]
 fn relink_sync_names_follows_names_shifted_along_the_bodies() {
     let dir = folder("relink-sync-shift");
-    let v1 = dir.join("v1.sc");
+    let v1 = dir.join("v1.wcad");
     named_parts(&v1, &["A", "B", "C"]);
     let mut s = Session::default();
     let component = run(&mut s, "component.insert_design", json!({"path": v1}))["component"].as_u64().unwrap();
@@ -4918,8 +4918,8 @@ fn relink_sync_names_follows_names_shifted_along_the_bodies() {
 #[test]
 fn relink_sync_names_batch_updates_placed_combine_tool_after_freeing_label() {
     let dir = folder("relink-sync-placed-combine");
-    let v1 = dir.join("K.sc");
-    let v2 = dir.join("K_v2.sc");
+    let v1 = dir.join("K.wcad");
+    let v2 = dir.join("K_v2.wcad");
     named_parts(&v1, &["X (K:2)", "B"]);
     named_parts(&v2, &["Freed", "X"]);
 
@@ -4955,7 +4955,7 @@ fn relink_sync_names_batch_updates_placed_combine_tool_after_freeing_label() {
 #[test]
 fn relink_finds_again_a_joint_face_whose_feature_was_made_again() {
     let dir = folder("remade-block-joint-face");
-    let (before, after, taller, cap_file) = (dir.join("block-v1.sc"), dir.join("block-v2.sc"), dir.join("block-v2-taller.sc"), dir.join("cap.sc"));
+    let (before, after, taller, cap_file) = (dir.join("block-v1.wcad"), dir.join("block-v2.wcad"), dir.join("block-v2-taller.wcad"), dir.join("cap.wcad"));
     let block = |height: f64| json!({"length": 100, "width": 40, "height": height, "corner": [0, 0, 0], "body_name": "Block"});
     let mut part_doc = Session::default();
     run(&mut part_doc, "solid.box", block(20.0));
@@ -5026,7 +5026,7 @@ fn relink_finds_again_a_joint_face_whose_feature_was_made_again() {
 #[test]
 fn relink_names_a_motion_link_whose_gear_circle_was_found_again() {
     let dir = folder("remade-wheel-gear-circle");
-    let (before, after) = (dir.join("wheel-v1.sc"), dir.join("wheel-v2.sc"));
+    let (before, after) = (dir.join("wheel-v1.wcad"), dir.join("wheel-v2.wcad"));
     let wheel = json!({"base": [0, 0, 0], "axis": [0, 0, 1], "radius": 10, "height": 5, "body_name": "Wheel"});
     let mut part_doc = Session::default();
     run(&mut part_doc, "solid.cylinder", wheel.clone());
@@ -5077,7 +5077,7 @@ fn update_and_relink_say_which_overrides_a_renamed_linked_body_took_with_it() {
     for how in ["update", "relink", "open"] {
         let relink = how == "relink";
         let dir = folder(&format!("lost-overrides-{how}"));
-        let file = dir.join("src.sc");
+        let file = dir.join("src.wcad");
         let mut source = Session::default();
         for (i, name) in ["Pin", "Cap", "Nut"].into_iter().enumerate() {
             run(&mut source, "solid.box", json!({"length": 10 + i, "width": 10, "height": 10, "corner": [i * 100, 0, 0], "body_name": name}));
@@ -5088,13 +5088,13 @@ fn update_and_relink_say_which_overrides_a_renamed_linked_body_took_with_it() {
         run(&mut s, "material.assign", json!({"bodies": ["Pin"], "material": "Brass"}));
         run(&mut s, "appearance.assign", json!({"bodies": ["Pin"], "color": "#010203"}));
 
-        let host = dir.join("host.sc");
+        let host = dir.join("host.wcad");
         if how == "open" {
             run(&mut s, "file.save", json!({"path": host, "linked_bodies": false}));
         }
         run(&mut source, "body.rename", json!({"body": "Pin", "name": "Stud"}));
         run(&mut source, "body.rename", json!({"body": "Cap", "name": "Lid"}));
-        let changed = dir.join(if relink { "changed.sc" } else { "src.sc" });
+        let changed = dir.join(if relink { "changed.wcad" } else { "src.wcad" });
         run(&mut source, "file.save", json!({"path": changed}));
         let reply = match how {
             "relink" => run(&mut s, "component.relink", json!({"component": component, "path": changed})),
@@ -5118,7 +5118,7 @@ fn update_and_relink_say_which_overrides_a_renamed_linked_body_took_with_it() {
 fn update_links_says_an_edited_custom_material_went_with_a_renamed_linked_body() {
     for edited in [true, false] {
         let dir = folder(&format!("lost-custom-{edited}"));
-        let file = dir.join("src.sc");
+        let file = dir.join("src.wcad");
         let mut source = properties_part(&file, "Alloy", Some(3.0), [12, 34, 56]);
         let mut s = Session::default();
         run(&mut s, "component.insert_design", json!({"path": file}));
@@ -5141,7 +5141,7 @@ fn update_links_says_an_edited_custom_material_went_with_a_renamed_linked_body()
 fn update_links_keeps_references_off_the_body_that_took_a_deleted_bodys_number() {
     for deleted in [0, 1] {
         let dir = folder(&format!("renumbered-{deleted}"));
-        let src = dir.join("src.sc");
+        let src = dir.join("src.wcad");
         let mut source = Session::default();
         for i in 0..3 {
             run(&mut source, "solid.box", json!({"length": 10 + i, "width": 10, "height": 10, "corner": [i * 100, 0, 0], "operation": "new"}));

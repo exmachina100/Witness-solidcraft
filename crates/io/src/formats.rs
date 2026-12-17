@@ -269,7 +269,7 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
     OptionSpec {
         param: "format",
         label: "Format",
-        kind: OptionKind::Choice { choices: &[("container", "SolidCraft container"), ("json", "Plain JSON design")], default: 0 },
+        kind: OptionKind::Choice { choices: &[("container", "Witness CAD container"), ("json", "Plain JSON design")], default: 0 },
     },
     OptionSpec {
         param: "compression",
@@ -286,16 +286,25 @@ pub static DESIGN_SAVE_OPTIONS: &[OptionSpec] = &[
 pub static FORMATS: &[FormatSpec] = &[
     FormatSpec {
         id: "design",
-        label: "SolidCraft design",
-        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
+        label: "Witness CAD design",
+        extensions: &[
+            crate::DESIGN_EXTS[0],
+            crate::DESIGN_EXTS[1],
+            crate::DESIGN_EXTS[2],
+            crate::DESIGN_EXTS[3],
+            crate::DESIGN_EXTS[4],
+            crate::DESIGN_EXTS[5],
+            crate::DESIGN_EXTS[6],
+            "json",
+        ],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false }),
         export: None,
     },
     FormatSpec {
         id: "drawing",
-        label: "SolidCraft drawing",
-        extensions: &[crate::DRAWING_EXT],
+        label: "Witness CAD drawing",
+        extensions: &[crate::DRAWING_EXT, crate::LEGACY_DRAWING_EXT],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Drawing, options: &[], native_only: false }),
         export: None,
@@ -593,7 +602,7 @@ pub fn import_filters(native: bool) -> Vec<(&'static str, Vec<&'static str>)> {
     for f in importable(native) {
         let Some(import) = f.import.as_ref() else { continue };
         match import.target {
-            ImportTarget::Design => add("SolidCraft design (container or JSON)", f.extensions),
+            ImportTarget::Design => add("Witness CAD design (container or JSON)", f.extensions),
             ImportTarget::Drawing => add(f.label, f.extensions),
             ImportTarget::Brep if import.native_only => add("FreeCAD and Rhino", f.extensions),
             ImportTarget::Brep => add(f.label, f.extensions),
@@ -619,10 +628,10 @@ pub const DESIGN_SAVE_EXTS: [&str; 4] = [crate::SAVED_DESIGN_EXTS[0], crate::SAV
 pub fn design_type_label(ext: &str) -> &'static str {
     match ext.to_ascii_lowercase().as_str() {
         "json" => "Plain JSON design",
-        e if e == crate::PART_EXT => "SolidCraft Part",
-        e if e == crate::ASSEMBLY_EXT => "SolidCraft Assembly",
-        e if e == crate::DRAWING_EXT => "SolidCraft Drawing",
-        _ => "SolidCraft design",
+        e if crate::is_part_ext(e) => "Witness CAD Part",
+        e if crate::is_assembly_ext(e) => "Witness CAD Assembly",
+        e if crate::is_drawing_ext(e) => "Witness CAD Drawing",
+        _ => "Witness CAD design",
     }
 }
 
@@ -733,11 +742,11 @@ mod tests {
     #[test]
     fn design_save_filters_put_the_names_type_first() {
         let exts = |name| design_save_filters(name).into_iter().map(|(_, e)| e).collect::<Vec<_>>();
-        assert_eq!(exts("Plate.sc"), ["sc", "scprt", "scasm", "json"]);
-        assert_eq!(exts("Frame.SCASM"), ["scasm", "sc", "scprt", "json"]);
-        assert_eq!(exts("Plate.json"), ["json", "sc", "scprt", "scasm"]);
-        assert_eq!(exts("Plate"), ["sc", "scprt", "scasm", "json"]);
-        assert_eq!(design_save_filters("Plate.scprt")[0], ("SolidCraft Part", "scprt"));
+        assert_eq!(exts("Plate.wcad"), ["wcad", "wcadprt", "wcadasm", "json"]);
+        assert_eq!(exts("Frame.WCADASM"), ["wcadasm", "wcad", "wcadprt", "json"]);
+        assert_eq!(exts("Plate.json"), ["json", "wcad", "wcadprt", "wcadasm"]);
+        assert_eq!(exts("Plate"), ["wcad", "wcadprt", "wcadasm", "json"]);
+        assert_eq!(design_save_filters("Plate.wcadprt")[0], ("Witness CAD Part", "wcadprt"));
         assert_eq!(import_for_path("a.SCDWG").and_then(|f| f.import.as_ref()).map(|i| i.target), Some(ImportTarget::Drawing));
         assert!(open_extensions(true).contains(&"scdwg") && !import_extensions(true).contains(&"scdwg"));
     }
@@ -814,8 +823,8 @@ mod tests {
     fn import_filter_groups_hold_the_expected_extensions() {
         let native = import_filters(true);
         let find = |label: &str| native.iter().find(|(l, _)| *l == label).map(|(_, e)| e.clone()).unwrap_or_default();
-        assert_eq!(find("SolidCraft design (container or JSON)"), vec!["sc", "scprt", "scasm", "solidcraft", "json"]);
-        assert_eq!(find("SolidCraft drawing"), vec!["scdwg"]);
+        assert_eq!(find("Witness CAD design (container or JSON)"), vec!["wcad", "wcadprt", "wcadasm", "sc", "scprt", "scasm", "solidcraft", "json"]);
+        assert_eq!(find("Witness CAD drawing"), vec!["wcaddwg", "scdwg"]);
         assert_eq!(find("STEP"), vec!["step", "stp"]);
         assert_eq!(find("IGES"), vec!["igs", "iges"]);
         assert_eq!(find("FreeCAD and Rhino"), vec!["fcstd", "3dm"]);
@@ -844,7 +853,7 @@ mod tests {
         for e in ["step", "igs", "fcstd", "3dm", "kicad_pcb", "stl", "usdz", "ply"] {
             assert!(import.contains(&e), "{e} missing from {import:?}");
         }
-        for e in ["sc", "solidcraft", "json", "dxf", "svg"] {
+        for e in ["wcad", "sc", "solidcraft", "json", "dxf", "svg"] {
             assert!(!import.contains(&e), "{e} is not imported: {import:?}");
         }
         let foreign = [ImportTarget::Brep, ImportTarget::Kicad, ImportTarget::Mesh, ImportTarget::PointCloud];

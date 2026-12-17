@@ -641,7 +641,7 @@ mod tests {
         app.services.pick_open = Some(Box::new(move |groups| {
             assert_eq!(
                 crate::OpenFilter::every(groups),
-                ["sc", "scprt", "scasm", "solidcraft", "json"],
+                ["wcad", "wcadprt", "wcadasm", "sc", "scprt", "scasm", "solidcraft", "json"],
                 "a design of any release, or a plain JSON design"
             );
             let result = path.clone();
@@ -730,7 +730,7 @@ mod tests {
         let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-link-mode-ui-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (plate, unit) = (folder.join("plate.sc"), folder.join("unit.sc"));
+        let (plate, unit) = (folder.join("plate.wcad"), folder.join("unit.wcad"));
         let mut part = solidcraft_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": plate})).unwrap();
@@ -804,7 +804,7 @@ mod tests {
         let folder = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-keep-components-ui-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (plate, unit) = (folder.join("plate.sc"), folder.join("unit.sc"));
+        let (plate, unit) = (folder.join("plate.wcad"), folder.join("unit.wcad"));
         let mut part = solidcraft_engine_app::session();
         part.execute("solid.box", &json!({"length": 10, "width": 20, "height": 30})).unwrap();
         part.execute("file.save", &json!({"path": plate})).unwrap();
@@ -893,7 +893,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let file = h.dir.join("family.sc");
+        let file = h.dir.join("family.wcad");
         let mut source = Session::default();
         for (command, params) in [
             ("parameters.add", json!({"name": "L", "expression": "25 mm"})),
@@ -950,7 +950,7 @@ mod tests {
             }
         };
         assert_configurations(&mut h.app.session);
-        let assembly = h.dir.join("assembly.sc");
+        let assembly = h.dir.join("assembly.wcad");
         h.app.run("file.save", json!({"path": assembly})).unwrap();
         let mut reopened = Session::default();
         reopened.execute("doc.open", &json!({"path": assembly})).unwrap();
@@ -1043,15 +1043,15 @@ mod tests {
         let item = find(&app, component).unwrap();
         let chosen = folder.join("bracket").to_string_lossy().into_owned();
         app.services.pick_save = Some(Box::new(move |name, extensions| {
-            assert_eq!((name, extensions), ("Bracket.sc", &["sc"][..]));
+            assert_eq!((name, extensions), ("Bracket.wcad", &["wcad"][..]));
             let result = Some(chosen.clone());
             Box::pin(async move { result })
         }));
         context_menu::run_item(&mut app, &item, egui::Pos2::ZERO);
         assert!(app.file_picker_busy());
         crate::file_picker::tick(&mut app, &egui::Context::default());
-        assert!(folder.join("bracket.sc").is_file());
-        assert!(app.session.doc.links[&component].path.ends_with("bracket.sc"));
+        assert!(folder.join("bracket.wcad").is_file());
+        assert!(app.session.doc.links[&component].path.ends_with("bracket.wcad"));
         assert!(app.status.as_ref().is_some_and(|(s, _, error)| s.contains("its own design") && !error));
         assert!(find(&app, component).is_none(), "a linked component is not extracted again");
         assert!(menu(&app, Target::Component { id: component }).is_some());
@@ -1356,9 +1356,9 @@ mod tests {
         let links = app.session.execute("component.links", &json!({})).unwrap();
         assert_eq!(links["links"][0]["changed"], true, "it stays marked out of date");
         let base = folder.join("received").join("case.solidcraft").to_string_lossy().into_owned();
-        assert!(inside_design_folder(Some(&base), "part.sc") && inside_design_folder(Some(&base), "sub/../parts/a.sc"));
-        assert!(!inside_design_folder(Some(&base), "../housing.solidcraft") && !inside_design_folder(Some(&base), "parts/../../x.sc"));
-        assert!(!inside_design_folder(Some(&base), &outside.to_string_lossy()) && !inside_design_folder(None, "part.sc"));
+        assert!(inside_design_folder(Some(&base), "part.wcad") && inside_design_folder(Some(&base), "sub/../parts/a.wcad"));
+        assert!(!inside_design_folder(Some(&base), "../housing.solidcraft") && !inside_design_folder(Some(&base), "parts/../../x.wcad"));
+        assert!(!inside_design_folder(Some(&base), &outside.to_string_lossy()) && !inside_design_folder(None, "part.wcad"));
         // A design opened through a symlinked folder: its links, kept with symlinks resolved, are
         // still inside; one out of the real folder is still out.
         #[cfg(unix)]
@@ -1367,7 +1367,7 @@ mod tests {
             std::os::unix::fs::symlink(folder.join("received"), &alias).unwrap();
             let through = alias.join("case.solidcraft").to_string_lossy().into_owned();
             let real = folder.join("received").canonicalize().unwrap();
-            assert!(inside_design_folder(Some(&through), &real.join("part.sc").to_string_lossy()));
+            assert!(inside_design_folder(Some(&through), &real.join("part.wcad").to_string_lossy()));
             assert!(!inside_design_folder(Some(&through), &real.join("../housing.solidcraft").to_string_lossy()));
         }
         let _ = std::fs::remove_dir_all(folder);

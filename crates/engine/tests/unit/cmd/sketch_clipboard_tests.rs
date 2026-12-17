@@ -509,7 +509,7 @@ fn replace_sketch_with_keep_ids_keeps_point_ids_over_the_old_contents() {
 fn replace_sketch_takes_a_sketch_from_another_design_file() {
     let dir = std::env::temp_dir().join(format!("solidcraft-replace-sketch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Other.sc");
+    let path = dir.join("Other.wcad");
     let mut other = crate::session();
     run(&mut other, "parameters.change", json!({"name": "w", "expression": "1 in"}));
     run(&mut other, "sketch.create", json!({"plane": "XZ", "name": "Plate"}));

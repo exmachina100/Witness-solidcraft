@@ -36,7 +36,7 @@ fn saved_box_with_work_left(path: &str) -> Session {
 #[test]
 fn a_save_that_pins_names_leaves_the_design_clean_and_closable() {
     let dir = folder("direct");
-    let path = dir.join("saved.sc").to_string_lossy().to_string();
+    let path = dir.join("saved.wcad").to_string_lossy().to_string();
     let mut s = saved_box_with_work_left(&path);
     s.execute("file.save", &json!({})).unwrap();
     assert!(!s.doc.features[0].body_names.is_empty(), "the save pins the names");
@@ -50,7 +50,7 @@ fn a_save_that_pins_names_leaves_the_design_clean_and_closable() {
 #[test]
 fn a_save_on_a_copy_that_pins_names_is_taken_up_clean_and_closable() {
     let dir = folder("copy");
-    let path = dir.join("saved.sc").to_string_lossy().to_string();
+    let path = dir.join("saved.wcad").to_string_lossy().to_string();
     let mut s = saved_box_with_work_left(&path);
     // As the window saves: on a copy, taken up when it is written.
     let mut copy = s.scratch();

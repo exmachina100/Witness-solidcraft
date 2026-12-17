@@ -37,12 +37,12 @@ fn names(dir: &Path) -> Vec<String> {
 #[test]
 fn a_save_also_writes_each_format_asked_for_beside_the_design() {
     let dir = folder("each");
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     let design_path = design.to_string_lossy().into_owned();
     let mut s = plate();
     let plain = save(&mut s, "file.save_as", json!({"path": design_path}));
     assert!(plain.get("also_exported").is_none(), "{plain}");
-    assert_eq!(names(&dir), ["part.sc"]);
+    assert_eq!(names(&dir), ["part.wcad"]);
     for format in ["stl", "3mf", "step"] {
         let reply = save(&mut s, "file.save", json!({"also_export": [format]}));
         let sibling = dir.join(format!("part.{format}"));
@@ -58,9 +58,9 @@ fn a_save_also_writes_each_format_asked_for_beside_the_design() {
         }
         std::fs::remove_file(&exported).unwrap_or_else(|e| panic!("{e}"));
     }
-    assert_eq!(names(&dir), ["part.3mf", "part.sc", "part.sc.bak", "part.step", "part.stl"]);
+    assert_eq!(names(&dir), ["part.3mf", "part.wcad", "part.wcad.bak", "part.step", "part.stl"]);
     // All three at once, in a fixed order, through Save As to a new name.
-    let other = dir.join("other.sc");
+    let other = dir.join("other.wcad");
     let reply = save(&mut s, "file.save_as", json!({"path": other.to_string_lossy(), "also_export": ["STEP", "stl", "3mf", "stl"]}));
     let formats: Vec<&str> = reply["also_exported"].as_array().into_iter().flatten().filter_map(|e| e["format"].as_str()).collect();
     assert_eq!(formats, ["stl", "3mf", "step"], "{reply}");
@@ -77,13 +77,13 @@ fn a_save_also_writes_each_format_asked_for_beside_the_design() {
 fn a_design_with_a_very_long_name_is_exported_beside_it() {
     let dir = folder("long-name");
     let mut s = plate();
-    let design = dir.join(format!("{}.sc", "x".repeat(231)));
+    let design = dir.join(format!("{}.wcad", "x".repeat(231)));
     let reply = save(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "also_export": ["step"]}));
     let step = design.with_extension("step");
     assert_eq!(reply["also_exported"], json!([{"format": "step", "path": step.to_string_lossy()}]), "{reply}");
     assert!(step.is_file(), "{reply}");
     // `<name>.sc` fits, `<name>.step` does not.
-    let design = dir.join(format!("{}.sc", "y".repeat(252)));
+    let design = dir.join(format!("{}.wcad", "y".repeat(252)));
     let reply = save(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "also_export": ["step"]}));
     let error = reply["also_exported"][0]["error"].as_str().unwrap_or_default();
     assert!(error.contains("y.step is longer than a file system allows"), "{reply}");
@@ -97,7 +97,7 @@ fn a_design_with_a_very_long_name_is_exported_beside_it() {
 #[test]
 fn an_export_that_fails_does_not_fail_the_save() {
     let dir = folder("fails");
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     // A folder where the STL file would go.
     std::fs::create_dir(dir.join("part.stl")).unwrap_or_else(|e| panic!("{e}"));
     let mut s = plate();
@@ -112,7 +112,7 @@ fn an_export_that_fails_does_not_fail_the_save() {
     assert!(listed[1].get("error").is_none(), "{reply}");
     assert!(dir.join("part.step").is_file());
     assert!(dir.join("part.stl").is_dir(), "the folder is left as it was");
-    assert_eq!(names(&dir), ["part.sc", "part.step", "part.stl"]);
+    assert_eq!(names(&dir), ["part.wcad", "part.step", "part.stl"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -121,7 +121,7 @@ fn an_export_that_fails_does_not_fail_the_save() {
 #[test]
 fn each_export_replaces_the_file_atomically() {
     let dir = folder("atomic");
-    let design = dir.join("part.sc").to_string_lossy().into_owned();
+    let design = dir.join("part.wcad").to_string_lossy().into_owned();
     let step = dir.join("part.step");
     std::fs::write(&step, b"a good STEP file from before").unwrap_or_else(|e| panic!("{e}"));
     let mut s = plate();
@@ -131,12 +131,12 @@ fn each_export_replaces_the_file_atomically() {
     assert_eq!(failed.len(), 1);
     assert!(failed[0].error.is_some(), "{failed:?}");
     assert_eq!(std::fs::read(&step).unwrap_or_default(), b"a good STEP file from before");
-    assert_eq!(names(&dir), ["part.sc", "part.step"]);
+    assert_eq!(names(&dir), ["part.wcad", "part.step"]);
     let written = super::export_beside(&mut s, &design, &["step"], None);
     assert_eq!(written[0].error, None);
     let text = std::fs::read_to_string(&step).unwrap_or_default();
     assert!(text.starts_with("ISO-10303-21;") && text.trim_end().ends_with("END-ISO-10303-21;"), "{text}");
-    assert_eq!(names(&dir), ["part.sc", "part.step"]);
+    assert_eq!(names(&dir), ["part.wcad", "part.step"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -151,7 +151,7 @@ fn an_export_never_replaces_a_file_the_design_links() {
     let mut s = Session::default();
     save(&mut s, "file.insert_step", json!({"path": source.to_string_lossy()}));
     assert_eq!(s.doc.links.len(), 1);
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     let reply = save(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "also_export": ["stl", "step"]}));
     assert_eq!(std::fs::read(&source).unwrap_or_else(|e| panic!("{e}")), bytes, "{reply}");
     let error = reply["also_exported"][1]["error"].as_str().unwrap_or_default();
@@ -164,11 +164,11 @@ fn an_export_never_replaces_a_file_the_design_links() {
 #[test]
 fn a_design_with_no_bodies_writes_no_exports() {
     let dir = folder("empty");
-    let design = dir.join("empty.sc");
+    let design = dir.join("empty.wcad");
     let mut s = Session::default();
     let reply = save(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "also_export": ["stl", "3mf", "step"]}));
     assert_eq!(reply["also_exported"], json!([]), "{reply}");
-    assert_eq!(names(&dir), ["empty.sc"]);
+    assert_eq!(names(&dir), ["empty.wcad"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -176,15 +176,15 @@ fn a_design_with_no_bodies_writes_no_exports() {
 #[test]
 fn also_export_takes_only_stl_3mf_and_step() {
     let dir = folder("refused");
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     let mut s = plate();
     for bad in [json!(["obj"]), json!("stl"), json!([3])] {
         let e = s.execute("file.save_as", &json!({"path": design.to_string_lossy(), "also_export": bad})).unwrap_err().to_string();
         assert!(e.contains("also_export"), "{e}");
     }
     assert_eq!(names(&dir), Vec::<String>::new());
-    assert_eq!(super::sibling_path("/a/b/part.sc", "step"), Path::new("/a/b/part.step").to_string_lossy());
-    assert_eq!(super::sibling_path("/a/b/part.v2.sc", "stl"), Path::new("/a/b/part.v2.stl").to_string_lossy());
+    assert_eq!(super::sibling_path("/a/b/part.wcad", "step"), Path::new("/a/b/part.step").to_string_lossy());
+    assert_eq!(super::sibling_path("/a/b/part.v2.wcad", "stl"), Path::new("/a/b/part.v2.stl").to_string_lossy());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -193,14 +193,14 @@ fn also_export_takes_only_stl_3mf_and_step() {
 #[test]
 fn a_save_follows_the_designs_own_choice() {
     let dir = folder("per-design");
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     let design_path = design.to_string_lossy().into_owned();
     let mut s = plate();
     save(&mut s, "document.metadata.set", json!({"key": "also_export", "value": ["step", "stl"]}));
     let reply = save(&mut s, "file.save_as", json!({"path": design_path}));
     let formats: Vec<&str> = reply["also_exported"].as_array().into_iter().flatten().filter_map(|e| e["format"].as_str()).collect();
     assert_eq!(formats, ["stl", "step"], "{reply}");
-    assert_eq!(names(&dir), ["part.sc", "part.step", "part.stl"]);
+    assert_eq!(names(&dir), ["part.wcad", "part.step", "part.stl"]);
     // Reopened, the design still has it.
     let mut reopened = Session::default();
     save(&mut reopened, "doc.open", json!({"path": design_path}));

@@ -247,7 +247,7 @@ fn a_drawing_file_round_trips_through_both_forms_byte_for_byte() {
     assert_eq!(write_drawing_container(&read_drawing(&bytes).unwrap()).unwrap(), bytes, "save, open, save: the same bytes");
     let inside = parts(&bytes);
     assert_eq!(inside.keys().map(String::as_str).collect::<Vec<_>>(), ["container.json", "drawing.json"]);
-    assert_eq!(inside["container.json"], br#"{"content":"drawing","format":"solidcraft-container/1"}"#);
+    assert_eq!(inside["container.json"], br#"{"content":"drawing","format":"witness-cad-container/1"}"#);
     let json = d.to_json().unwrap();
     assert_eq!(inside["drawing.json"], json.as_bytes(), "the container holds the plain form's text");
     let again = read_drawing(json.as_bytes()).unwrap();
@@ -260,7 +260,7 @@ fn a_drawing_file_round_trips_through_both_forms_byte_for_byte() {
 fn file_kind_tells_designs_and_drawings_apart() {
     let doc = Document::new("Plate");
     let design = write_design_container(&doc).unwrap();
-    assert_eq!(parts(&design)["container.json"], br#"{"format":"solidcraft-container/1"}"#, "a design's container is as it was");
+    assert_eq!(parts(&design)["container.json"], br#"{"format":"witness-cad-container/1"}"#, "a design's container is as it was");
     let d = drawing();
     let cases = [
         (design, FileKind::Design),
@@ -281,11 +281,11 @@ fn file_kind_tells_designs_and_drawings_apart() {
 fn a_design_is_never_read_as_a_drawing_nor_a_drawing_as_a_design() {
     let d = drawing();
     for bytes in [write_drawing_container(&d).unwrap(), d.to_json().unwrap().into_bytes()] {
-        assert!(error(read_design(&bytes)).contains("is a SolidCraft drawing, not a design"));
+        assert!(error(read_design(&bytes)).contains("is a Witness CAD drawing, not a design"));
     }
     let doc = Document::new("Plate");
     for bytes in [write_design_container(&doc).unwrap(), write_design(&doc).unwrap()] {
-        assert!(error(read_drawing(&bytes)).contains("is a SolidCraft design, not a drawing"));
+        assert!(error(read_drawing(&bytes)).contains("is a Witness CAD design, not a drawing"));
     }
 }
 
@@ -325,18 +325,18 @@ fn a_drawing_container_refuses_what_it_cant_take() {
 fn drawing_files_open_from_disk_in_either_form() {
     // The browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
     assert!(crate::DRAWING_EXT.len() < 16 && crate::DRAWING_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::DRAWING_EXT);
-    for (path, drawing) in [("a.scdwg", true), ("A.SCDWG", true), ("a.sc", false), ("scdwg", false), ("a.dwg", false), ("a.scdwgt", false)] {
+    for (path, drawing) in [("a.wcaddwg", true), ("A.SCDWG", true), ("a.wcad", false), ("scdwg", false), ("a.dwg", false), ("a.wcaddwgt", false)] {
         assert_eq!(is_drawing_path(path), drawing, "{path}");
     }
     // Templates are saved as .scdwgt and read from that or a drawing file (.scdwg); plain JSON is not a container.
     assert!(crate::TEMPLATE_EXT.len() < 16 && crate::TEMPLATE_EXT.bytes().all(|b| b.is_ascii_alphanumeric()), "{}", crate::TEMPLATE_EXT);
-    for (path, template) in [("a.scdwgt", true), ("A.SCDWGT", true), ("a.scdwg", true), ("a.json", false), ("scdwgt", false), ("a.sc", false)] {
+    for (path, template) in [("a.wcaddwgt", true), ("A.SCDWGT", true), ("a.wcaddwg", true), ("a.json", false), ("scdwgt", false), ("a.wcad", false)] {
         assert_eq!(crate::is_template_path(path), template, "{path}");
     }
     let d = drawing();
     let dir = std::env::temp_dir().join(format!("solidcraft-drawing-files-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    for (name, bytes) in [("container.scdwg", write_drawing_container(&d).unwrap()), ("plain.scdwg", d.to_json().unwrap().into_bytes())] {
+    for (name, bytes) in [("container.wcaddwg", write_drawing_container(&d).unwrap()), ("plain.wcaddwg", d.to_json().unwrap().into_bytes())] {
         let path = dir.join(name);
         std::fs::File::create(&path).unwrap().write_all(&bytes).unwrap();
         assert_eq!(read_drawing_file(path.to_str().unwrap()).unwrap(), d, "{name}");
@@ -669,7 +669,7 @@ fn a_newer_builds_unreadable_drawing_is_kept_and_the_rest_opens() {
     assert_eq!(opened.drawings.len(), 1, "the drawing it can read");
     assert_eq!(opened.drawings[0].id, doc.drawings[0].id);
     let said = &opened.newer_file.as_ref().unwrap().not_understood;
-    assert!(said.iter().any(|what| what.contains("drawing `Details`") && what.contains("newer SolidCraft")), "{said:?}");
+    assert!(said.iter().any(|what| what.contains("drawing `Details`") && what.contains("newer Witness CAD")), "{said:?}");
     let resaved = parts(&write_design_container(&opened).unwrap());
     assert_eq!(resaved.get(&name), Some(&future), "the drawing's entry, as it came");
     assert_eq!(resaved.get(&blob), Some(&payload), "the part it names, as it came");

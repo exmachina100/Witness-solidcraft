@@ -57,10 +57,10 @@ fn a_remembered_file_is_restored_and_a_stranger_is_not() {
     let dir = scratch();
     let fake = Fake::default();
     let store = Store::new(dir.0.clone(), &fake);
-    assert!(store.remember(Path::new("/Users/a/Designs/bracket.sc")));
-    assert!(store.file(Path::new("/Users/a/Designs/bracket.sc")).is_file(), "kept as one file of raw bytes");
-    assert!(store.restore(Path::new("/Users/a/Designs/bracket.sc")));
-    assert!(!store.restore(Path::new("/Users/a/Designs/other.sc")), "no bookmark for it or its folders");
+    assert!(store.remember(Path::new("/Users/a/Designs/bracket.wcad")));
+    assert!(store.file(Path::new("/Users/a/Designs/bracket.wcad")).is_file(), "kept as one file of raw bytes");
+    assert!(store.restore(Path::new("/Users/a/Designs/bracket.wcad")));
+    assert!(!store.restore(Path::new("/Users/a/Designs/other.wcad")), "no bookmark for it or its folders");
 }
 
 #[test]
@@ -69,9 +69,9 @@ fn a_folder_bookmark_covers_the_files_inside_it() {
     let fake = Fake::default();
     let store = Store::new(dir.0.clone(), &fake);
     store.remember(Path::new("/Users/a/Designs"));
-    assert!(store.restore(Path::new("/Users/a/Designs/arm/link.sc")));
-    assert!(store.restore(Path::new("/Users/a/Designs/base.sc")), "the folder's access is already on");
-    assert!(!store.restore(Path::new("/Users/a/Other/base.sc")));
+    assert!(store.restore(Path::new("/Users/a/Designs/arm/link.wcad")));
+    assert!(store.restore(Path::new("/Users/a/Designs/base.wcad")), "the folder's access is already on");
+    assert!(!store.restore(Path::new("/Users/a/Other/base.wcad")));
 }
 
 #[test]
@@ -79,10 +79,10 @@ fn a_moved_file_does_not_grant_its_old_path() {
     let dir = scratch();
     let fake = Fake::default();
     let store = Store::new(dir.0.clone(), &fake);
-    store.remember(Path::new("/Users/a/old.sc"));
-    fake.moved.lock().unwrap().insert("/Users/a/old.sc".into(), "/Users/a/new.sc".into());
-    assert!(!store.restore(Path::new("/Users/a/old.sc")));
-    assert!(store.restore(Path::new("/Users/a/new.sc")), "its access, started on the way, holds the new place");
+    store.remember(Path::new("/Users/a/old.wcad"));
+    fake.moved.lock().unwrap().insert("/Users/a/old.wcad".into(), "/Users/a/new.wcad".into());
+    assert!(!store.restore(Path::new("/Users/a/old.wcad")));
+    assert!(store.restore(Path::new("/Users/a/new.wcad")), "its access, started on the way, holds the new place");
 }
 
 #[test]
@@ -90,7 +90,7 @@ fn a_stale_bookmark_is_made_again_and_one_that_does_not_resolve_is_kept() {
     let dir = scratch();
     let fake = Fake::default();
     let store = Store::new(dir.0.clone(), &fake);
-    let path = Path::new("/Volumes/usb/part.sc");
+    let path = Path::new("/Volumes/usb/part.wcad");
     store.remember(path);
     fake.unreachable.lock().unwrap().push(path.into());
     assert!(!store.restore(path));
@@ -106,7 +106,7 @@ fn a_stale_bookmark_is_made_again_and_one_that_does_not_resolve_is_kept() {
 fn forgetting_stops_the_access_and_drops_the_bookmark() {
     let dir = scratch();
     let fake = Fake::default();
-    let path = Path::new("/Users/a/gone.sc");
+    let path = Path::new("/Users/a/gone.wcad");
     {
         let store = Store::new(dir.0.clone(), &fake);
         store.remember(path);
@@ -115,8 +115,8 @@ fn forgetting_stops_the_access_and_drops_the_bookmark() {
         assert_eq!(fake.stopped.load(Ordering::SeqCst), 1);
         assert!(!store.file(path).exists());
         assert!(!store.restore(path));
-        store.remember(Path::new("/Users/a/kept.sc"));
-        assert!(store.restore(Path::new("/Users/a/kept.sc")));
+        store.remember(Path::new("/Users/a/kept.wcad"));
+        assert!(store.restore(Path::new("/Users/a/kept.wcad")));
     }
     assert_eq!(fake.stopped.load(Ordering::SeqCst), 2, "the rest stops with the store");
 }

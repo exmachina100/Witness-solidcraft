@@ -590,7 +590,7 @@ fn repeated_snapshot_input_is_refused_before_loading_or_replacing_files() {
     let out = dir.0.join("keep.png");
     std::fs::write(&out, b"existing picture").unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_solidcraft-cli"))
-        .args(["snapshot", "--in", "missing-first.sc", "--in", "missing-second.sc", "--out"])
+        .args(["snapshot", "--in", "missing-first.wcad", "--in", "missing-second.wcad", "--out"])
         .arg(&out)
         .output()
         .unwrap();

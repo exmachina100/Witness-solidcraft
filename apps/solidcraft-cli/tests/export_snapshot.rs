@@ -29,7 +29,7 @@ impl Scratch {
             {"command": "solid.fillet", "params": {"edges": [[10, 0, 10]], "radius": "r"}},
         ]});
         std::fs::write(&script, commands.to_string()).unwrap();
-        let saved = self.0.join("block.sc");
+        let saved = self.0.join("block.wcad");
         let out = cli().arg("run").arg(&script).arg("--quiet").arg("--save").arg(&saved).output().unwrap();
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         saved
@@ -118,10 +118,10 @@ fn export_snapshot_refuses_what_it_cannot_write() {
     let o = export(&design, &out, &["--param", "r=50 mm"]);
     assert!(String::from_utf8_lossy(&o.stderr).contains("Fillet1"), "{}", String::from_utf8_lossy(&o.stderr));
     // A second file is named, not left out without a word.
-    let o = export(&design, &out, &["second.sc"]);
+    let o = export(&design, &out, &["second.wcad"]);
     let stderr = String::from_utf8_lossy(&o.stderr);
     assert_eq!(o.status.code(), Some(1), "{stderr}");
-    assert!(stderr.contains("export-snapshot takes one design, and `second.sc` is a second one"), "{stderr}");
+    assert!(stderr.contains("export-snapshot takes one design, and `second.wcad` is a second one"), "{stderr}");
     assert!(!out.exists());
     let o = cli().arg("export-snapshot").arg(&design).output().unwrap();
     assert_eq!(o.status.code(), Some(1), "--out is required");

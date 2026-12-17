@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::component_link::ComponentRef;
 
-/// Move a component's history to a part file (`.scprt`) and link the component to it, as
+/// Move a component's history to a part file (`.wcadprt`) and link the component to it, as
 /// `component.extract` does. One undo step; the file written stays.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -15,7 +15,7 @@ use super::component_link::ComponentRef;
 pub struct SavePartParams {
     /// The component, by id or name.
     pub component: ComponentRef,
-    /// The part file to write (default: the component's name with `.scprt`, in the design's folder).
+    /// The part file to write (default: the component's name with `.wcadprt`, in the design's folder).
     #[serde(default)]
     pub path: Option<String>,
 }
@@ -56,7 +56,7 @@ pub struct KeptComponent {
 pub struct SplitAllResult {
     pub parts: Vec<SplitPart>,
     pub kept: Vec<KeptComponent>,
-    /// The `.scasm` file to save this design as (`file.save_as`).
+    /// The `.wcadasm` file to save this design as (`file.save_as`).
     pub assembly: String,
     /// Joints to check, each after its component's name.
     pub warnings: Vec<String>,

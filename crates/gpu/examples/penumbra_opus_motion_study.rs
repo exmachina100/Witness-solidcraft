@@ -72,7 +72,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = std::env::args_os().collect();
     let regression = args.get(5).is_some_and(|s| s == "--regression");
     if !(args.len() == 5 || args.len() == 6 && regression) {
-        return Err("usage: motion MOTION.sc MASTER.json POSES.json NEW_OUT".into());
+        return Err("usage: motion MOTION.wcad MASTER.json POSES.json NEW_OUT".into());
     }
     let path = Path::new(&args[1]);
     let bytes = fs::read(path)?;

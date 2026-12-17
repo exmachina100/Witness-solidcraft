@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_viewport::surface::OpaqueSurface;
     let argv: Vec<_> = std::env::args_os().collect();
     if argv.len() != 5 {
-        return Err("usage: light DESIGN.sc ATLAS_DIR NEW_OUT all|quick".into());
+        return Err("usage: light DESIGN.wcad ATLAS_DIR NEW_OUT all|quick".into());
     }
     let bytes = fs::read(&argv[1])?;
     if bytes.len() > 64 * 1024 * 1024 {

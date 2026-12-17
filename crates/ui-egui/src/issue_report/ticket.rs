@@ -182,7 +182,7 @@ pub fn system(app: &SolveApp, ctx: Option<&egui::Context>) -> (serde_json::Map<S
     if !gpu.is_empty() {
         f.insert("gpu".into(), json!(gpu));
     }
-    let mut s = format!("SolidCraft {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
+    let mut s = format!("Witness CAD {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
     if !gpu.is_empty() {
         s.push_str(&format!(", {gpu}"));
     }
@@ -331,11 +331,11 @@ fn design_name(app: &SolveApp) -> String {
         .path
         .as_deref()
         .and_then(|p| std::path::Path::new(p).file_name().map(|n| n.to_string_lossy().into_owned()))
-        .filter(|n| n.ends_with(".sc"))
+        .filter(|n| n.ends_with(".wcad"))
         .unwrap_or_else(|| {
             let n: String =
                 app.session.doc.name.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).take(80).collect();
-            format!("{}.sc", if n.trim().is_empty() { "design" } else { n.trim() })
+            format!("{}.wcad", if n.trim().is_empty() { "design" } else { n.trim() })
         })
 }
 
@@ -471,8 +471,8 @@ fn design_for(app: &SolveApp, crash: Option<&Value>) -> DesignChoice {
         let base = report.get("base").and_then(|b| b.get("file")).and_then(Value::as_str);
         let name = base
             .and_then(|f| f.rsplit(['/', '\\']).next())
-            .filter(|n| n.ends_with(".sc"))
-            .map_or_else(|| "crashed-session.sc".to_string(), |n| super::limited(n, 120));
+            .filter(|n| n.ends_with(".wcad"))
+            .map_or_else(|| "crashed-session.wcad".to_string(), |n| super::limited(n, 120));
         return (Some((name, bytes)), Some("report.design_from_crash"), Some("the crashed session's design, from the crash report"));
     }
     let blank = app.session.path.is_none() && app.session.doc.features.is_empty();
@@ -485,7 +485,7 @@ fn design_for(app: &SolveApp, crash: Option<&Value>) -> DesignChoice {
             && let Ok((doc, _)) = solidcraft_engine::recovery::load(dir, &entry.id)
         {
             let name: String = entry.name.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).take(80).collect();
-            let name = format!("{}.sc", if name.trim().is_empty() { "recovered" } else { name.trim() });
+            let name = format!("{}.wcad", if name.trim().is_empty() { "recovered" } else { name.trim() });
             // A container, as the design's own file is: it carries binary data a JSON design can't.
             if let Ok(bytes) = solidcraft_engine::io::write_design_container_as_is(&doc) {
                 return (
@@ -1050,7 +1050,7 @@ fn after_send(app: &mut SolveApp, ui: &mut Ui, id: u64, phase: Phase) -> bool {
                 crate::scenario::publish_target("report:copy_details", r.rect);
                 if r.clicked() {
                     ui.ctx().copy_text(format!(
-                        "SolidCraft {} ({}): could not send a problem report to {}: {why}",
+                        "Witness CAD {} ({}): could not send a problem report to {}: {why}",
                         crate::help::VERSION,
                         crate::help::commit(),
                         api::server()

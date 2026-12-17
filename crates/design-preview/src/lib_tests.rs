@@ -21,7 +21,7 @@ struct Design(PathBuf);
 
 impl Design {
     fn new(test: &str, parts: &[(&str, &[u8])]) -> Self {
-        let path = std::env::temp_dir().join(format!("solidcraft-design-preview-{test}-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-design-preview-{test}-{}.wcad", std::process::id()));
         let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
         for (name, bytes) in parts {
             zip.start_file(*name, SimpleFileOptions::default()).unwrap();
@@ -89,12 +89,12 @@ fn other_files_and_containers_are_misses() {
     let no_container = Design::new("no-container", &[("cache/thumbnail.png", &picture_bytes)]);
     assert_eq!(picture(&no_container.0), None);
     // A plain JSON design (or any other file) is not a container.
-    let path = std::env::temp_dir().join(format!("solidcraft-design-preview-json-{}.sc", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-design-preview-json-{}.wcad", std::process::id()));
     std::fs::write(&path, DOCUMENT).unwrap();
     assert_eq!(picture(&path), None);
     assert_eq!(model(&path), None);
     let _ = std::fs::remove_file(&path);
-    assert_eq!(picture(Path::new("/nonexistent/solidcraft/design.sc")), None);
+    assert_eq!(picture(Path::new("/nonexistent/solidcraft/design.wcad")), None);
 }
 
 #[test]

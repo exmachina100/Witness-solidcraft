@@ -4683,7 +4683,7 @@ fn reordering_a_later_linked_subassembly_earlier_keeps_body_names_and_pattern_co
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let save_part = |name: &str| {
-        let path = dir.join(format!("{name}.sc"));
+        let path = dir.join(format!("{name}.wcad"));
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": 10, "width": 10, "height": 10, "body_name": "Bolt"}));
         run(&mut part, "file.save", json!({"path": path.to_string_lossy()}));
@@ -5083,7 +5083,7 @@ fn package_without_history_keeps_each_body_as_brep_or_mesh_and_the_assembly() {
     let dir = std::env::temp_dir().join(format!("solidcraft-flatten-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("flat.sc");
+    let path = dir.join("flat.wcad");
     let mut copy = out.session;
     run(&mut copy, "file.save_as", json!({"path": path, "cache": false}));
     let mut back = Session::default();
@@ -5296,7 +5296,7 @@ fn each_action_computes_only_the_features_it_changes() {
         assert_eq!(step(&mut s, id, params.clone()), 0, "{id} {params}");
     }
     // (g) Saved with its model and opened again: nothing is evaluated.
-    let path = std::env::temp_dir().join(format!("solidcraft-each-action-{}.sc", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-each-action-{}.wcad", std::process::id()));
     run(&mut s, "file.save", json!({"path": path}));
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": path}));
@@ -5836,7 +5836,7 @@ fn inspecting_a_linked_designs_feature_leaves_out_its_records() {
     let dir = std::env::temp_dir().join(format!("solidcraft-inspect-link-records-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Bracket.sc");
+    let path = dir.join("Bracket.wcad");
     let mut part = Session::default();
     run(&mut part, "solid.box", json!({"length": 40, "width": 20, "height": 10, "body_name": "Plate"}));
     run(&mut part, "solid.cylinder", json!({"radius": 4, "height": 30, "body_name": "Pin"}));

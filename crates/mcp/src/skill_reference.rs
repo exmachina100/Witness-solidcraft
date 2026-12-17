@@ -10,45 +10,45 @@ struct Skill {
 // Exact names only: these are embedded documents, never filesystem paths to open.
 const SKILLS: &[Skill] = &[
     Skill {
-        name: "solidcraft-checking",
+        name: "witness-cad-checking",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/SKILL.md"))),
-            ("reference/check-loop.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/check-loop.md"))),
-            ("reference/porting.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-checking/reference/porting.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/SKILL.md"))),
+            ("reference/check-loop.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/check-loop.md"))),
+            ("reference/porting.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-checking/reference/porting.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-editing",
-        files: &[("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-editing/SKILL.md")))],
+        name: "witness-cad-editing",
+        files: &[("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-editing/SKILL.md")))],
     },
     Skill {
-        name: "solidcraft-mechanisms",
+        name: "witness-cad-mechanisms",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/SKILL.md"))),
-            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-mechanisms/reference.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/SKILL.md"))),
+            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-mechanisms/reference.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-modeling",
+        name: "witness-cad-modeling",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/SKILL.md"))),
-            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-modeling/reference.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/SKILL.md"))),
+            ("reference.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-modeling/reference.md"))),
         ],
     },
     Skill {
-        name: "solidcraft-reporting",
+        name: "witness-cad-reporting",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/SKILL.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/SKILL.md"))),
             (
                 "reference/report-template.md",
-                include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-reporting/reference/report-template.md")),
+                include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-reporting/reference/report-template.md")),
             ),
         ],
     },
     Skill {
-        name: "solidcraft-sheetmetal",
+        name: "witness-cad-sheetmetal",
         files: &[
-            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/solidcraft-sheetmetal/SKILL.md"))),
+            ("SKILL.md", include_str!(concat!(env!("OUT_DIR"), "/package-inputs/skills/witness-cad-sheetmetal/SKILL.md"))),
             ("reference.md", solidcraft_engine::doc::develop::SHEETMETAL_REFERENCE),
         ],
     },

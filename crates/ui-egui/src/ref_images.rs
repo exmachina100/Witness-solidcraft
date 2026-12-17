@@ -825,7 +825,7 @@ mod codec_tests {
         let dir = std::env::temp_dir().join(format!("sc_ref_images_25030_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part_path = dir.join("Battery.sc");
+        let part_path = dir.join("Battery.wcad");
 
         let mut png = std::io::Cursor::new(Vec::new());
         image::DynamicImage::new_rgba8(4, 8).write_to(&mut png, image::ImageFormat::Png).unwrap();

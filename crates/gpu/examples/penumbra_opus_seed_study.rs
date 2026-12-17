@@ -105,7 +105,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_kernel_api::Vec3;
     let a: Vec<_> = std::env::args_os().collect();
     if a.len() < 5 || a.len() > 6 {
-        return Err("usage: penumbra_opus_opaque_atlas SUBSET.sc PROVENANCE.json REPO_ROOT NEW_OUT [--inventory|--detail|--timed]".into());
+        return Err("usage: penumbra_opus_opaque_atlas SUBSET.wcad PROVENANCE.json REPO_ROOT NEW_OUT [--inventory|--detail|--timed]".into());
     }
     let bytes = fs::read(&a[1])?;
     assert!(bytes.len() < (1 << 20));

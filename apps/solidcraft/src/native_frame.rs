@@ -891,7 +891,7 @@ impl HasDisplayHandle for ChildSurfaceTarget {
 
 /// Null-terminated UTF-16 class name for the borderless OpenGL child surface window.
 fn gl_surface_class() -> Vec<u16> {
-    "SolidCraftGlSurface\0".encode_utf16().collect()
+    "WitnessCADGlSurface\0".encode_utf16().collect()
 }
 
 unsafe extern "system" fn gl_surface_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
@@ -1038,7 +1038,7 @@ impl GlChildSurfaceHost {
             )
         };
         let Some(hwnd) = NonZeroIsize::new(child as isize) else {
-            log::warn!("SolidCraft window: failed to create OpenGL child surface window");
+            log::warn!("Witness CAD window: failed to create OpenGL child surface window");
             if viewport_id == egui::ViewportId::ROOT {
                 self.root_hosted.store(false, Ordering::Release);
             }

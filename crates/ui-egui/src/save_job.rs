@@ -1063,7 +1063,7 @@ mod tests {
         let writes = browser_writes(&mut h.app);
         h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
         let original = h.app.session.doc.to_json();
-        for path in ["/x/part.sc", "/upload/part.sc", "/opfs/folder/part.sc", "/disk/unknown/part.sc"] {
+        for path in ["/x/part.wcad", "/upload/part.wcad", "/opfs/folder/part.wcad", "/disk/unknown/part.wcad"] {
             assert!(super::start(&mut h.app, "file.save_as", json!({"path":path})));
             let (sent_path, _, done) = writes.borrow_mut().pop().unwrap();
             assert_eq!(sent_path, path);
@@ -1075,7 +1075,7 @@ mod tests {
             assert!(h.app.home.recent.is_empty());
             assert!(h.app.status.as_ref().is_some_and(|(_, _, error)| *error));
         }
-        let allowed = h.dir.join("part.sc");
+        let allowed = h.dir.join("part.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path":allowed})));
         let (_, _, done) = writes.borrow_mut().pop().unwrap();
         done.send(Ok(())).unwrap();
@@ -1097,7 +1097,7 @@ mod tests {
         let writes = browser_writes(&mut h.app);
         h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
         let uid = h.app.session.uid;
-        let path = h.dir.join("Host.sc");
+        let path = h.dir.join("Host.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path":path})));
         assert!(h.app.session.is_dirty());
         assert!(h.app.session.path.is_none() && !path.exists());
@@ -1118,7 +1118,7 @@ mod tests {
 
     /// A design file named like an English engine sentence, which German must not rewrite.
     #[cfg(unix)]
-    const STITCH_FILE: &str = "Stitch result `A` remains open (boundary edges: 2).sc";
+    const STITCH_FILE: &str = "Stitch result `A` remains open (boundary edges: 2).wcad";
 
     #[cfg(unix)]
     fn said(app: &crate::SolveApp) -> String {
@@ -1219,7 +1219,7 @@ mod tests {
         let writes = browser_writes(&mut h.app);
         h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
         let uid = h.app.session.uid;
-        let path = h.dir.join("Host.sc");
+        let path = h.dir.join("Host.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path":path})));
         h.app.run("solid.sphere", json!({"diameter":5})).unwrap();
         assert!(super::protects_host_recovery(&h.app, &h.app.session));
@@ -1242,7 +1242,7 @@ mod tests {
     fn a_form_started_during_a_browser_save_keeps_its_recovery_copy() {
         let mut h = crate::scenario::Harness::new();
         let writes = browser_writes(&mut h.app);
-        let path = h.dir.join("Host.sc");
+        let path = h.dir.join("Host.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path":path})));
         assert!(!super::protects_host_recovery(&h.app, &h.app.session));
         h.app.run("form.prototype.create", json!({"primitive":"box"})).unwrap();
@@ -1261,8 +1261,8 @@ mod tests {
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         h.frames(2);
         let writes = browser_writes(&mut h.app);
-        let with_preview = h.dir.join("With meshes.sc");
-        let without_preview = h.dir.join("Plain.sc");
+        let with_preview = h.dir.join("With meshes.wcad");
+        let without_preview = h.dir.join("Plain.wcad");
         for (params, expected) in [(json!({"path": with_preview}), true), (json!({"path": without_preview, "preview": false}), false)] {
             assert!(super::start(&mut h.app, "file.save_as", params));
             let (_, bytes, done) = writes.borrow_mut().pop().unwrap();
@@ -1279,7 +1279,7 @@ mod tests {
             let mut h = crate::scenario::Harness::new();
             let writes = browser_writes(&mut h.app);
             h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
-            let path = h.dir.join("Host.sc");
+            let path = h.dir.join("Host.wcad");
             let destination = path.to_string_lossy().into_owned();
             h.app.services.pick_save = Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(destination.clone())))));
             crate::documents::close(&mut h.app, 0, false);
@@ -1300,7 +1300,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         let writes = browser_writes(&mut h.app);
         h.app.run("solid.box", json!({"length":10,"width":10,"height":10})).unwrap();
-        let path = h.dir.join("Host.sc");
+        let path = h.dir.join("Host.wcad");
         let save = json!({"command":"  FILE.SAVE_AS  ","params":{"path":path}});
         for (method, params) in [("engine.batch", json!({"commands":[save.clone()]})), ("engine.script", json!([save.clone()]))] {
             let (request, reply) = crate::control::ControlRequest::new(method, params);
@@ -1376,8 +1376,8 @@ mod tests {
             let bytes = std::fs::read(&path).unwrap();
             bytes.windows(b"cache/preview.bin".len()).any(|entry| entry == b"cache/preview.bin")
         };
-        assert!(saved(&mut h, "With meshes.sc", json!({})));
-        assert!(!saved(&mut h, "Plain.sc", json!({"preview": false})));
+        assert!(saved(&mut h, "With meshes.wcad", json!({})));
+        assert!(!saved(&mut h, "Plain.wcad", json!({"preview": false})));
     }
 
     /// #19988: the window's saves compress the saved model as "Saved model compression" says, a
@@ -1405,18 +1405,18 @@ mod tests {
             assert!(h.app.dialog.is_none(), "a save asks nothing");
             std::fs::metadata(&path).unwrap().len()
         };
-        let fastest = saved(&mut h, "Part a.sc", Compression::Fastest, json!({}));
-        let balanced = saved(&mut h, "Part b.sc", Compression::Balanced, json!({}));
-        let smallest = saved(&mut h, "Part c.sc", Compression::Smallest, json!({}));
+        let fastest = saved(&mut h, "Part a.wcad", Compression::Fastest, json!({}));
+        let balanced = saved(&mut h, "Part b.wcad", Compression::Balanced, json!({}));
+        let smallest = saved(&mut h, "Part c.wcad", Compression::Smallest, json!({}));
         assert!(fastest > balanced && balanced >= smallest, "{fastest} {balanced} {smallest}");
-        let asked = saved(&mut h, "Part d.sc", Compression::Smallest, json!({"cache_level": 1}));
+        let asked = saved(&mut h, "Part d.wcad", Compression::Smallest, json!({"cache_level": 1}));
         assert!(asked > balanced, "the save's own level wins: {asked} against {balanced}");
         // A design with a level of its own keeps it whatever the preference says, and a save
         // that names a level still wins.
         h.app.run("document.metadata.set", json!({"key": "cache_level", "value": 1})).unwrap();
-        let own = saved(&mut h, "Part e.sc", Compression::Smallest, json!({}));
+        let own = saved(&mut h, "Part e.wcad", Compression::Smallest, json!({}));
         assert!(own > balanced, "the design's own level, not the preference: {own} against {balanced}");
-        let over = saved(&mut h, "Part f.sc", Compression::Fastest, json!({"cache_level": 9}));
+        let over = saved(&mut h, "Part f.wcad", Compression::Fastest, json!({"cache_level": 9}));
         assert!(over < own, "the save's own level wins over the design's: {over} against {own}");
     }
 
@@ -1475,7 +1475,7 @@ mod tests {
     #[test]
     fn closing_a_design_waits_for_the_save_workers_overwrite_prompt() {
         let mut h = crate::scenario::Harness::new();
-        let path = h.dir.join("Part.sc");
+        let path = h.dir.join("Part.wcad");
         h.app.run("file.save_as", json!({"path": path})).unwrap();
         h.app.run("solid.box", json!({"length": 1, "width": 1, "height": 1})).unwrap();
         std::fs::write(&path, b"other writer").unwrap();
@@ -1543,9 +1543,9 @@ mod tests {
     fn an_unsigned_save_of_a_signed_design_says_the_earlier_signature_does_not_cover_it() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        h.app.session.path = Some("/work/Signed.sc".into());
+        h.app.session.path = Some("/work/Signed.wcad".into());
         h.app.session.provenance_chain = Some(solidcraft_engine::io::ProvenanceChain { records: vec![vec![1, 2, 3]], truncated: false });
-        h.app.finish_command("file.save", &Ok(json!({"path": "/work/Signed.sc"})));
+        h.app.finish_command("file.save", &Ok(json!({"path": "/work/Signed.wcad"})));
         let (text, _, error) = h.app.status.as_ref().expect("the save says where it went");
         assert!(text.contains("earlier signature") && text.contains("does not cover"), "{text}");
         assert!(!error);
@@ -1606,7 +1606,7 @@ mod tests {
         assert!(!path.exists() && h.app.session.is_dirty(), "nothing written, nothing lost");
         let (text, _, error) = h.app.status.clone().unwrap();
         assert!(error && text.contains("plugin files"), "{text}");
-        assert!(h.app.status_save_sc, "the toast offers Save as .sc");
+        assert!(h.app.status_save_sc, "the toast offers Save as .wcad");
         h.frame();
         // Any other message takes the offer away.
         h.app.set_status("Saved", false);
@@ -1616,28 +1616,28 @@ mod tests {
     #[test]
     fn display_user_path_preserves_native_paths_and_strips_browser_virtual_mounts() {
         for native in [
-            r"D:\Downloads\Flute key.sc",
-            r"C:\Users\name\My Folder\part.sc",
-            r"\\server\share\My Part.sc",
-            "/home/user/My Designs/part.sc",
-            "/Users/alice/Downloads/Flute key.sc",
-            "/tmp/solidcraft/Bracket.sc",
+            r"D:\Downloads\Flute key.wcad",
+            r"C:\Users\name\My Folder\part.wcad",
+            r"\\server\share\My Part.wcad",
+            "/home/user/My Designs/part.wcad",
+            "/Users/alice/Downloads/Flute key.wcad",
+            "/tmp/solidcraft/Bracket.wcad",
             "part.step",
         ] {
             assert_eq!(crate::display_user_path(native), native, "{native}");
         }
-        assert_eq!(crate::display_user_path("/disk/1a2191f9b73-1f28c3be09888/Flute key.sc"), "Flute key.sc");
-        assert_eq!(crate::display_user_path("/disk/abc123/Sub Folder/Flute key.sc"), "Sub Folder/Flute key.sc");
-        assert_eq!(crate::display_user_path("/opfs/Flute key.sc"), "Flute key.sc");
-        assert_eq!(crate::display_user_path("/opfs/Sub Folder/Flute key.sc"), "Sub Folder/Flute key.sc");
+        assert_eq!(crate::display_user_path("/disk/1a2191f9b73-1f28c3be09888/Flute key.wcad"), "Flute key.wcad");
+        assert_eq!(crate::display_user_path("/disk/abc123/Sub Folder/Flute key.wcad"), "Sub Folder/Flute key.wcad");
+        assert_eq!(crate::display_user_path("/opfs/Flute key.wcad"), "Flute key.wcad");
+        assert_eq!(crate::display_user_path("/opfs/Sub Folder/Flute key.wcad"), "Sub Folder/Flute key.wcad");
         assert_eq!(crate::display_user_path("/downloads/Bracket.step"), "Bracket.step");
         assert_eq!(crate::display_user_path("/upload/Bracket.step"), "Bracket.step");
         for malformed in [
             "/disk/",
             "/disk/id",
             "/disk/id/",
-            "/disk//Flute key.sc",
-            "/disk/id//Flute key.sc",
+            "/disk//Flute key.wcad",
+            "/disk/id//Flute key.wcad",
             "/disk/design.solidcraft",
             "/opfs/",
             "/downloads/",
@@ -1655,21 +1655,21 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         let writes = browser_writes(&mut h.app);
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let disk_path = "/disk/1a2191f9b73-1f28c3be09888/Flute key.sc";
+        let disk_path = "/disk/1a2191f9b73-1f28c3be09888/Flute key.wcad";
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": disk_path})));
         let (sent_path, _, done) = writes.borrow_mut().pop().unwrap();
         assert_eq!(sent_path, disk_path);
         done.send(Ok(())).unwrap();
         super::tick(&mut h.app, false);
         assert_eq!(h.app.session.path.as_deref(), Some(disk_path));
-        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.sc", false)));
+        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.wcad", false)));
 
         // Browser OPFS save also strips its internal prefix.
-        assert!(super::start(&mut h.app, "file.save_as", json!({"path": "/opfs/Flute key.sc"})));
+        assert!(super::start(&mut h.app, "file.save_as", json!({"path": "/opfs/Flute key.wcad"})));
         let (_, _, done) = writes.borrow_mut().pop().unwrap();
         done.send(Ok(())).unwrap();
         super::tick(&mut h.app, false);
-        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.sc", false)));
+        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.wcad", false)));
 
         // Background-tab completion and dirty-during-save notices strip `/disk/<id>/` too.
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": disk_path})));
@@ -1677,7 +1677,7 @@ mod tests {
         let (_, _, done) = writes.borrow_mut().pop().unwrap();
         done.send(Ok(())).unwrap();
         super::tick(&mut h.app, false);
-        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.sc", false)));
+        assert_eq!(h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)), Some(("Saved Flute key.wcad", false)));
 
         h.app.run("solid.box", json!({"length": 5, "width": 5, "height": 5})).unwrap();
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": disk_path})));
@@ -1687,12 +1687,12 @@ mod tests {
         super::tick(&mut h.app, false);
         assert_eq!(
             h.app.status.as_ref().map(|(text, _, error)| (text.as_str(), *error)),
-            Some(("Saved Flute key.sc. Newer changes are still unsaved.", false))
+            Some(("Saved Flute key.wcad. Newer changes are still unsaved.", false))
         );
 
         // Native desktop paths (Windows drive letters & spaces, Unix paths) remain unchanged.
         let mut native = crate::scenario::Harness::new();
-        for path in [r"D:\Downloads\Flute key.sc", "/home/user/My Designs/Flute key.sc"] {
+        for path in [r"D:\Downloads\Flute key.wcad", "/home/user/My Designs/Flute key.wcad"] {
             native.app.session.path = Some(path.into());
             native.app.finish_command("file.save", &Ok(json!({"path": path})));
             let expected = format!("Saved {path}");
@@ -1713,7 +1713,7 @@ mod tests {
         h.app.services.pick_save = Some(Box::new(|_, _| panic!("save_all must not open a Save As picker")));
 
         // Tab 0: saved, then modified.
-        let path_a = h.dir.join("tab_a.sc");
+        let path_a = h.dir.join("tab_a.wcad");
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         h.app.run("file.save_as", json!({"path": path_a.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 4})).unwrap();
@@ -1721,7 +1721,7 @@ mod tests {
 
         // Tab 1: saved, then modified.
         crate::documents::new_tab(&mut h.app);
-        let path_b = h.dir.join("tab_b.sc");
+        let path_b = h.dir.join("tab_b.wcad");
         h.app.run("solid.box", json!({"length": 20, "width": 10, "height": 5})).unwrap();
         h.app.run("file.save_as", json!({"path": path_b.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 6})).unwrap();
@@ -1729,7 +1729,7 @@ mod tests {
 
         // Tab 2: saved, then modified; switch back to Tab 1 so both active and background tabs are dirty.
         crate::documents::new_tab(&mut h.app);
-        let path_c = h.dir.join("tab_c.sc");
+        let path_c = h.dir.join("tab_c.wcad");
         h.app.run("solid.box", json!({"length": 30, "width": 10, "height": 5})).unwrap();
         h.app.run("file.save_as", json!({"path": path_c.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 8})).unwrap();
@@ -1761,14 +1761,14 @@ mod tests {
         h.app.services.pick_save = Some(Box::new(|_, _| panic!("save_all must not open a Save As picker")));
 
         // Tab 0: dirty + writable path (should save).
-        let path_ok = h.dir.join("writable.sc");
+        let path_ok = h.dir.join("writable.wcad");
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         h.app.run("file.save_as", json!({"path": path_ok.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 4})).unwrap();
 
         // Tab 1: clean saved tab (ignored silently, not rewritten or skipped).
         crate::documents::new_tab(&mut h.app);
-        let path_clean = h.dir.join("clean.sc");
+        let path_clean = h.dir.join("clean.wcad");
         h.app.run("solid.box", json!({"length": 12, "width": 12, "height": 12})).unwrap();
         h.app.run("file.save_as", json!({"path": path_clean.to_string_lossy()})).unwrap();
         let clean_bytes_before = std::fs::read(&path_clean).unwrap();
@@ -1780,7 +1780,7 @@ mod tests {
 
         // Tab 3: dirty read-only tab (skipped cleanly, file untouched, stays dirty).
         crate::documents::new_tab(&mut h.app);
-        let path_ro = h.dir.join("readonly.sc");
+        let path_ro = h.dir.join("readonly.wcad");
         h.app.run("solid.box", json!({"length": 6, "width": 6, "height": 6})).unwrap();
         h.app.run("file.save_as", json!({"path": path_ro.to_string_lossy()})).unwrap();
         let ro_bytes_before = std::fs::read(&path_ro).unwrap();
@@ -1789,7 +1789,7 @@ mod tests {
 
         // Tab 4: dirty tab whose file changed on disk (skipped cleanly, no silent overwrite, no modal prompt).
         crate::documents::new_tab(&mut h.app);
-        let path_conflict = h.dir.join("conflict.sc");
+        let path_conflict = h.dir.join("conflict.wcad");
         h.app.run("solid.box", json!({"length": 15, "width": 15, "height": 15})).unwrap();
         h.app.run("file.save_as", json!({"path": path_conflict.to_string_lossy()})).unwrap();
         let mut external = solidcraft_engine::Session::default();
@@ -1831,7 +1831,7 @@ mod tests {
     fn save_all_programmatic_command_and_browser_host_work_across_tabs() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let path_a = h.dir.join("prog_a.sc");
+        let path_a = h.dir.join("prog_a.wcad");
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
         h.app.run("file.save_as", json!({"path": path_a.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter": 4})).unwrap();
@@ -1857,7 +1857,7 @@ mod tests {
         bh.app.home.open = false;
         let writes = browser_writes(&mut bh.app);
         bh.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let host_a = bh.dir.join("host_a.sc");
+        let host_a = bh.dir.join("host_a.wcad");
         assert!(super::start(&mut bh.app, "file.save_as", json!({"path": host_a.to_string_lossy()})));
         let (_, _, done) = writes.borrow_mut().pop().unwrap();
         done.send(Ok(())).unwrap();
@@ -1878,9 +1878,9 @@ mod tests {
 
     /// An assembly whose links are one past the link graph limit, opened in the window.
     fn open_over_limit_assembly(h: &mut crate::scenario::Harness) {
-        let source = h.dir.join("assembly.sc");
+        let source = h.dir.join("assembly.wcad");
         let mut assembly = solidcraft_engine::doc::Document::new("Assembly");
-        let missing = solidcraft_engine::doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() };
+        let missing = solidcraft_engine::doc::DesignLink { path: "Missing.wcad".into(), feature: 1, ..Default::default() };
         assembly.links = (1..=65_537).map(|id| (id, missing.clone())).collect();
         std::fs::write(&source, solidcraft_engine::io::write_design(&assembly).unwrap()).unwrap();
         h.app.run("doc.open", json!({"path": source.to_string_lossy()})).unwrap();
@@ -1893,7 +1893,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         open_over_limit_assembly(&mut h);
-        let copy = h.dir.join("copy.sc");
+        let copy = h.dir.join("copy.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": copy.to_string_lossy()})), "Save As runs on a worker");
         super::tick(&mut h.app, true);
         assert!(copy.exists() && !h.app.session.is_dirty());
@@ -1901,7 +1901,7 @@ mod tests {
         assert!(!error, "{text}");
         assert_eq!(
             text,
-            "Design links: The link check for copy.sc reached its limit. No cycle was found in the links checked. You can continue using the design."
+            "Design links: The link check for copy.wcad reached its limit. No cycle was found in the links checked. You can continue using the design."
         );
     }
 
@@ -1915,11 +1915,11 @@ mod tests {
         h.app.run("solid.box", json!({"length": 20, "width": 10, "height": 5, "corner": [0, 0, 0], "body_name": "Block"})).unwrap();
         h.app.run("body.print_face", json!({"body": "Block", "point": [20, 5, 2.5]})).unwrap();
         assert!(!h.app.preferences.keep_print_faces);
-        let copy = h.dir.join("copy.sc");
+        let copy = h.dir.join("copy.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": copy.to_string_lossy()})));
         super::tick(&mut h.app, true);
         let (text, _, error) = h.app.status.clone().unwrap_or_default();
-        assert!(text.starts_with("Design links: The link check for copy.sc reached its limit.") && !error, "{text}");
+        assert!(text.starts_with("Design links: The link check for copy.wcad reached its limit.") && !error, "{text}");
         let log: Vec<(&str, bool)> = h.app.messages.iter().map(|m| (m.text.as_str(), m.error)).collect();
         assert!(log.iter().any(|(m, error)| m.contains("print faces of Block") && !error), "{log:?}");
     }
@@ -1933,19 +1933,19 @@ mod tests {
         h.app.home.open = false;
         h.app.preferences.language = "de".into();
         open_over_limit_assembly(&mut h);
-        let copy = h.dir.join("copy.sc");
+        let copy = h.dir.join("copy.wcad");
         assert!(super::start(&mut h.app, "file.save_as", json!({"path": copy.to_string_lossy()})));
         super::tick(&mut h.app, true);
         let (text, _, error) = h.app.status.clone().unwrap_or_default();
         assert!(!error, "{text}");
-        assert!(text.starts_with("Konstruktionsverknüpfungen: Die Verknüpfungsprüfung für copy.sc "), "{text}");
+        assert!(text.starts_with("Konstruktionsverknüpfungen: Die Verknüpfungsprüfung für copy.wcad "), "{text}");
     }
 
     /// Another save warning beside the link notice is still shown, as an error.
     #[test]
     fn another_save_warning_beside_the_link_notice_stays_an_error() {
         let mut h = crate::scenario::Harness::new();
-        let links = "The link check for copy.sc reached its limit.";
+        let links = "The link check for copy.wcad reached its limit.";
         h.app.status = None;
         super::show_warning(&mut h.app, &Ok(json!({"warnings": [links], "link_warning": links})));
         assert!(h.app.status.is_none(), "{:?}", h.app.status);
@@ -1959,7 +1959,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let path_a = h.dir.join("DesignA.sc");
+        let path_a = h.dir.join("DesignA.wcad");
         h.app.run("file.save_as", json!({"path": path_a.to_string_lossy()})).unwrap();
         let uid_a = h.app.session.uid;
         let doc_id_a = h.app.session.document_id.clone();
@@ -1970,7 +1970,7 @@ mod tests {
         crate::documents::new_tab(&mut h.app);
         h.app.run("solid.sphere", json!({"diameter": 8})).unwrap();
         let uid_b = h.app.session.uid;
-        let path_b = h.dir.join("DesignB.sc");
+        let path_b = h.dir.join("DesignB.wcad");
         let (tx, rx) = std::sync::mpsc::channel();
         let mut copy_b = h.app.session.scratch();
         let result = copy_b.execute("file.save_as", &json!({"path": path_b.to_string_lossy()}));
@@ -2065,7 +2065,7 @@ mod tests {
         let file = |folder: &str| {
             let dir = h.dir.join(folder);
             std::fs::create_dir_all(&dir).unwrap();
-            dir.join("Plate.sc")
+            dir.join("Plate.wcad")
         };
         let (first, worker_file, here_file) = (file("first"), file("worker"), file("here"));
         // The design gets its name and a file; each save below writes it again to another file.
@@ -2094,7 +2094,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 10})).unwrap();
-        let bad = h.dir.join("missing").join("Plate.sc");
+        let bad = h.dir.join("missing").join("Plate.wcad");
         let here = agent_save(&mut h, "file.save", json!({"path": bad}), false);
         let here_left = left_by_save(&h, &here, &bad);
         h.app.status = None;
@@ -2118,7 +2118,7 @@ mod tests {
         crate::documents::new_tab(&mut h.app);
         crate::documents::switch(&mut h.app, 0);
         let uid = h.app.session.uid;
-        let (first, second) = (h.dir.join("First.sc"), h.dir.join("Second.sc"));
+        let (first, second) = (h.dir.join("First.wcad"), h.dir.join("Second.wcad"));
         let (tx, rx) = std::sync::mpsc::channel();
         h.app.control_rx = Some(rx);
         let save = |command: &str, path: &std::path::Path| {
@@ -2176,7 +2176,7 @@ mod tests {
             for (label, off_thread) in [("window thread", false), ("save worker", true), ("window thread", false), ("save worker", true)] {
                 let dir = h.dir.join(format!("round-{round}-{}", files.len()));
                 std::fs::create_dir_all(&dir).unwrap();
-                let path = dir.join("robot.sc");
+                let path = dir.join("robot.wcad");
                 h.app.apply_off_thread = off_thread.then_some(std::time::Duration::ZERO);
                 let (request, reply) =
                     crate::control::ControlRequest::new("engine.execute", json!({"command": "file.save", "params": {"path": path}}));

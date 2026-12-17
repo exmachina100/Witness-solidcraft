@@ -1,9 +1,9 @@
 ---
-name: solidcraft-sheetmetal
-description: Use when building or changing a sheet metal part in SolidCraft through its MCP server (flange, segments, hem, fold, unfold, flat pattern, DXF, bend table), or when a request describes bends in words.
+name: witness-cad-sheetmetal
+description: Use when building or changing a sheet metal part in Witness CAD through its MCP server (flange, segments, hem, fold, unfold, flat pattern, DXF, bend table), or when a request describes bends in words.
 ---
 
-# SolidCraft sheet metal
+# Witness CAD sheet metal
 
 ## Overview
 A sheet metal part is a flat sheet plus bends: base first, then flanges. Work the numbers first (rule, flat size, stock, angles, heights, segments), build in `batch` calls, then check with `measure`, `sheet.flat_pattern`, `sheet.export_bend_table`. Contract, bend arithmetic, recipes: `reference.md`.
@@ -11,7 +11,7 @@ A sheet metal part is a flat sheet plus bends: base first, then flanges. Work th
 `segments` needs `feat/sheet-flange-segments`.
 
 ## Before the first call
-1. `skill_reference {"skill":"solidcraft-sheetmetal"}`; elsewhere read `reference.md`.
+1. `skill_reference {"skill":"witness-cad-sheetmetal"}`; elsewhere read `reference.md`.
 2. `inspect_design {"measure":false,"sketches":false}`; with timeline features, ask before `file.new`/`doc.open`.
 3. `sheet.rules` gives thickness, K-factor, radius, reliefs, gap. A flange takes none of them; `sheet.manage_rules` first if none fits.
 4. Plan flat size, bend fractions, volume (flat area × thickness), stock.

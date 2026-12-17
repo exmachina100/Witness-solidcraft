@@ -27,28 +27,28 @@ fn the_schemas_take_what_the_handlers_read() {
     takes(
         input_schema_for::<WhereUsedParams>(),
         &[
-            (json!({"path": "a.sc", "root": "work"}), true),
-            (json!({"path": "a.sc", "root": "work", "max_depth": 1}), true),
-            (json!({"path": "a.sc", "root": "work", "max_depth": 256}), true),
-            (json!({"path": "a.sc", "root": "work", "max_depth": null}), true),
-            (json!({"path": "a.sc", "root": "work", "max_depth": 0}), false),
-            (json!({"path": "a.sc", "root": "work", "max_depth": 257}), false),
-            (json!({"path": "a.sc", "root": "work", "max_depth": "2"}), false),
-            (json!({"path": "a.sc"}), false),
+            (json!({"path": "a.wcad", "root": "work"}), true),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": 1}), true),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": 256}), true),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": null}), true),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": 0}), false),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": 257}), false),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": "2"}), false),
+            (json!({"path": "a.wcad"}), false),
             (json!({"root": "work"}), false),
             (json!({"path": "", "root": "work"}), false),
-            (json!({"path": "a.sc", "root": "work", "dry_run": true}), false),
+            (json!({"path": "a.wcad", "root": "work", "dry_run": true}), false),
         ],
     );
     takes(
         input_schema_for::<PropagateParams>(),
         &[
-            (json!({"path": "a.sc", "root": "work"}), true),
-            (json!({"path": "a.sc", "root": "work", "dry_run": false, "max_depth": 3}), true),
-            (json!({"path": "a.sc", "root": "work", "dry_run": "no"}), false),
-            (json!({"path": "a.sc", "root": "work", "max_depth": 0}), false),
+            (json!({"path": "a.wcad", "root": "work"}), true),
+            (json!({"path": "a.wcad", "root": "work", "dry_run": false, "max_depth": 3}), true),
+            (json!({"path": "a.wcad", "root": "work", "dry_run": "no"}), false),
+            (json!({"path": "a.wcad", "root": "work", "max_depth": 0}), false),
             (json!({"root": "work"}), false),
-            (json!({"path": "a.sc", "root": "work", "recursive": true}), false),
+            (json!({"path": "a.wcad", "root": "work", "recursive": true}), false),
         ],
     );
 }
@@ -56,11 +56,11 @@ fn the_schemas_take_what_the_handlers_read() {
 #[test]
 fn the_check_names_what_is_wrong_with_a_key() {
     let issues = |id: &str, p: Value| crate::schema::issues(id, &p).into_iter().map(|i| i.message).collect::<Vec<_>>();
-    assert!(issues("inspect.where_used", json!({"path": "a.sc", "root": "work"})).is_empty());
+    assert!(issues("inspect.where_used", json!({"path": "a.wcad", "root": "work"})).is_empty());
     assert!(!issues("inspect.where_used", json!({"root": "work"})).is_empty());
-    assert!(!issues("inspect.where_used", json!({"path": "a.sc", "root": "work", "max_depth": "deep"})).is_empty());
-    assert!(!issues("assembly.propagate", json!({"path": "a.sc", "root": "work", "dry_run": "no"})).is_empty());
-    assert!(!issues("assembly.propagate", json!({"path": "a.sc", "root": "work", "recursive": true})).is_empty());
+    assert!(!issues("inspect.where_used", json!({"path": "a.wcad", "root": "work", "max_depth": "deep"})).is_empty());
+    assert!(!issues("assembly.propagate", json!({"path": "a.wcad", "root": "work", "dry_run": "no"})).is_empty());
+    assert!(!issues("assembly.propagate", json!({"path": "a.wcad", "root": "work", "recursive": true})).is_empty());
 }
 
 fn run(s: &mut Session, id: &str, p: Value) -> Value {
@@ -86,7 +86,7 @@ fn replies_match_the_output_schema() {
     let root: PathBuf = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-where-used-schema-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let (child, sub, master) = (root.join("child.sc"), root.join("sub.sc"), root.join("master.sc"));
+    let (child, sub, master) = (root.join("child.wcad"), root.join("sub.wcad"), root.join("master.wcad"));
     save_box(&child, 30.0);
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     run(&mut s, "component.insert_design", json!({"path": child}));
@@ -94,7 +94,7 @@ fn replies_match_the_output_schema() {
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     run(&mut s, "component.insert_design", json!({"path": sub}));
     run(&mut s, "file.save", json!({"path": master}));
-    std::fs::write(root.join("broken.sc"), b"not a design").unwrap();
+    std::fs::write(root.join("broken.wcad"), b"not a design").unwrap();
 
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     let found = run(&mut s, "inspect.where_used", json!({"path": child, "root": root}));

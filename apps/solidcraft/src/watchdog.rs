@@ -442,7 +442,7 @@ pub fn run(
                 return None;
             }
             Err(e) => {
-                solidcraft_engine::note!("SolidCraft: could not start again after a crash: {e}");
+                solidcraft_engine::note!("Witness CAD: could not start again after a crash: {e}");
                 return Some(1);
             }
         };
@@ -458,7 +458,7 @@ pub fn run(
                     log::warn!("watchdog: could not start the app: {e}; running unwatched");
                     return None;
                 }
-                solidcraft_engine::note!("SolidCraft: could not start again after a crash: {e}");
+                solidcraft_engine::note!("Witness CAD: could not start again after a crash: {e}");
                 return Some(1);
             }
         };
@@ -488,7 +488,7 @@ pub fn run(
         match after_crash(ran, restart.as_ref(), crashes) {
             Some(again) => {
                 solidcraft_engine::note!(
-                    "SolidCraft: crashed ({why}); starting again{}{}",
+                    "Witness CAD: crashed ({why}); starting again{}{}",
                     if again.restore { " into the open designs" } else { " normally" },
                     if again.software { " on the software renderer" } else { "" }
                 );
@@ -496,7 +496,7 @@ pub fn run(
             }
             None => {
                 solidcraft_engine::note!(
-                    "SolidCraft: crashed ({why}) {} times within {} minutes; not starting again",
+                    "Witness CAD: crashed ({why}) {} times within {} minutes; not starting again",
                     MAX_CRASHES + 1,
                     WINDOW_SECS / 60
                 );
@@ -591,7 +591,7 @@ pub fn helper() -> ! {
     let (Ok(exe), Ok(token)) = (std::env::current_exe(), Token::create(Some(&again))) else { std::process::exit(0) };
     if let Err(e) = command(&exe, &watch.args, &token, Some(&again)).spawn() {
         token.remove();
-        solidcraft_engine::note!("SolidCraft: could not start again after a crash: {e}");
+        solidcraft_engine::note!("Witness CAD: could not start again after a crash: {e}");
     }
     std::process::exit(0)
 }
@@ -640,17 +640,17 @@ pub fn note(restart: &Restart, behind: Option<usize>, dead: Option<&solidcraft_e
     let mut note = if restart.restore {
         match dead {
             Some(d) if d.complete && d.changes_since_copy == 0 && behind == Some(0) => {
-                format!("SolidCraft restarted after {what}; nothing was lost.")
+                format!("Witness CAD restarted after {what}; nothing was lost.")
             }
             Some(d) if d.complete && d.changes_since_copy > 0 => format!(
-                "SolidCraft restarted after {what}. Your designs are back as last copied; the last {} before the crash may not be in them.",
+                "Witness CAD restarted after {what}. Your designs are back as last copied; the last {} before the crash may not be in them.",
                 if d.changes_since_copy == 1 { "change".to_string() } else { format!("{} changes", d.changes_since_copy) }
             ),
-            _ => format!("SolidCraft restarted after {what}. Your designs are back as last copied, which may miss the last changes."),
+            _ => format!("Witness CAD restarted after {what}. Your designs are back as last copied, which may miss the last changes."),
         }
     } else {
         format!(
-            "SolidCraft crashed {} times within {} minutes, so this start doesn't reopen your designs by itself: their unsaved changes are offered for recovery.",
+            "Witness CAD crashed {} times within {} minutes, so this start doesn't reopen your designs by itself: their unsaved changes are offered for recovery.",
             restart.crashed.len(),
             WINDOW_SECS / 60
         )
@@ -725,14 +725,14 @@ mod tests {
             ("crash", _) => std::process::abort(),
             ("crash_with_edit", None) => {
                 let recovery = dir.join("recovery");
-                let saved = dir.join("bracket.sc");
+                let saved = dir.join("bracket.wcad");
                 let mut session = solidcraft_engine_app::session();
                 session.execute("solid.box", &serde_json::json!({"length": 10, "width": 10, "height": 10})).unwrap();
                 session.execute("file.save", &serde_json::json!({"path": saved})).unwrap();
                 session.execute("solid.box", &serde_json::json!({"length": 5, "width": 5, "height": 30})).unwrap();
                 let mut saver = solidcraft_engine::recovery::Autosaver::new(&recovery, std::time::Duration::ZERO).unwrap();
                 saver.save(&session).unwrap();
-                let other = dir.join("other.sc");
+                let other = dir.join("other.wcad");
                 solidcraft_engine_app::session().execute("file.save", &serde_json::json!({"path": other})).unwrap();
                 let files = vec![saved.to_string_lossy().into_owned(), other.to_string_lossy().into_owned()];
                 solidcraft_engine::recovery::record_open_designs(
@@ -790,7 +790,7 @@ mod tests {
         assert_eq!(log[1], "start restore=Some((true, false, 1))", "{log:?}");
         // The saved file with unsaved changes comes back as its copy (two boxes), not as saved;
         // the file with nothing unsaved is opened as it is.
-        assert_eq!(log[2], r#"reopen ["other.sc"] recovered [2] behind Some(0)"#, "{log:?}");
+        assert_eq!(log[2], r#"reopen ["other.wcad"] recovered [2] behind Some(0)"#, "{log:?}");
     }
 
     #[test]
@@ -904,7 +904,7 @@ mod tests {
     fn only_launches_that_open_the_app_are_watched() {
         let a = |s: &[&str]| s.iter().map(OsString::from).collect::<Vec<_>>();
         assert!(wanted(&a(&[]), None, false));
-        assert!(wanted(&a(&["part.sc"]), None, false));
+        assert!(wanted(&a(&["part.wcad"]), None, false));
         assert!(!wanted(&a(&["--version"]), None, false));
         assert!(!wanted(&a(&[WATCH_ARG]), Some("1"), false));
         assert!(!wanted(&a(&["--control", "4000"]), None, false));
@@ -940,12 +940,12 @@ mod tests {
     fn a_reopen_knows_what_its_record_lacks() {
         let dir = std::env::temp_dir().join(format!("solidcraft-watchdog-reopen-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let here = dir.join("here.sc");
+        let here = dir.join("here.wcad");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(&here, b"x").unwrap();
         let all = Run { pid: std::process::id(), from: 0, to: u64::MAX };
         assert_eq!(files_to_reopen(&dir, &[all], &[]), Reopen { files: vec![], behind: None, recorded: false });
-        let files = vec![here.to_string_lossy().into_owned(), dir.join("moved.sc").to_string_lossy().into_owned()];
+        let files = vec![here.to_string_lossy().into_owned(), dir.join("moved.wcad").to_string_lossy().into_owned()];
         solidcraft_engine::recovery::record_open_designs(&dir, &solidcraft_engine::recovery::OpenDesigns { files, ..Default::default() }).unwrap();
         let reopen = files_to_reopen(&dir, &[all], &[]);
         assert_eq!(reopen, Reopen { files: vec![here.to_string_lossy().into_owned()], behind: None, recorded: true });
@@ -959,7 +959,7 @@ mod tests {
         let run = Run { pid: 1, from: 1, to: 2 };
         let restart = Restart { crashed: vec![run], restore: true, software: false, graphics: Some(true) };
         let nothing = solidcraft_engine::crash::DeadSession { complete: true, ..Default::default() };
-        assert_eq!(note(&restart, Some(0), Some(&nothing)), "SolidCraft restarted after a graphics driver crash; nothing was lost.");
+        assert_eq!(note(&restart, Some(0), Some(&nothing)), "Witness CAD restarted after a graphics driver crash; nothing was lost.");
         // A copy behind (another tab's still being written), or no record: not "nothing".
         assert!(note(&restart, Some(1), Some(&nothing)).contains("may miss the last changes"));
         assert!(note(&restart, None, Some(&nothing)).contains("may miss the last changes"));
@@ -968,7 +968,7 @@ mod tests {
         assert!(note(&restart, Some(0), None).contains("may miss the last changes"));
         let software = Restart { software: true, graphics: None, ..restart.clone() };
         let text = note(&software, Some(0), Some(&nothing));
-        assert!(text.starts_with("SolidCraft restarted after a crash; nothing was lost."), "{text}");
+        assert!(text.starts_with("Witness CAD restarted after a crash; nothing was lost."), "{text}");
         assert!(text.contains("software rendering"), "{text}");
         let offer = Restart { restore: false, crashed: vec![run; 3], ..restart };
         assert!(note(&offer, None, None).contains("crashed 3 times within 10 minutes"));
@@ -976,9 +976,9 @@ mod tests {
 
     #[test]
     fn the_macos_helper_gets_what_it_watches() {
-        let watch = Watch { pid: 3, from: 4, args: vec!["a.sc".into()], ..Default::default() };
+        let watch = Watch { pid: 3, from: 4, args: vec!["a.wcad".into()], ..Default::default() };
         let back: Watch = serde_json::from_str(&serde_json::to_string(&watch).unwrap()).unwrap();
-        assert_eq!((back.pid, back.from, back.args), (3, 4, vec![OsString::from("a.sc")]));
+        assert_eq!((back.pid, back.from, back.args), (3, 4, vec![OsString::from("a.wcad")]));
         let _ = WATCH_ENV;
     }
 }

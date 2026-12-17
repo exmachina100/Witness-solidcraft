@@ -9,7 +9,7 @@
 //!   the SolidCraft version. Every digest is lowercase hex.
 //! - **Where:** a PDF carries it as an XMP packet (ISO 16684-1) in the catalog's `Metadata` stream
 //!   and as Info dictionary entries; an SVG in its `<metadata>`; a STEP file as extra
-//!   `FILE_DESCRIPTION` strings (ISO 10303-21 allows a list), each `solidcraft:<key>=<value>`. A
+//!   `FILE_DESCRIPTION` strings (ISO 10303-21 allows a list), each `witness-cad:<key>=<value>`. A
 //!   PNG carries only the visible line. All of them are read back by [`read`].
 //! - **What it is not:** a signature of the export. Anyone can edit the stamp; a check compares
 //!   the stamped fingerprint with the design's own, and the design's signature says who signed
@@ -18,7 +18,7 @@
 use std::fmt::Write as _;
 
 /// The XML namespace of the stamp's elements: a name only, never fetched.
-pub const NAMESPACE: &str = "urn:solidcraft:export-stamp:1";
+pub const NAMESPACE: &str = "urn:witness-cad:export-stamp:1";
 /// How many hex digits of a digest the visible line shows.
 pub const SHORT: usize = 12;
 /// The longest design name or signer the stamp keeps, in characters.
@@ -185,7 +185,7 @@ impl ExportStamp {
         out.push_str(&step[..close]);
         for (key, value) in self.entries() {
             out.push(',');
-            out.push_str(&p21_string(&format!("solidcraft:{key}={value}")));
+            out.push_str(&p21_string(&format!("witness-cad:{key}={value}")));
         }
         out.push_str(&step[close..]);
         Ok(out)
@@ -203,7 +203,7 @@ fn clip(text: &str) -> String {
 }
 
 fn info_key(key: &str) -> String {
-    let mut out = String::from("SolidCraft");
+    let mut out = String::from("WitnessCAD");
     for word in key.split('-') {
         let mut chars = word.chars();
         if let Some(first) = chars.next() {
@@ -415,7 +415,7 @@ fn from_step(list: &[String]) -> Option<ExportStamp> {
     let mut stamp = ExportStamp::default();
     for entry in list {
         let decoded = p21_decode(entry);
-        if let Some((key, value)) = decoded.strip_prefix("solidcraft:").and_then(|rest| rest.split_once('='))
+        if let Some((key, value)) = ["witness-cad:", "solidcraft:"].iter().find_map(|own| decoded.strip_prefix(own)).and_then(|rest| rest.split_once('='))
             && KEYS.contains(&key)
         {
             stamp.set(key, value.to_owned());
@@ -506,7 +506,7 @@ mod tests {
         let mut s = stamp();
         s.design = "Geh\u{e4}use \u{1F527}".into();
         let stamped = s.into_step(step).unwrap();
-        assert!(stamped.contains("FILE_DESCRIPTION(('It''s a part','solidcraft:design=Geh\\X2\\00E4\\X0\\use \\X4\\0001F527\\X0\\'"), "{stamped}");
+        assert!(stamped.contains("FILE_DESCRIPTION(('It''s a part','witness-cad:design=Geh\\X2\\00E4\\X0\\use \\X4\\0001F527\\X0\\'"), "{stamped}");
         assert!(stamped.ends_with("),'2;1');\nFILE_NAME('a.step');\nENDSEC;\n"));
         assert!(stamped.is_ascii());
         assert_eq!(read(stamped.as_bytes()), Some((StampedKind::Step, Some(s))));
@@ -560,7 +560,7 @@ mod tests {
     #[test]
     fn info_keys_are_names() {
         let info = stamp().info();
-        assert!(info.iter().any(|(key, value)| key == "SolidCraftDesignHash" && value == &stamp().design_hash));
-        assert!(info.iter().any(|(key, _)| key == "SolidCraftSignerFingerprint"));
+        assert!(info.iter().any(|(key, value)| key == "WitnessCADDesignHash" && value == &stamp().design_hash));
+        assert!(info.iter().any(|(key, _)| key == "WitnessCADSignerFingerprint"));
     }
 }

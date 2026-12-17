@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_viewport::surface::OpaqueSurface;
     let argv: Vec<_> = std::env::args_os().collect();
     if argv.len() != 5 {
-        return Err("usage: sequence DESIGN.sc FLUX_AND_BUDGET_ROOT NEW_OUT all".into());
+        return Err("usage: sequence DESIGN.wcad FLUX_AND_BUDGET_ROOT NEW_OUT all".into());
     }
     let bytes = fs::read(&argv[1])?;
     if bytes.len() > 64 * 1024 * 1024 {

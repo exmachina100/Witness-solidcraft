@@ -1,16 +1,16 @@
 ---
-name: solidcraft-plugins
-description: Use when authoring, packaging or testing a SolidCraft command plugin or importer, including its manifest, permissions and execution budgets.
+name: witness-cad-plugins
+description: Use when authoring, packaging or testing a Witness CAD command plugin or importer, including its manifest, permissions and execution budgets.
 ---
 
-# Author a SolidCraft plugin
+# Author a Witness CAD plugin
 
 Read [Writing a plugin](../../docs/book/src/dev/plugins.md) for the tested Rust walkthrough,
 [Plugins](../../docs/plugins.md) for packaging and importers, and
 [the runtime reference](../../docs/plugin-runtime.md) for approval, permissions and limits.
 Use the current [WIT](../../crates/craft-plugin/wit/plugin.wit) and generated command schemas
 from `solidcraft-cli commands` or `engine.describe`. Keep plugin algorithms and packages outside
-the SolidCraft host repository. More: `reference/`.
+the Witness CAD host repository. More: `reference/`.
 
 ## Rust quickstart
 

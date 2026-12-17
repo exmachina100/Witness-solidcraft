@@ -2959,7 +2959,7 @@ fn an_opened_step_file_is_an_unchanged_import_until_it_changes() {
     assert!(!s.unchanged_import(), "a new feature is a change");
 
     let mut s = open();
-    let saved = p.with_extension("sc");
+    let saved = p.with_extension("wcad");
     run(&mut s, "file.save_as", json!({"path": saved.to_string_lossy()}));
     assert!(!s.is_dirty() && !s.unchanged_import(), "saved, it is a design like any other");
     let mut again = Session::default();
@@ -3086,7 +3086,7 @@ fn step_insert_matrix_translation_follows_its_parameters() {
     assert_eq!(x(&d)[..3], [25.0, 2.0, 0.0]);
 
     // Saved and opened, it still follows.
-    let saved = p.with_file_name("placed.sc");
+    let saved = p.with_file_name("placed.wcad");
     run(&mut d, "file.save", json!({"path": saved.to_string_lossy()}));
     let mut opened = Session::default();
     run(&mut opened, "doc.open", json!({"path": saved.to_string_lossy()}));
@@ -10872,7 +10872,7 @@ fn design_tokens_stay_outside_authored_documents_and_history() {
 #[test]
 fn design_tokens_follow_edits_history_save_and_reopen() {
     let folder = Folder::new("design-revision-token");
-    let path = folder.path("part.sc");
+    let path = folder.path("part.wcad");
     let mut s = Session::default();
     let initial = s.design_token();
     assert_ne!(initial.document_id, Session::default().design_token().document_id);
@@ -10954,12 +10954,12 @@ fn design_tokens_computed_save_preserves_the_saved_token() {
     let folder = Folder::new("computed-save-token");
     let mut s = Session::default();
     let token = s.design_token();
-    let commands = vec![("file.save_as".to_string(), json!({"path": folder.path("part.sc")}))];
+    let commands = vec![("file.save_as".to_string(), json!({"path": folder.path("part.wcad")}))];
     let computed = s.scratch().compute_commands(&commands, None).unwrap();
     s.accept_commands(computed).unwrap();
     assert_eq!(s.design_token(), token);
     let mut saved = s.scratch();
-    run(&mut saved, "file.save_as", json!({"path": folder.path("renamed.sc")}));
+    run(&mut saved, "file.save_as", json!({"path": folder.path("renamed.wcad")}));
     s.adopt_save(&saved);
     let unchanged = s.scratch();
     s.accept_computed(unchanged).unwrap();

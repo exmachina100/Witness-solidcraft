@@ -51,13 +51,13 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&WHERE_USED_CONTRACT)
         .output(output_schema_for::<WhereUsedResult>)
         .params(
-        "path: the design to look for (.sc); root: a folder scanned recursively for .sc designs; max_depth?: levels of parents to follow, 1 to 256 \
+        "path: the design to look for (.wcad); root: a folder scanned recursively for .wcad designs; max_depth?: levels of parents to follow, 1 to 256 \
          (default 32; 1 is the designs that link `path` themselves) → parents [{path, depth, uses, cycle?}] (every design under root that links \
          `path`, directly or through other designs, each once, nearest first), order (the same designs, children before parents, designs in or above a \
          cycle last), scanned, truncated, unreadable, unreadable_count, warnings. Only the link information of each design is read (no geometry is \
          opened or evaluated), inside the folders the caller may read; links are followed only to files the caller may reach, and symbolic links \
-         are not entered, nor are folders whose name starts with a dot. Only .sc (and legacy .solidcraft) designs are scanned, for their component \
-         links: a drawing's sources, plain .json designs and .scdwg drawings are not. At most 10000 designs (unreadable ones count), 20000 folders, \
+         are not entered, nor are folders whose name starts with a dot. Only .wcad (and legacy .solidcraft) designs are scanned, for their component \
+         links: a drawing's sources, plain .json designs and .wcaddwg drawings are not. At most 10000 designs (unreadable ones count), 20000 folders, \
          32 folder levels, 10000 links a design and 100000 links in all are read (truncated says a cap was reached); a relative path is read from \
          the app's working folder",
     ),
@@ -69,7 +69,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&PROPAGATE_CONTRACT)
         .output(output_schema_for::<PropagateResult>)
         .params(
-        "path: the design that changed (.sc); root: a folder scanned recursively for the designs above it (see inspect.where_used); \
+        "path: the design that changed (.wcad); root: a folder scanned recursively for the designs above it (see inspect.where_used); \
          dry_run?: bool (default true: evaluate each update in memory, report what it would do and write nothing); max_depth?: levels of \
          parents, 1 to 256 (default 32) → steps [{path, depth, status, updated, unchanged, warnings, saved, error?}] in bottom-up order \
          (children before parents, each design once), direct, transitive, saved, problems, scanned, truncated, unreadable?, unreadable_count? \
@@ -77,7 +77,7 @@ pub static COMMANDS: &[CommandSpec] = &[
          design above `path` is opened on its own, its links \
          updated as component.update_links does (so a design is read after the designs it links were saved), and saved; the design open in this \
          session is not replaced or changed, and is skipped (status skipped) when it is one of them, as is a design another tab or app has open \
-         or one a newer SolidCraft saved, or one with a link an importer plugin reads (its code runs only with the user's go: use \
+         or one a newer Witness CAD saved, or one with a link an importer plugin reads (its code runs only with the user's go: use \
          component.update_links in the app). A dry run opens each design in a session of its own and shows its steps as a real run would find them \
          (status planned, or failed or skipped with the reason; warnings carry joint conflicts and features that would fail), each design read as \
          it is on disk. A design with a link it cannot read, or whose update makes a feature fail that did not fail before, is not saved and is \
@@ -379,7 +379,7 @@ fn find(s: &Session, path: &str, root: &str, max_depth: u32, cmd: &str) -> Resul
 
 fn where_used_command(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "inspect.where_used";
-    let path = path_param(p, "path", cmd, "the design to look for, a .sc file")?;
+    let path = path_param(p, "path", cmd, "the design to look for, a .wcad file")?;
     let root = path_param(p, "root", cmd, "the folder to scan for designs that link it")?;
     let max_depth = depth_param(p, cmd)?;
     let found = find(s, path, root, max_depth, cmd)?;
@@ -472,7 +472,7 @@ fn update_parent(session: &Session, file: &str, step: &mut PropagateStep, write:
         }
     };
     if opened.get("newer_file").is_some_and(|newer| !newer.is_null()) {
-        skipped(step, "saved by a newer SolidCraft: open and update it there");
+        skipped(step, "saved by a newer Witness CAD: open and update it there");
         return;
     }
     // An importer plugin's code runs only with the user's go, and the app asks for the top-level
@@ -553,7 +553,7 @@ fn update_parent(session: &Session, file: &str, step: &mut PropagateStep, write:
 
 fn propagate_command(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "assembly.propagate";
-    let path = path_param(p, "path", cmd, "the design that changed, a .sc file")?;
+    let path = path_param(p, "path", cmd, "the design that changed, a .wcad file")?;
     let root = path_param(p, "root", cmd, "the folder to scan for the designs above it")?;
     let max_depth = depth_param(p, cmd)?;
     let dry_run = match p.get("dry_run") {

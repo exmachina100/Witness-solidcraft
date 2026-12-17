@@ -1,38 +1,21 @@
 ---
-name: solidcraft-modeling
-description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in SolidCraft through its MCP server (tools such as find_commands, call_command, batch, measure, screenshot), or when a SolidCraft session is using many tool calls or tokens.
+name: witness-cad-modeling
+description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in Witness CAD through its MCP server (tools such as find_commands, call_command, batch, measure, screenshot), or when a Witness CAD session is using many tool calls or tokens.
 ---
 
-# SolidCraft modeling
+# Witness CAD modeling
 
 ## Overview
 Work the part out as numbers first. Then build it in a few large `batch` calls, and check each stage against values you computed yourself. A clean build takes 3-4 build batches, about 10-13 calls with the checks. Command shapes, plane axes, ids, reply sizes and known traps are in `reference.md` next to this file, so you do not need to explore the command catalog.
 
-**Build, check, fix.** Before you build, write down the checks the part must pass with the numbers you expect: critical dimensions and fits (an M6 clearance hole 6.4 to 6.6 mm), hole count and positions, walls and minimum thickness, manufacturability, and that it still rebuilds after a parameter change. Mass only against a weight budget, capacity only for a container: never plan or check by volume. Build, run them, fix what fails and run them again until every one passes; report the results and say plainly what still fails. Never say done without a passing check. Before each command, say what it should change and compare with what it did (`report: true` on `batch`, `delta: true` on `call_command`); after each step judge it (a refusal, a failing feature, or a wrong result that succeeded), give the cause in one line and fix that. The loop and the command for each check: "The check loop" in `solidcraft-checking`.
-
-## Python or tool calls
-When you can run Python and the part needs loops, computed positions or NumPy, script it with the `solidcraft` package from PyPI (`pip install solidcraft`): every command and MCP tool is a typed method, and a script costs fewer tokens than the same work as separate tool calls. Call the MCP tools directly when you have no Python, for a few quick changes, or to work in the user's open app. The script follows the same plan and checks as below:
-
-```python
-import numpy as np
-import solidcraft as sc
-
-with sc.session() as d:
-    d.cmd.solid.box(length=60, width=40, height=8, body_name="Plate")
-    a = np.linspace(0, 2 * np.pi, 6, endpoint=False)
-    for p in np.column_stack([30 + 15 * np.cos(a), 20 + 15 * np.sin(a), np.full(6, 8.0)]):
-        d.cmd.solid.hole(position=p, diameter=4)
-    print(d.changes())  # + Plate: vol 18596.8142  bbox [0, 0, 0]..[60, 40, 8]  faces 12
-```
-
-It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: [docs/python-api.md](https://github.com/tangency-labs/solidcraft/blob/main/docs/python-api.md).
+**Build, check, fix.** Before you build, write down the checks the part must pass with the numbers you expect: critical dimensions and fits (an M6 clearance hole 6.4 to 6.6 mm), hole count and positions, walls and minimum thickness, manufacturability, and that it still rebuilds after a parameter change. Mass only against a weight budget, capacity only for a container: never plan or check by volume. Build, run them, fix what fails and run them again until every one passes; report the results and say plainly what still fails. Never say done without a passing check. Before each command, say what it should change and compare with what it did (`report: true` on `batch`, `delta: true` on `call_command`); after each step judge it (a refusal, a failing feature, or a wrong result that succeeded), give the cause in one line and fix that. The loop and the command for each check: "The check loop" in `witness-cad-checking`.
 
 ## Before the first call
-1. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill solidcraft-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
+1. In Witness CAD's own chat or any MCP client, call `skill_reference {"skill":"witness-cad-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill witness-cad-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
 2. Run `inspect_design {"measure":false,"sketches":false}`, even when you think the session is empty.
-   - The SolidCraft server's instructions end with `Backend: connected to the SolidCraft app` when it drives the user's open app, and with `Backend: headless` otherwise.
+   - The Witness CAD server's instructions end with `Backend: connected to the Witness CAD app` when it drives the user's open app, and with `Backend: headless` otherwise.
    - If the design has timeline features, ask before calling `file.new` or `doc.open`, because both discard unsaved work. You can also build into the open design.
-3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in SolidCraft right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
+3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in Witness CAD right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
 4. Write a plan:
    - the parameters
    - the placement: centre the part on the origin so patterns and mirrors can work from the planes
@@ -69,7 +52,7 @@ It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `s
   - A fillet between two curved faces, such as a sphere joined to a cylinder: the shell then fails with `offset: only bodies with planes, cylinders, cones, spheres and tori`. Shell first. The inside corner then stays sharp, so the wall there is thinner than `thickness`.
 
 ## Verify
-- **Each stage:** read the batch's `report` (`report: true`): which bodies each step added, removed or changed, and which features newly fail. A cut or hole that changed no body has missed, even though it reported success. Then run the stage's checks: `measure {}` (about 0.9 KB per body; `{"summary":true}` keeps name, bbox, face count and `closed`) for extents, and the commands of "The check loop" in `solidcraft-checking` for the rest.
+- **Each stage:** read the batch's `report` (`report: true`): which bodies each step added, removed or changed, and which features newly fail. A cut or hole that changed no body has missed, even though it reported success. Then run the stage's checks: `measure {}` (about 0.9 KB per body; `{"summary":true}` keeps name, bbox, face count and `closed`) for extents, and the commands of "The check loop" in `witness-cad-checking` for the rest.
 - **Fit:** you cannot judge fit from pictures. After building a part of two or more bodies, and before a screenshot or `save`, run the full `inspect.interference {}`. Between steps, `{"bodies": [...], "against": "*"}` checks the bodies a step added or moved against the rest (a call made with `delta: true` names them in its `hint`), but never two other bodies against each other, so it does not replace the full check. A result with a non-empty `unchecked: [...]`, `budget_exceeded: true` or `truncated: true` is incomplete: `count: 0` does not clear those bodies, so check them another way or say which were not checked. Fix or declare every overlap: `intent: "unintended"` is a mistake to fix (move, resize or combine the bodies); an overlap that is meant to be there is declared with its reason, `exclude_pairs: [["Bush", "Housing", "press fit"]]`, and is then `intended` for the rest of the session.
 - **Timeline health:** `inspect_design {"measure":false,"sketches":false}` shows each feature's `error` and `warning`.
 - **Parameter test:** run `set_parameter`. Expect `errors: []`, then `measure` again; the COM and bbox should move by the amounts you computed. To try values without keeping them, `check_parameters {"set": {"L": "140 mm"}}` reports the errors and cylinder axes and puts the design back.
@@ -87,7 +70,7 @@ It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `s
   - When the server is bridged, `source` defaults to the whole app window and `view` also turns the user's camera, so pass `"source":"model"` and leave out `view` unless the user wants the camera moved.
 
 ## Finish
-`call_command file.export {"path":...}` writes `.step` for CAD, `.3mf`/`.stl` for printing, or `.urdf` (an assembly with joints, for robot simulators). `call_command file.save {"path":...}` writes `.sc` (`.solidcraft` files from earlier releases still open).
+`call_command file.export {"path":...}` writes `.step` for CAD, `.3mf`/`.stl` for printing, or `.urdf` (an assembly with joints, for robot simulators). `call_command file.save {"path":...}` writes `.wcad` (`.solidcraft` files from earlier releases still open).
 
 **3D printing.** A body is exported as it lies in the model, so a part modelled standing up reaches the slicer standing up. For each body to print:
 1. Mark the flat face it prints on: `body.print_face {"body":"Body1","point":[x,y,z]}`, a point on that face.

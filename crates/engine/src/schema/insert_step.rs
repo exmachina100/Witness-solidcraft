@@ -205,7 +205,7 @@ pub struct InsertStepKeys {
     #[serde(default, deserialize_with = "folder_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<bool>")]
     pub folder: Option<bool>,
-    /// For a FreeCAD file: its sketches and features rebuilt as SolidCraft features (the
+    /// For a FreeCAD file: its sketches and features rebuilt as Witness CAD features (the
     /// default), or only its solids as one Import feature.
     #[serde(default)]
     pub history: Option<HistoryParam>,
@@ -222,13 +222,13 @@ pub struct InsertStepKeys {
     /// other files): which reader reads it, `solidcraft` (the default) or `cadmpeg`.
     #[serde(default)]
     pub reader: Option<ReaderParam>,
-    /// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body
+    /// For a STEP file (`.step`, `.stp`) read by Witness CAD's own reader: import only the body
     /// occurrence with this zero-based index, in the reader's order. A body that cannot be read
     /// keeps its index, and each placement of a repeated part has an index of its own. An index
     /// past the last, or a file or reader that cannot select, is refused. Default: every body.
     #[serde(default)]
     pub body_index: Option<usize>,
-    /// For a STEP file read by SolidCraft's own reader: true brings its AP242 semantic PMI in as
+    /// For a STEP file read by Witness CAD's own reader: true brings its AP242 semantic PMI in as
     /// model annotations (datums and geometric tolerances on the imported faces and edges, on a
     /// new annotation plane), as `file.export_step` with `pmi: true` writes it. Default: false.
     #[serde(default, deserialize_with = "pmi_key", skip_serializing_if = "Option::is_none")]
@@ -258,16 +258,16 @@ pub struct InsertStepKeys {
     #[serde(default, deserialize_with = "envelope_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<EnvelopeParam>")]
     pub envelope: Option<String>,
-    /// On a STEP file (`.step` / `.stp`): true writes each leaf product once as a `.sc` and each
-    /// assembly as a `.sc` that links its children, under `split_folder`, then inserts the top
+    /// On a STEP file (`.step` / `.stp`): true writes each leaf product once as a `.wcad` and each
+    /// assembly as a `.wcad` that links its children, under `split_folder`, then inserts the top
     /// assembly. Mutually exclusive with `flatten`. Default: false.
     #[serde(default, deserialize_with = "split_to_files_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<bool>")]
     pub split_to_files: Option<bool>,
-    /// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
+    /// With `split_to_files`: folder for the written `.wcad` files. Default: the STEP file's directory.
     #[serde(default)]
     pub split_folder: Option<String>,
-    /// With `split_to_files`: replace an existing `.sc` at the same path. Default: false (refused).
+    /// With `split_to_files`: replace an existing `.wcad` at the same path. Default: false (refused).
     #[serde(default, deserialize_with = "overwrite_key", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<bool>")]
     pub overwrite: Option<bool>,
@@ -450,10 +450,10 @@ pub struct StepInserted {
     /// In the warn parameter-check mode: what the call's parameters got wrong.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub param_warnings: Vec<String>,
-    /// With `split_to_files`: the top assembly (or part) `.sc` that was written and inserted.
+    /// With `split_to_files`: the top assembly (or part) `.wcad` that was written and inserted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split_root: Option<String>,
-    /// With `split_to_files`: every `.sc` written, including `split_root`.
+    /// With `split_to_files`: every `.wcad` written, including `split_root`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub split_files: Option<Vec<String>>,
     /// The bodies that came in as open surfaces of their faces because no closed solid could be made
@@ -461,8 +461,8 @@ pub struct StepInserted {
     /// why. Only when there are some.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub surface_bodies: Vec<SurfaceBody>,
-    /// The STEP header the file gives, for `split_to_files` to write into the top-level `.sc` as
-    /// `step.import`. Only for a STEP file read by SolidCraft's own reader.
+    /// The STEP header the file gives, for `split_to_files` to write into the top-level `.wcad` as
+    /// `step.import`. Only for a STEP file read by Witness CAD's own reader.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step_import: Option<StepImportHeader>,
     /// With `pmi: true`: what of the file's semantic PMI came in.
@@ -485,7 +485,7 @@ pub struct PmiRead {
     pub not_read: Vec<String>,
 }
 
-/// The STEP header fields a split writes into the top-level `.sc` as `step.import`.
+/// The STEP header fields a split writes into the top-level `.wcad` as `step.import`.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct StepImportHeader {
     pub file_name: String,

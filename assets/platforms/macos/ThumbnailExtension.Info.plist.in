@@ -31,7 +31,7 @@
     <key>NSExtensionPointIdentifier</key>
     <string>com.apple.quicklook.thumbnail</string>
     <key>NSExtensionPrincipalClass</key>
-    <string>SolidCraftThumbnailProvider</string>
+    <string>WitnessCADThumbnailProvider</string>
     <key>NSExtensionAttributes</key>
     <dict>
       <key>QLSupportedContentTypes</key>

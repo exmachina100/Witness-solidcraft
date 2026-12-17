@@ -4,8 +4,8 @@
 # Workshop index and asks before it opens or installs anything.
 [Desktop Entry]
 Type=Application
-Name=SolidCraft
-Comment=Opens Workshop links in SolidCraft
+Name=Witness CAD
+Comment=Opens Workshop links in Witness CAD
 Exec=solidcraft --open-url %u
 TryExec=solidcraft
 Icon=io.tangencylabs.solidcraft

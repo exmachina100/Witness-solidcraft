@@ -1021,7 +1021,7 @@ mod tests {
     fn caption_tooltips_come_from_the_catalog_and_follow_the_window_state() {
         crate::test_support::install_catalog();
         let tips = |max| CAPTIONS.map(|c| caption_tip(c, max));
-        assert_eq!(tips(false), ["Minimize", "Maximize", "Close"], "SolidCraft's English tooltips are unchanged");
+        assert_eq!(tips(false), ["Minimize", "Maximize", "Close"], "Witness CAD's English tooltips are unchanged");
         assert_eq!(tips(true), ["Minimize", "Restore", "Close"]);
     }
 

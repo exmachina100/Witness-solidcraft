@@ -67,7 +67,7 @@ fn a_part_another_build_saved_is_linked_as_saved_when_its_rebuild_here_fails() {
     assert!((saved_volumes[0] - rebuilt_volumes[0]).abs() > 1.0, "{saved_volumes:?} {rebuilt_volumes:?}");
 
     let bytes = with_another_builds_model(&part.doc, &as_saved);
-    let path = dir.path().join("part.sc");
+    let path = dir.path().join("part.wcad");
     std::fs::write(&path, &bytes).unwrap();
     assert!(crate::io::read_design_with_model(&bytes).unwrap().1.is_none(), "not this build's model");
     let file = crate::io::read_design_file_once(&path.to_string_lossy(), None::<fn(crate::io::DesignPreview)>, false).unwrap();
@@ -85,7 +85,7 @@ fn a_part_another_build_saved_is_linked_as_saved_when_its_rebuild_here_fails() {
 
     // Saved with the failure too: refused, as before.
     let failing = part.model.saved(&part.doc).expect("the model is kept");
-    let path = dir.path().join("failing.sc");
+    let path = dir.path().join("failing.wcad");
     std::fs::write(&path, with_another_builds_model(&part.doc, &failing)).unwrap();
     let err = crate::session().execute("component.insert_design", &json!({"path": &path, "name": "Part"})).unwrap_err().to_string();
     assert!(err.contains(&format!("the design has a feature that fails ({feature_err}); fix it before linking it")), "{err}");

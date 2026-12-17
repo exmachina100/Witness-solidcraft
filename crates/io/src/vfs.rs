@@ -1632,7 +1632,7 @@ mod tests {
         // A relative rejected folder is also named for an absolute request under it.
         let cwd = std::env::current_dir().unwrap();
         let rel = PathScope::new_reporting([std::path::PathBuf::from("no-such-exports-16662")]).0;
-        let err = rel.check(&s(cwd.join("no-such-exports-16662/x.sc"))).unwrap_err().to_string();
+        let err = rel.check(&s(cwd.join("no-such-exports-16662/x.wcad"))).unwrap_err().to_string();
         assert!(err.contains("no-such-exports-16662 was named") && err.contains("doesn't exist"), "{err}");
         // All given folders invalid: strict fails with every reason; none given is fine.
         assert_eq!(PathScope::new_strict([missing.clone()]).unwrap_err().len(), 1);
@@ -1806,40 +1806,40 @@ mod tests {
         let outbox = std::path::Path::new("granted").join("outbox");
         let grants = [("outbox", outbox.as_path()), ("c", std::path::Path::new("elsewhere"))];
         let resolved = |p: &str| grant_path(p, &grants).expect("a grant path").expect("resolves");
-        assert_eq!(resolved("grant:outbox/part.sc"), outbox.join("part.sc").to_string_lossy());
+        assert_eq!(resolved("grant:outbox/part.wcad"), outbox.join("part.wcad").to_string_lossy());
         assert_eq!(resolved("grant:outbox/sub/part.step"), outbox.join("sub/part.step").to_string_lossy());
-        assert_eq!(resolved(r"grant:outbox\part.sc"), outbox.join("part.sc").to_string_lossy());
+        assert_eq!(resolved(r"grant:outbox\part.wcad"), outbox.join("part.wcad").to_string_lossy());
         assert_eq!(resolved("grant:outbox"), outbox.to_string_lossy());
-        assert_eq!(resolved("grant:c/x.sc"), std::path::Path::new("elsewhere").join("x.sc").to_string_lossy(), "a one-letter grant is no drive");
+        assert_eq!(resolved("grant:c/x.wcad"), std::path::Path::new("elsewhere").join("x.wcad").to_string_lossy(), "a one-letter grant is no drive");
         for refused in [
-            "grant:outbox/../x.sc",
-            "grant:outbox/sub/../../x.sc",
-            "grant:outbox/./x.sc",
+            "grant:outbox/../x.wcad",
+            "grant:outbox/sub/../../x.wcad",
+            "grant:outbox/./x.wcad",
             "grant:outbox//etc/passwd",
-            "grant:other/x.sc",
-            "grant:/x.sc",
-            "grant:Outbox/x.sc",
+            "grant:other/x.wcad",
+            "grant:/x.wcad",
+            "grant:Outbox/x.wcad",
         ] {
             let e = grant_path(refused, &grants).expect("a grant path").unwrap_err();
             assert_eq!(e.kind(), std::io::ErrorKind::PermissionDenied, "{refused}: {e}");
             assert!(e.to_string().starts_with(refused), "{e}");
         }
-        assert!(grant_path("grant:other/x.sc", &grants).unwrap().unwrap_err().to_string().contains("it may use: outbox, c"));
-        assert!(grant_path("grant:outbox/x.sc", &[]).unwrap().unwrap_err().to_string().contains("it may use: none"));
+        assert!(grant_path("grant:other/x.wcad", &grants).unwrap().unwrap_err().to_string().contains("it may use: outbox, c"));
+        assert!(grant_path("grant:outbox/x.wcad", &[]).unwrap().unwrap_err().to_string().contains("it may use: none"));
         for ordinary in [
-            r"C:\work\x.sc",
-            "C:/work/x.sc",
-            "C:x.sc",
-            "c:/x.sc",
-            r"\\server\share\x.sc",
-            r"\\?\C:\x.sc",
-            "/home/me/x.sc",
-            "outbox/x.sc",
-            "outbox:/x.sc",
-            "{outbox}/x.sc",
-            "file:///x.sc",
-            "Grant:outbox/x.sc",
-            "grants:outbox/x.sc",
+            r"C:\work\x.wcad",
+            "C:/work/x.wcad",
+            "C:x.wcad",
+            "c:/x.wcad",
+            r"\\server\share\x.wcad",
+            r"\\?\C:\x.wcad",
+            "/home/me/x.wcad",
+            "outbox/x.wcad",
+            "outbox:/x.wcad",
+            "{outbox}/x.wcad",
+            "file:///x.wcad",
+            "Grant:outbox/x.wcad",
+            "grants:outbox/x.wcad",
             "",
         ] {
             assert!(grant_path(ordinary, &grants).is_none(), "{ordinary}");
@@ -1854,18 +1854,18 @@ mod tests {
         use super::grant_path;
         let grants = [("outbox", std::path::Path::new(r"C:\granted\outbox"))];
         for refused in [
-            "grant:outbox/C:/x.sc",
-            r"grant:outbox\C:\x.sc",
-            "grant:outbox/C:x.sc",
+            "grant:outbox/C:/x.wcad",
+            r"grant:outbox\C:\x.wcad",
+            "grant:outbox/C:x.wcad",
             "grant:outbox/D:",
-            r"grant:outbox/\\server\share\x.sc",
-            "grant:outbox///server/share/x.sc",
-            r"grant:outbox/\\?\C:\x.sc",
-            r"grant:outbox/\\?\UNC\server\share\x.sc",
+            r"grant:outbox/\\server\share\x.wcad",
+            "grant:outbox///server/share/x.wcad",
+            r"grant:outbox/\\?\C:\x.wcad",
+            r"grant:outbox/\\?\UNC\server\share\x.wcad",
             r"grant:outbox/\\.\COM1",
-            r"grant:outbox\..\x.sc",
-            r"grant:outbox/sub\..\..\x.sc",
-            r"grant:outbox\\x.sc",
+            r"grant:outbox\..\x.wcad",
+            r"grant:outbox/sub\..\..\x.wcad",
+            r"grant:outbox\\x.wcad",
         ] {
             let e = grant_path(refused, &grants).expect("a grant path").unwrap_err();
             assert_eq!(e.kind(), std::io::ErrorKind::PermissionDenied, "{refused}: {e}");
@@ -2070,47 +2070,47 @@ mod tests {
         assert!(!automatic.design_roots().is_empty(), "fixture is an eligible automatic design folder");
 
         let disjoint = explicit.intersect(&PathScope::new([other.clone()]));
-        check(&disjoint, root.join("new.sc"), false);
-        check(&disjoint, other.join("new.sc"), false);
+        check(&disjoint, root.join("new.wcad"), false);
+        check(&disjoint, other.join("new.wcad"), false);
 
         let overlap = explicit.intersect(&PathScope::new([nested.clone()]));
-        check(&overlap, nested.join("new.sc"), true);
-        check(&overlap, nested.join(".private/new.sc"), true);
-        check(&overlap, root.join("new.sc"), false);
+        check(&overlap, nested.join("new.wcad"), true);
+        check(&overlap, nested.join(".private/new.wcad"), true);
+        check(&overlap, root.join("new.wcad"), false);
 
         let restricted = explicit.intersect(&automatic);
-        check(&restricted, root.join("new.sc"), true);
-        check(&restricted, hidden.join("new.sc"), false);
+        check(&restricted, root.join("new.wcad"), true);
+        check(&restricted, hidden.join("new.wcad"), false);
         check(&restricted, root.join(".env"), false);
         let reverse = automatic.intersect(&explicit);
-        check(&reverse, root.join("new.sc"), true);
-        check(&reverse, hidden.join("new.sc"), false);
+        check(&reverse, root.join("new.wcad"), true);
+        check(&reverse, hidden.join("new.wcad"), false);
 
         let narrow_visible = PathScope::new([nested.clone()]).intersect(&automatic);
-        check(&narrow_visible, nested.join("new.sc"), true);
-        check(&narrow_visible, nested.join(".private/new.sc"), false);
-        check(&narrow_visible, root.join("new.sc"), false);
+        check(&narrow_visible, nested.join("new.wcad"), true);
+        check(&narrow_visible, nested.join(".private/new.wcad"), false);
+        check(&narrow_visible, root.join("new.wcad"), false);
 
         // A grant cannot override an automatic caller's hidden-folder refusal.
         let hidden_grant = PathScope::new([hidden.clone()]).intersect(&automatic);
-        check(&hidden_grant, hidden.join("new.sc"), false);
+        check(&hidden_grant, hidden.join("new.wcad"), false);
 
         // An explicit caller exception survives intersection with a broader approved grant.
         let exception = PathScope::new([hidden.clone()]).with_design_folder(&root).intersect(&explicit);
-        check(&exception, root.join("new.sc"), true);
-        check(&exception, hidden.join("new.sc"), true);
-        check(&exception, hidden.join(".private/new.sc"), true);
-        check(&exception, root.join(".other/new.sc"), false);
+        check(&exception, root.join("new.wcad"), true);
+        check(&exception, hidden.join("new.wcad"), true);
+        check(&exception, hidden.join(".private/new.wcad"), true);
+        check(&exception, root.join(".other/new.wcad"), false);
 
         // Inferred design-folder eligibility must not reject an explicitly approved hidden root.
         let visible = PathScope::new([approved.clone()]).without_hidden();
-        check(&visible, approved.join("new.sc"), true);
-        check(&visible, approved.join(".private/new.sc"), false);
-        check(&visible, base.join("other/new.sc"), false);
+        check(&visible, approved.join("new.wcad"), true);
+        check(&visible, approved.join(".private/new.wcad"), false);
+        check(&visible, base.join("other/new.wcad"), false);
         let explicit_approved = PathScope::new([approved.clone()]);
         let approved_intersection = explicit_approved.intersect(&visible);
-        check(&approved_intersection, approved.join("new.sc"), true);
-        check(&approved_intersection, approved.join(".private/new.sc"), false);
+        check(&approved_intersection, approved.join("new.wcad"), true);
+        check(&approved_intersection, approved.join(".private/new.wcad"), false);
     }
 
     #[test]
@@ -2146,7 +2146,7 @@ mod tests {
             ("named sub", PathScope::new([sub.clone()])),
         ];
         assert!(!scopes[2].1.design_roots().is_empty(), "fixture is an eligible automatic design folder");
-        let paths = [root.join("new.sc"), root.join(".hidden/new.sc"), sub.join("new.sc"), sub.join(".private/new.sc")];
+        let paths = [root.join("new.wcad"), root.join(".hidden/new.wcad"), sub.join("new.wcad"), sub.join(".private/new.wcad")];
         let allowed = |scope: &PathScope, path: &std::path::Path| scope.check(&path.to_string_lossy()).is_ok();
         // A path is in the intersection exactly when both scopes accept it, in either order.
         for (a_name, a) in &scopes {
@@ -2158,8 +2158,8 @@ mod tests {
             }
         }
         let same_folder = PathScope::new([root.clone()]).intersect(&PathScope::new([root.clone()]).without_hidden());
-        assert!(allowed(&same_folder, &root.join("new.sc")));
-        assert!(!allowed(&same_folder, &root.join(".hidden/new.sc")));
+        assert!(allowed(&same_folder, &root.join("new.wcad")));
+        assert!(!allowed(&same_folder, &root.join(".hidden/new.wcad")));
     }
 
     /// A save follows a symbolic link to the file it points to (#845), so the link's target is
@@ -2517,18 +2517,18 @@ mod tests {
         let read_only = |r: super::Result<()>| matches!(&r, Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied && e.to_string().contains("needs write access to"));
         super::scoped(Some(scope.clone()), || {
             assert_eq!(super::read(&text(&ro.join("source.step")), 16).unwrap(), b"keep", "a read-only folder is read");
-            assert!(super::check_new_read(&text(&ro.join("missing/x.sc"))).is_ok(), "a path there is resolved");
+            assert!(super::check_new_read(&text(&ro.join("missing/x.wcad"))).is_ok(), "a path there is resolved");
             assert!(read_only(super::write(&text(&ro.join("source.step")), b"lost")), "an existing file is not replaced");
-            assert!(read_only(super::write(&text(&ro.join("new.sc")), b"x")), "a new file is not made");
+            assert!(read_only(super::write(&text(&ro.join("new.wcad")), b"x")), "a new file is not made");
             assert!(read_only(super::remove(&text(&ro.join("source.step")))), "a file is not removed");
             assert!(read_only(super::create_dir_all(&text(&ro.join("made")))));
             assert!(read_only(super::create_new_dir_all(&text(&ro.join("made/deeper")))));
-            assert!(read_only(super::check_new(&text(&ro.join("split/part.sc")))), "a destination there is refused");
+            assert!(read_only(super::check_new(&text(&ro.join("split/part.wcad")))), "a destination there is refused");
             assert!(read_only(super::check_write(&text(&ro.join("source.step")))));
-            assert!(read_only(super::check_not_read_only(&text(&ro.join("part.sc")))));
+            assert!(read_only(super::check_not_read_only(&text(&ro.join("part.wcad")))));
             // Writable folders, one of them inside the read-only one, are written as before.
-            super::write(&text(&rw.join("out.sc")), b"ok").unwrap();
-            super::write(&text(&nested.join("out.sc")), b"ok").unwrap();
+            super::write(&text(&rw.join("out.wcad")), b"ok").unwrap();
+            super::write(&text(&nested.join("out.wcad")), b"ok").unwrap();
             super::create_new_dir_all(&text(&rw.join("made"))).unwrap();
             assert!(
                 super::check_not_read_only(&text(&std::env::temp_dir().join("app-own.tmp"))).is_ok(),
@@ -2536,18 +2536,18 @@ mod tests {
             );
         });
         assert_eq!(std::fs::read(ro.join("source.step")).unwrap(), b"keep");
-        assert!(!ro.join("new.sc").exists() && !ro.join("made").exists() && !ro.join("split").exists());
-        assert!(rw.join("out.sc").is_file() && nested.join("out.sc").is_file());
+        assert!(!ro.join("new.wcad").exists() && !ro.join("made").exists() && !ro.join("split").exists());
+        assert!(rw.join("out.wcad").is_file() && nested.join("out.wcad").is_file());
         // Narrowed by a caller's scope either way, a folder stays read-only.
         let caller = super::PathScope::new([root.clone()]);
         for narrowed in [scope.intersect(&caller), caller.intersect(&scope)] {
             assert!(narrowed.check(&text(&ro.join("source.step"))).is_ok());
-            assert!(read_only(narrowed.check_new(&text(&ro.join("x.sc")))), "{narrowed:?}");
-            assert!(narrowed.check_new(&text(&rw.join("x.sc"))).is_ok() && narrowed.check_new(&text(&nested.join("x.sc"))).is_ok());
+            assert!(read_only(narrowed.check_new(&text(&ro.join("x.wcad")))), "{narrowed:?}");
+            assert!(narrowed.check_new(&text(&rw.join("x.wcad"))).is_ok() && narrowed.check_new(&text(&nested.join("x.wcad"))).is_ok());
         }
         let caller_read_only = super::PathScope::new([root.clone()]).with_read_only([root.clone()]);
         assert!(
-            read_only(super::PathScope::new([rw.clone()]).intersect(&caller_read_only).check_new(&text(&rw.join("x.sc")))),
+            read_only(super::PathScope::new([rw.clone()]).intersect(&caller_read_only).check_new(&text(&rw.join("x.wcad")))),
             "the caller's read-only folder holds"
         );
         std::fs::remove_dir_all(root).unwrap();

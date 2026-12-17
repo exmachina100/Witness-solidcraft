@@ -479,7 +479,7 @@ mod tests {
         use crate::i18n::LocaleNames as _;
 
         let mut h = Harness::new();
-        let unit = h.dir.join("Mount.sc");
+        let unit = h.dir.join("Mount.wcad");
         let parent = h.dir.join("old-linked-parent.json");
         let mut source = solidcraft_engine_app::session();
         source.execute("component.create", &json!({"name": "Plate"})).unwrap();

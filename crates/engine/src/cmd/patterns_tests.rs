@@ -970,7 +970,7 @@ fn a_pipe_and_a_sweep_along_a_moved_parts_edges_saved_by_0_62_are_made_again_on_
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/edge-path-cut-moved-part-0.62.0.sc");
     // The same file with each feature's result tag at this build's numbers.
     let dir = tempfile::tempdir().unwrap();
-    let retagged = dir.path().join("retagged.sc");
+    let retagged = dir.path().join("retagged.wcad");
     let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
     let mut out = zip::ZipWriter::new(std::fs::File::create(&retagged).unwrap());
     for i in 0..archive.len() {
@@ -7847,7 +7847,7 @@ fn deleting_or_adding_sibling_occurrences_keeps_mirror_of_pattern_copy_working()
     let dir = std::env::temp_dir().join(format!("solidcraft-mirror-pattern-occ-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let plate_path = dir.join("plate.sc");
+    let plate_path = dir.join("plate.wcad");
 
     let mut plate = Session::default();
     run(&mut plate, "solid.box", json!({"length": 10, "width": 10, "height": 2, "center": [0, 0, 1], "body_name": "P"}));
@@ -10571,7 +10571,7 @@ fn rectangular_pattern_sheet_fold_applies_copies_in_order() {
 fn pattern_copies_added_by_raising_count_parameter_inherit_source_appearance() {
     let dir = std::env::temp_dir().join(format!("solidcraft-test-25967-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
-    let sc_path = dir.join("pegs.sc");
+    let sc_path = dir.join("pegs.wcad");
     let step_path = dir.join("pegs_k5.step");
 
     let mut s = Session::default();

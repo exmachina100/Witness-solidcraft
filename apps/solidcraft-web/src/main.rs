@@ -1290,7 +1290,7 @@ mod web {
             let _ = ui_kit::Window::new(egui::Id::unique("sc_browser_recovery"), "restore", self.app.tr_label("Recover unsaved design?"))
                 .required()
                 .show_body(ctx, |ui| {
-                    ui.label(self.app.tr_label("SolidCraft closed before these designs were saved. Their last autosave can be opened."));
+                    ui.label(self.app.tr_label("Witness CAD closed before these designs were saved. Their last autosave can be opened."));
                     ui.label(&name);
                     ui.horizontal(|ui| {
                         let restore = ui_kit::button(ui, self.app.tr_label("Recover"), ui_kit::Button::Normal);
@@ -1670,7 +1670,7 @@ mod web {
         let drawn = app.set_wgpu_split(rs, DEPTH_BITS, 0, requested);
         // The scene's counts (with its depth buffer), less those WebGL would draw at 1x.
         app.msaa_supported = solidcraft_ui_egui::gpu::scene_sample_choices(backend, supported);
-        log::info!("SolidCraft graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
+        log::info!("Witness CAD graphics: {backend:?}, MSAA {drawn}x (saved {}x)", app.preferences.msaa);
     }
 
     /// Fetch font bytes asynchronously through the browser.
@@ -1857,7 +1857,7 @@ mod web {
                         let pointer_stream = crate::pointer_stream::install(&window, &mouse_canvas, &cc.egui_ctx);
                         crate::pen_detection::install(&mut app, &window, &cc.egui_ctx);
                         let wheel_samples = crate::wheel_samples::install(&window);
-                        let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("SolidCraft browser API: {e:?}"))?;
+                        let api = Api::install(sender, cc.egui_ctx.clone()).map_err(|e| format!("Witness CAD browser API: {e:?}"))?;
                         let font_language = app.preferences.language.clone();
                         let linked = crate::linked::Download::start(launch.open.as_deref(), &cc.egui_ctx);
                         let full_url = window.location().href().ok().and_then(|value| url::Url::parse(&value).ok()).map(|url| launch.full_app_url(url));
@@ -1916,7 +1916,7 @@ mod web {
                 match result {
                     Ok(()) => dismiss_loading(el),
                     Err(e) => {
-                        el.set_inner_html(&format!("<p>SolidCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
+                        el.set_inner_html(&format!("<p>Witness CAD failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
                     }
                 }
             }
@@ -1983,9 +1983,9 @@ mod tests {
     fn embed_editor_needs_no_design_link_and_keeps_nothing_in_the_browser() {
         let editor = Launch::parse("?embed=editor");
         assert!(editor.editor && !editor.embed && !editor.persists());
-        let linked = Launch::parse("?embed=editor&open=https://example.org/a.sc");
+        let linked = Launch::parse("?embed=editor&open=https://example.org/a.wcad");
         assert!(linked.editor && !linked.embed, "an editing embed may open a linked design, still editable");
-        let viewer = Launch::parse("?embed=viewer&open=https://example.org/a.sc");
+        let viewer = Launch::parse("?embed=viewer&open=https://example.org/a.wcad");
         assert!(viewer.embed && !viewer.editor, "any other value is the viewer embed, as before");
         assert!(!Launch::parse("?other=editor").editor);
     }

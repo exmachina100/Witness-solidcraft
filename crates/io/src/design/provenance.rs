@@ -670,7 +670,7 @@ pub(super) fn verify_with_contents<R: Read + Seek>(reader: &mut PackageReader<R>
         Err(why) => return invalid_report(format!("the entry is not a version {VERSION} provenance log: {why}")),
     };
     if envelope.kind != KIND {
-        return invalid_report("the entry is not a SolidCraft provenance log".to_owned());
+        return invalid_report("the entry is not a Witness CAD provenance log".to_owned());
     }
     let content = match read_content(reader) {
         Ok(content) => content,
@@ -1530,7 +1530,7 @@ mod tests {
         assert_eq!(record.signer, ProvenanceSigner::Ed25519 { public_key: signer.public_key(), key_id: sha256(&signer.public_key()) });
         assert_eq!(record.author.as_deref(), Some("Ada"));
         assert_eq!(record.created, Some(1_700_000_000));
-        assert_eq!(record.format, format!("solidcraft/{}", solidcraft_doc::format::FORMAT));
+        assert_eq!(record.format, format!("witness-cad/{}", solidcraft_doc::format::FORMAT));
         assert!(record.signature_valid && record.covered);
         assert_eq!(report.chain.records.len(), 1);
         assert!(!report.chain.truncated);
@@ -1627,14 +1627,14 @@ mod tests {
         // Read for a window, its cache is given only to show while the design is evaluated.
         // Read for anything else, it is not read at all.
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("signed.sc");
+        let path = dir.path().join("signed.wcad");
         std::fs::write(&path, &signed).unwrap();
         let file = crate::read_design_file_to_show(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.signed && file.model.is_none() && file.stale.is_none());
         assert_eq!(file.shown.map(|m| m.bodies.len()), Some(saved.bodies.len()), "shown as saved");
         let file = crate::read_design_file_once(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.signed && file.model.is_none() && file.stale.is_none() && file.shown.is_none(), "not read for a script");
-        let path = dir.path().join("unsigned.sc");
+        let path = dir.path().join("unsigned.wcad");
         std::fs::write(&path, &unsigned).unwrap();
         let file = crate::read_design_file_to_show(&path.to_string_lossy(), None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(file.model.is_some() && file.shown.is_none());
@@ -1642,11 +1642,11 @@ mod tests {
 
     #[test]
     fn a_signed_container_reports_its_provenance_entry_without_reading_it() {
-        let path = std::env::temp_dir().join(format!("solidcraft-signed-entry-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-signed-entry-{}.wcad", std::process::id()));
         std::fs::write(&path, signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default())).unwrap();
         assert!(crate::has_design_provenance(&path.to_string_lossy()));
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-unsigned-entry-{}.sc", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("solidcraft-unsigned-entry-{}.wcad", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         assert!(!crate::has_design_provenance(&unsigned.to_string_lossy()));
         let _ = std::fs::remove_file(&unsigned);
@@ -1657,7 +1657,7 @@ mod tests {
     /// (when asked) its check, which matches the check of the file on its own.
     #[test]
     fn reading_a_design_once_gives_its_model_signature_records_and_check() {
-        let path = std::env::temp_dir().join(format!("solidcraft-read-once-signed-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-read-once-signed-{}.wcad", std::process::id()));
         let bytes = signed(&Document::new("Plate"), &TestSigner::new(7), &ProvenanceChain::default());
         std::fs::write(&path, &bytes).unwrap();
         let shown = path.to_string_lossy().into_owned();
@@ -1670,7 +1670,7 @@ mod tests {
         let quiet = crate::read_design_file_once(&shown, None::<fn(crate::DesignPreview)>, false).unwrap();
         assert!(quiet.signed && quiet.report.is_none(), "no check unless asked");
         let _ = std::fs::remove_file(&path);
-        let unsigned = std::env::temp_dir().join(format!("solidcraft-read-once-unsigned-{}.sc", std::process::id()));
+        let unsigned = std::env::temp_dir().join(format!("solidcraft-read-once-unsigned-{}.wcad", std::process::id()));
         std::fs::write(&unsigned, write_design_container(&Document::new("Plate")).unwrap()).unwrap();
         let file = crate::read_design_file_once(&unsigned.to_string_lossy(), None::<fn(crate::DesignPreview)>, true).unwrap();
         assert!(!file.signed && file.chain.is_none() && file.report.is_none());

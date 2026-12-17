@@ -320,12 +320,12 @@ mod tests {
     fn the_issues_steps_say_it_at_the_open_and_the_save_adds_nothing() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let path = cli_file(&h, "part.sc");
+        let path = cli_file(&h, "part.wcad");
         crate::file_load::begin(&mut h.app, &path, false);
         h.settle();
         let (text, error) = status(&h);
         assert!(text.contains("print faces of Block") && !error, "{text}");
-        let copy = h.dir.join("part-app.sc");
+        let copy = h.dir.join("part-app.wcad");
         assert!(crate::save_job::start(&mut h.app, "file.save_as", json!({"path": copy.to_string_lossy()})));
         crate::save_job::tick(&mut h.app, true);
         let saved = solidcraft_engine::io::read_design(&std::fs::read(&copy).unwrap()).unwrap();
@@ -340,7 +340,7 @@ mod tests {
     fn a_read_only_open_keeps_its_notice_and_lists_the_print_face() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        let path = cli_file(&h, "part.sc");
+        let path = cli_file(&h, "part.wcad");
         let mut request = crate::file_load::Request::new(&path, crate::file_load::Kind::Open);
         request.options.insert("read_only".into(), json!(true));
         crate::file_load::begin_request(&mut h.app, request).unwrap();

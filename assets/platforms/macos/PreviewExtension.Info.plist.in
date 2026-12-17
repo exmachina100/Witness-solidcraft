@@ -31,7 +31,7 @@
     <key>NSExtensionPointIdentifier</key>
     <string>com.apple.quicklook.preview</string>
     <key>NSExtensionPrincipalClass</key>
-    <string>SolidCraftPreviewController</string>
+    <string>WitnessCADPreviewController</string>
     <key>NSExtensionAttributes</key>
     <dict>
       <key>QLSupportedContentTypes</key>

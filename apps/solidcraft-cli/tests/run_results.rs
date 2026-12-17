@@ -59,12 +59,12 @@ fn body_count(path: &Path) -> Value {
 #[test]
 fn run_results_prints_the_copy_link_check_warning() {
     let dir = Scratch::new();
-    let source = dir.0.join("assembly.sc");
-    let destination = dir.0.join("copy.sc");
+    let source = dir.0.join("assembly.wcad");
+    let destination = dir.0.join("copy.wcad");
     let script = dir.0.join("copy.json");
     let mut assembly = solidcraft_engine::doc::Document::new("Assembly");
     assembly.links =
-        (1..=65_537).map(|id| (id, solidcraft_engine::doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=65_537).map(|id| (id, solidcraft_engine::doc::DesignLink { path: "Missing.wcad".into(), feature: 1, ..Default::default() })).collect();
     std::fs::write(&source, solidcraft_engine::io::write_design(&assembly).unwrap()).unwrap();
     std::fs::write(&script, json!({"commands": [{"command": "file.copy", "params": {"path": source, "destination": destination}}]}).to_string())
         .unwrap();
@@ -73,7 +73,7 @@ fn run_results_prints_the_copy_link_check_warning() {
     assert!(destination.is_file());
     assert_eq!(
         results[0]["warnings"],
-        json!(["The link check for copy.sc reached its limit. No cycle was found in the links checked. You can continue using the design."])
+        json!(["The link check for copy.wcad reached its limit. No cycle was found in the links checked. You can continue using the design."])
     );
 }
 
@@ -103,7 +103,7 @@ fn script_relative_keeps_script_files_beside_the_script_and_cli_files_in_the_cal
             .current_dir(&dir.0)
             .args(["run", "--script-relative"])
             .arg(input)
-            .args(["--in", "base.step", "--out", "cli-out.stl", "--out", "cli-out.step", "--save", "cli-save.sc", "--json-out", "report.json"])
+            .args(["--in", "base.step", "--out", "cli-out.stl", "--out", "cli-out.step", "--save", "cli-save.wcad", "--json-out", "report.json"])
             .args(&reporting)
             .output()
             .unwrap();
@@ -111,11 +111,11 @@ fn script_relative_keeps_script_files_beside_the_script_and_cli_files_in_the_cal
         assert!(output.stdout.is_empty());
         assert!(scripts.join("script-out.stl").is_file());
         assert!(!dir.0.join("script-out.stl").exists());
-        for name in ["cli-out.stl", "cli-out.step", "cli-save.sc", "report.json"] {
+        for name in ["cli-out.stl", "cli-out.step", "cli-save.wcad", "report.json"] {
             assert!(dir.0.join(name).is_file(), "{name}");
             assert!(!scripts.join(name).exists(), "{name}");
         }
-        assert_eq!(body_count(&dir.0.join("cli-save.sc")), 2);
+        assert_eq!(body_count(&dir.0.join("cli-save.wcad")), 2);
         let report: Value = serde_json::from_slice(&std::fs::read(dir.0.join("report.json")).unwrap()).unwrap();
         if reporting.contains(&"--timings") {
             assert_eq!(report["timings"].as_array().unwrap().len(), 2);
@@ -158,12 +158,12 @@ fn script_relative_requires_a_positional_script_before_writing_outputs() {
             .current_dir(&dir.0)
             .args(["run", "--script-relative"])
             .args(&args)
-            .args(["--out", "out.stl", "--save", "out.sc", "--json-out", "report.json"])
+            .args(["--out", "out.stl", "--save", "out.wcad", "--json-out", "report.json"])
             .output()
             .unwrap();
         assert!(!output.status.success(), "{args:?}");
         assert!(String::from_utf8_lossy(&output.stderr).contains("--script-relative needs a positional command script"));
-        for name in ["out.stl", "out.sc", "report.json"] {
+        for name in ["out.stl", "out.wcad", "report.json"] {
             assert!(!dir.0.join(name).exists());
         }
     }
@@ -308,8 +308,8 @@ fn eval_and_inspect_reject_invalid_options_before_script_execution_or_reporting(
         (&["--out", "part.step"][..], "doesn't take --out"),
         (&["--unknown"][..], "doesn't take --unknown"),
         // `eval edit.json part.sc` measured the script on an empty design: the design goes after --in.
-        (&["part.sc"][..], "takes one script or design, and `part.sc` is a second one; to run a script on a design, give the design with --in"),
-        (&["part.sc", "--params-file", "missing.json"][..], "takes one script or design, and `part.sc` is a second one"),
+        (&["part.wcad"][..], "takes one script or design, and `part.wcad` is a second one; to run a script on a design, give the design with --in"),
+        (&["part.wcad", "--params-file", "missing.json"][..], "takes one script or design, and `part.wcad` is a second one"),
     ];
     for command in ["eval", "inspect"] {
         for existing in [false, true] {
@@ -373,7 +373,7 @@ fn unknown_pending_concepts_preserve_the_open_design_and_output_files() {
             // It opens, and the reply says what it is.
             let reply = session.execute("doc.open", &json!({"path": source})).unwrap();
             let notice = reply["newer_file"]["notice"].as_str().unwrap().to_string();
-            assert!(notice.contains("experimental-card") && notice.starts_with("Saved by a newer SolidCraft"), "{notice}");
+            assert!(notice.contains("experimental-card") && notice.starts_with("Saved by a newer Witness CAD"), "{notice}");
             assert_eq!(reply["warnings"][0], notice.as_str());
             assert_eq!(session.doc.name, "Experimental");
 
@@ -386,7 +386,7 @@ fn unknown_pending_concepts_preserve_the_open_design_and_output_files() {
                 let output = cli().args(["run", "--in"]).arg(&source).arg("--save").arg(&destination).output().unwrap();
                 let error = String::from_utf8_lossy(&output.stderr);
                 assert_eq!(output.status.code(), Some(0), "{error}");
-                assert!(error.contains("warning: Saved by a newer SolidCraft") && error.contains("experimental-card"), "{error}");
+                assert!(error.contains("warning: Saved by a newer Witness CAD") && error.contains("experimental-card"), "{error}");
                 // Saved, it still says it has the change, and opens the same way.
                 let saved = io::read_design(&std::fs::read(&destination).unwrap()).unwrap();
                 assert!(saved.format_pending.iter().any(|name| name == "experimental-card"));
@@ -420,11 +420,11 @@ fn the_cli_opens_a_newer_design_and_saving_keeps_what_it_cant_read() {
     let output = cli().args(["eval"]).arg(&source).output().unwrap();
     let error = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(0), "{error}");
-    assert!(error.contains("warning: Saved by a newer SolidCraft") && error.contains("Lattice1"), "{error}");
+    assert!(error.contains("warning: Saved by a newer Witness CAD") && error.contains("Lattice1"), "{error}");
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(reply["body_count"], 1);
     assert!(reply["newer_file"]["not_understood"][0].as_str().unwrap().contains("gyroid_lattice"), "{reply}");
-    assert!(reply["warnings"][0].as_str().unwrap().starts_with("Saved by a newer SolidCraft"), "{reply}");
+    assert!(reply["warnings"][0].as_str().unwrap().starts_with("Saved by a newer Witness CAD"), "{reply}");
 
     for extension in ["json", "sc"] {
         let destination = dir.0.join(format!("saved.{extension}"));
@@ -710,10 +710,10 @@ fn legacy_extension_and_format_tag_still_open() {
     let reopened = solidcraft_engine::io::read_design(&std::fs::read(&resaved).unwrap()).unwrap();
     assert!(reopened.to_json().contains("\"solidcraft/"));
     // `.solidcraft` (before `.sc`) opens as `--in` and as the design to evaluate; `.sc` too.
-    let current = dir.0.join("current.sc");
+    let current = dir.0.join("current.wcad");
     json_output(cli().args(["run", "--in"]).arg(&resaved).arg(dir.script()).arg("--save").arg(&current).output().unwrap());
     assert_eq!(body_count(&current), 3);
-    assert!(solidcraft_engine::io::is_design_container(&std::fs::read(&current).unwrap()), "a .sc file is a design container");
+    assert!(solidcraft_engine::io::is_design_container(&std::fs::read(&current).unwrap()), "a .wcad file is a design container");
     // The pre-rename extension is no longer ours, but a container saved under it opens by contents.
     let legacy_container = dir.0.join("container.solvecraft");
     std::fs::copy(&current, &legacy_container).unwrap();
@@ -1214,8 +1214,8 @@ fn plugin_approvals_are_kept_between_runs_only_when_asked() {
 fn run_save_warns_when_another_solidcraft_has_the_design_open() {
     let scratch = Scratch::new();
     let script = scratch.script();
-    let design = scratch.0.join("b.sc");
-    let lock = scratch.0.join(".~b.sc.lock");
+    let design = scratch.0.join("b.wcad");
+    let lock = scratch.0.join(".~b.wcad.lock");
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
     let save = || cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
 
@@ -1253,7 +1253,7 @@ fn parametric_design(scratch: &Scratch) -> PathBuf {
         .to_string(),
     )
     .unwrap();
-    let design = scratch.0.join("parametric.sc");
+    let design = scratch.0.join("parametric.wcad");
     let saved = cli().arg("run").arg(&script).arg("--save").arg(&design).arg("--quiet").output().unwrap();
     assert!(saved.status.success(), "{}", String::from_utf8_lossy(&saved.stderr));
     design
@@ -1345,7 +1345,7 @@ fn run_param_sets_a_parameter_the_script_adds_itself() {
     let from_file = json_output(cli().arg("run").arg(&template).arg("--params-file").arg(&file).output().unwrap());
     assert!((volume(&from_file) - 3000.0).abs() < 1e-6, "{from_file}");
     // A design saved from it carries the value given.
-    let saved = scratch.0.join("cabinet.sc");
+    let saved = scratch.0.join("cabinet.wcad");
     let made = cli().arg("run").arg(&template).args(["--param", "width=30mm", "--quiet", "--save"]).arg(&saved).output().unwrap();
     assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
     assert!((volume(&json_output(cli().arg("run").arg(&saved).output().unwrap())) - 1500.0).abs() < 1e-6);
@@ -1407,7 +1407,7 @@ fn run_param_names_an_unknown_parameter_and_a_script_with_no_design() {
     let unknown = cli().arg("run").arg(&design).args(["--param", "height_typo=3mm"]).output().unwrap();
     assert!(!unknown.status.success());
     assert!(String::from_utf8_lossy(&unknown.stderr).contains("height_typo"), "{}", String::from_utf8_lossy(&unknown.stderr));
-    let bad_name = scratch.0.join("never.sc");
+    let bad_name = scratch.0.join("never.wcad");
     let none = cli().arg("run").arg(scratch.script()).args(["--param", "width=30mm"]).arg("--save").arg(&bad_name).output().unwrap();
     assert!(!none.status.success() && !bad_name.exists());
     assert!(String::from_utf8_lossy(&none.stderr).contains("--param"), "{}", String::from_utf8_lossy(&none.stderr));

@@ -1432,7 +1432,7 @@ fn write_unauthorized(writer: &mut TcpStream) -> io::Result<()> {
     let mut buf = Vec::with_capacity(256 + payload.len());
     let _ = write!(
         buf,
-        "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Bearer realm=\"solidcraft-mcp\"\r\nContent-Type: application/json\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Bearer realm=\"witness-cad-mcp\"\r\nContent-Type: application/json\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
         payload.len(),
     );
     buf.extend_from_slice(payload);

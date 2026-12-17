@@ -40,7 +40,7 @@ fn the_list_reply_matches_its_schema_and_says_which_program_is_there() {
         id: "viewer".into(),
         name: "Viewer".into(),
         program: "/nonexistent/viewer".into(),
-        formats: vec!["3mf".into(), "sc".into()],
+        formats: vec!["3mf".into(), "wcad".into()],
         ..AppTarget::default()
     };
     apps::set_targets(&[t]);
@@ -51,7 +51,7 @@ fn the_list_reply_matches_its_schema_and_says_which_program_is_there() {
     assert_eq!(
         listed,
         json!({"apps": [{"id": "viewer", "name": "Viewer", "kind": "app", "program": "/nonexistent/viewer", "args": ["{file}"],
-                         "formats": ["3mf", "sc"], "default_format": "3mf", "found": false}]})
+                         "formats": ["3mf", "wcad"], "default_format": "3mf", "found": false}]})
     );
     s.param_check = ParamCheck::Strict;
     assert!(s.execute("file.apps", &json!({"target": "x"})).is_err());
@@ -100,7 +100,7 @@ fn fake_app(tag: &str, args: &[&str], formats: &[&str]) -> (std::path::PathBuf, 
 #[test]
 fn replies_match_the_output_schema_for_each_format_and_the_app_gets_one_argument_per_template_entry() {
     let _turn = apps::TEST_TURN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let (dir, seen, target) = fake_app("replies", &["--title={name} as {format}", "{file}"], &["3mf", "step", "sc"]);
+    let (dir, seen, target) = fake_app("replies", &["--title={name} as {format}", "{file}"], &["3mf", "step", "wcad"]);
     apps::set_targets(&[target]);
     let mut s = Session { param_check: ParamCheck::Warn, ..Session::default() };
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5, "body_name": "Block"})).unwrap();
@@ -109,8 +109,8 @@ fn replies_match_the_output_schema_for_each_format_and_the_app_gets_one_argument
     for p in [
         json!({"target": "fakeapp", "bodies": ["Block"], "name": "Chosen mesh", "wait": 3000}),
         json!({"target": "Fake App", "format": "STEP", "bodies": ["Block"], "copy_to": keep, "wait": 3000}),
-        json!({"target": "fakeapp", "format": "sc", "name": "Chosen design", "wait": 3000}),
-        json!({"target": "fakeapp", "format": "sc", "copy_to": keep, "wait": 3000}),
+        json!({"target": "fakeapp", "format": "wcad", "name": "Chosen design", "wait": 3000}),
+        json!({"target": "fakeapp", "format": "wcad", "copy_to": keep, "wait": 3000}),
     ] {
         let r = s.execute("file.send_to_app", &p).unwrap_or_else(|e| panic!("{p}: {e}"));
         assert!(r.get("param_warnings").is_none(), "{p}: {r}");
@@ -129,10 +129,10 @@ fn replies_match_the_output_schema_for_each_format_and_the_app_gets_one_argument
     apps::set_targets(&[]);
     assert!(replies[0]["path"].as_str().unwrap().ends_with("Chosen mesh.3mf"));
     let design_file = std::path::Path::new(replies[2]["path"].as_str().unwrap()).file_name().unwrap().to_str().unwrap();
-    assert!(design_file.starts_with("Chosen design-v") && design_file.ends_with(".sc"), "{design_file}");
+    assert!(design_file.starts_with("Chosen design-v") && design_file.ends_with(".wcad"), "{design_file}");
     assert_eq!(replies[0]["format"], "3mf");
     assert_eq!(replies[1]["format"], "step");
-    assert_eq!(replies[2]["format"], "sc");
+    assert_eq!(replies[2]["format"], "wcad");
     assert_eq!(replies[3]["version"], 1);
     let kept = replies[1]["path"].as_str().unwrap();
     assert!(kept.starts_with(&keep) && kept.ends_with("-v1.step"), "{kept}");
@@ -160,11 +160,11 @@ fn a_format_the_app_does_not_take_and_a_bad_wait_are_refused() {
     apps::set_targets(&[target]);
     let mut s = Session::default();
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5, "body_name": "Block"})).unwrap();
-    let wrong = s.execute("file.send_to_app", &json!({"target": "fakeapp", "format": "sc"})).unwrap_err().to_string();
+    let wrong = s.execute("file.send_to_app", &json!({"target": "fakeapp", "format": "wcad"})).unwrap_err().to_string();
     let slow = s.execute("file.send_to_app", &json!({"target": "fakeapp", "bodies": ["Block"], "wait": 99999})).unwrap_err().to_string();
     let unknown = s.execute("file.send_to_app", &json!({"target": "fakeapp", "format": "dwg"})).unwrap_err().to_string();
     apps::set_targets(&[]);
-    assert!(wrong.contains("does not take sc"), "{wrong}");
+    assert!(wrong.contains("does not take wcad"), "{wrong}");
     assert!(slow.contains("wait"), "{slow}");
     assert!(unknown.contains("dwg"), "{unknown}");
     let _ = std::fs::remove_dir_all(&dir);

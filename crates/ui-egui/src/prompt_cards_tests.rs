@@ -195,7 +195,7 @@ fn s_at_the_save_prompt_saves_instead_of_opening_search_commands() {
     let mut h = Harness::new();
     h.app.home.open = false;
     h.app.preferences.dialog_first_letter_buttons = true;
-    let file = h.dir.join("Plate.sc");
+    let file = h.dir.join("Plate.wcad");
     h.app.run("solid.box", json!({"length": 10, "width": 10, "height": 2})).unwrap();
     h.app.run("file.save_as", json!({"path": file.to_string_lossy()})).unwrap();
     h.app.run("solid.sphere", json!({"diameter": 4})).unwrap();

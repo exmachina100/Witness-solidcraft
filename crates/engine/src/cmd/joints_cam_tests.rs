@@ -690,7 +690,7 @@ fn a_flexible_occurrence_of_a_linked_design_has_its_cam() {
     let dir = std::env::temp_dir().join(format!("solidcraft-linked-cam-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("press.sc");
+    let file = dir.join("press.wcad");
     run(&mut made, "file.save", json!({"path": file}));
 
     let mut s = Session::default();
@@ -722,7 +722,7 @@ fn a_flexible_occurrence_of_a_linked_design_has_its_cam() {
     assert!(refused.contains("linked subassembly"), "{refused}");
 
     // Saved and opened again, the travel is in the file.
-    let top = dir.join("line.sc");
+    let top = dir.join("line.wcad");
     run(&mut s, "file.save", json!({"path": top}));
     let mut back = Session::default();
     run(&mut back, "doc.open", json!({"path": top}));

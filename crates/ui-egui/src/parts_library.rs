@@ -1668,7 +1668,7 @@ mod tests {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.wcad");
         let mut source = solidcraft_engine::Session::default();
         for (command, params) in [
             ("parameters.add", json!({"name": "L", "expression": "25 mm"})),

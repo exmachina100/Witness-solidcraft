@@ -670,7 +670,7 @@ fn sketch_menu_replaces_a_sketch_with_another_sketchs_contents() {
 
     let dir = std::env::temp_dir().join(format!("solidcraft-menu-replace-sketch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Other.sc").to_string_lossy().to_string();
+    let path = dir.join("Other.wcad").to_string_lossy().to_string();
     let mut other = solidcraft_engine_app::session();
     other.execute("sketch.create", &json!({"plane": "XY", "name": "Lines"})).unwrap();
     other.execute("sketch.line", &json!({"points": [[0, 0], [10, 0]]})).unwrap();
@@ -2231,7 +2231,7 @@ fn an_uncaptured_move_asks_before_the_next_command() {
 fn closing_with_an_uncaptured_move_asks_to_save_and_to_capture() {
     let dir = std::env::temp_dir().join(format!("solidcraft-close-pending-move-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("two.sc");
+    let path = dir.join("two.wcad");
     let mut app = sample_app();
     let b = body(&app);
     app.run("component.from_bodies", json!({"bodies": [b]})).unwrap();

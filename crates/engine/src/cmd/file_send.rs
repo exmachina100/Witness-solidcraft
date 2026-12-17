@@ -145,7 +145,7 @@ fn write_in_folder(s: &mut Session, r: &Send<'_>) -> Result<Value> {
         Some(name) => name.to_string(),
         None => slicer_files::stem(&s.doc.name, s.path.as_deref(), s.uid, &bodies),
     };
-    if ext == "sc" {
+    if ext == crate::apps::DESIGN_FORMAT {
         // A design copy an app may edit is never replaced by a later send: each is a new `-v<N>`.
         let (file, version) =
             slicer_files::write_private_version(&dir, &stem, ext, &bytes).map_err(|e| EngineError::Other(format!("{}: {e}", dir.display())))?;
@@ -176,9 +176,9 @@ fn export_for(s: &Session, r: &Send<'_>) -> Result<Exported> {
             Some(copy) => copy.dir.clone(),
             None => slicer_files::dir().ok_or_else(|| bad(r.cmd, "no per-user folder on this system"))?,
         };
-        let at = dir.join("design.sc");
+        let at = dir.join("design.wcad");
         let bytes = super::design_copy_bytes(s, r.cmd, &at.to_string_lossy())?;
-        return Ok(Exported { bytes, ext: "sc", fell_back: false, bodies: Vec::new(), laid: Default::default() });
+        return Ok(Exported { bytes, ext: crate::apps::DESIGN_FORMAT, fell_back: false, bodies: Vec::new(), laid: Default::default() });
     }
     if r.format == Format::Step {
         let mut bodies = r.bodies.clone();
@@ -210,7 +210,7 @@ fn send_app(s: &mut Session, r: &Send<'_>) -> Result<Value> {
     let app = apps::resolve(r.spec).ok_or_else(|| {
         bad(r.cmd, format!("no app `{}` (see file.apps; a program can be started only once the user has added it under Send to App)", r.spec))
     })?;
-    let format = if r.design { "sc" } else { format_name(r.format) };
+    let format = if r.design { crate::apps::DESIGN_FORMAT } else { format_name(r.format) };
     if !app.target.accepts(format) {
         return Err(bad(r.cmd, format!("{} does not take {format} (it takes {})", app.target.name, app.target.formats.join(", "))));
     }
@@ -413,12 +413,12 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10, "body_name": "Part"})).unwrap();
-        let open = dir.join(format!("{}.sc", slicer_files::copy_stem(&s.doc.name, &[])));
+        let open = dir.join(format!("{}.wcad", slicer_files::copy_stem(&s.doc.name, &[])));
         std::fs::write(&open, b"the saved design").unwrap();
         s.path = Some(open.to_string_lossy().into_owned());
         let out = write_in_folder(&mut s, &design_send(Some(Copy { dir: dir.clone(), overwrite: true }))).unwrap();
         assert_eq!(std::fs::read(&open).unwrap(), b"the saved design", "the open file is untouched");
-        assert!(out["path"].as_str().unwrap().ends_with("-v1.sc") && out["version"] == 1, "{out}");
+        assert!(out["path"].as_str().unwrap().ends_with("-v1.wcad") && out["version"] == 1, "{out}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -433,14 +433,14 @@ mod tests {
         let file = |out: &Value| std::path::Path::new(out["path"].as_str().unwrap()).file_name().unwrap().to_string_lossy().into_owned();
         // The design's name, then one body's.
         let out = write_in_folder(&mut s, &design_send(copy(true))).unwrap();
-        assert_eq!(file(&out), "_Aux.sc", "{out}");
+        assert_eq!(file(&out), "_Aux.wcad", "{out}");
         let mut mesh = design_send(copy(true));
         (mesh.design, mesh.format, mesh.bodies) = (false, Format::StlBinary, vec!["nul".into()]);
         let out = write_in_folder(&mut s, &mesh).unwrap();
         assert_eq!(file(&out), "_nul.stl", "{out}");
         // A numbered copy is no device and keeps the name it always had.
         let out = write_in_folder(&mut s, &design_send(copy(false))).unwrap();
-        assert_eq!(file(&out), "Aux-v1.sc", "{out}");
+        assert_eq!(file(&out), "Aux-v1.wcad", "{out}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -455,7 +455,7 @@ mod tests {
         assert_ne!(a["path"], b["path"], "{a} {b}");
         assert_eq!(b["version"].as_u64(), a["version"].as_u64().map(|v| v + 1));
         assert!(std::path::Path::new(a["path"].as_str().unwrap()).exists() && std::path::Path::new(b["path"].as_str().unwrap()).exists());
-        assert_eq!(a["format"], "sc");
+        assert_eq!(a["format"], "wcad");
         // The same into the user's own folder: -v1, -v2, and what is there is kept.
         let dir = std::env::temp_dir().join(format!("solidcraft-send-sc-copy-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -464,7 +464,7 @@ mod tests {
         let first = std::fs::read(c["path"].as_str().unwrap()).unwrap();
         let d = write_in_folder(&mut s, &design_send(copy())).unwrap();
         assert_eq!((c["version"].as_u64(), d["version"].as_u64()), (Some(1), Some(2)), "{c} {d}");
-        assert!(c["path"].as_str().unwrap().ends_with("-v1.sc") && d["path"].as_str().unwrap().ends_with("-v2.sc"));
+        assert!(c["path"].as_str().unwrap().ends_with("-v1.wcad") && d["path"].as_str().unwrap().ends_with("-v2.wcad"));
         assert_eq!(std::fs::read(c["path"].as_str().unwrap()).unwrap(), first, "the first copy is untouched");
         let _ = std::fs::remove_dir_all(&dir);
     }

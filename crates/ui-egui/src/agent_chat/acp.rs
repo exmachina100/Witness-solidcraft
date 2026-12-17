@@ -151,19 +151,19 @@ pub fn initialize_params(version: &str) -> Value {
             "auth": {"terminal": true},
             "_meta": {"terminal-auth": true},
         },
-        "clientInfo": {"name": "solidcraft", "title": "SolidCraft", "version": version},
+        "clientInfo": {"name": "witness-cad", "title": "Witness CAD", "version": version},
     })
 }
 
 /// The name the chat gives its MCP server (#2592): not `solidcraft`, the name docs/mcp.md suggests
 /// for a user's own setup, so an agent that merges its own MCP servers with the session's (Codex
 /// keeps its own entry on a clash) can't shadow the bridge with a headless session.
-pub const BRIDGE_NAME: &str = "solidcraft-app";
+pub const BRIDGE_NAME: &str = "witness-cad-app";
 
 /// Whether a permission question is about a tool of the chat's own MCP server, whose calls
 /// SolidCraft's gate checks. The agent writes both values and ACP has nothing better to go on, so
 /// the test is strict: the whole title is the tool's name as the Claude adapter forms it
-/// (`mcp__solidcraft-app__batch`), one word with no room for a command line, a path or other free
+/// (`mcp__witness-cad-app__batch`), one word with no room for a command line, a path or other free
 /// text, and the kind is `other` (the kind an MCP tool has) or not given. Any other title goes
 /// through the user's mode and remembered answers: agents that word their MCP tools differently,
 /// and a user's own MCP server, which the gate doesn't see.
@@ -371,20 +371,20 @@ fn bridge_env(xdg_data_home: Option<std::ffi::OsString>, control_dir: Option<std
 
 /// What every session is told about where it is. An agent with no route for it in
 /// [`session_new_params`] doesn't get it.
-pub const SYSTEM_NOTE: &str = "You are running inside SolidCraft, a parametric 3D CAD application, as the user's assistant. \
-The open design is reachable through the `solidcraft-app` MCP server. Call each of its tools by exactly the name your tool list \
-gives it: in Claude Code that is the full name (`mcp__solidcraft-app__inspect_design`, `mcp__solidcraft-app__batch` and so on), \
+pub const SYSTEM_NOTE: &str = "You are running inside Witness CAD, a parametric 3D CAD application, as the user's assistant. \
+The open design is reachable through the `witness-cad-app` MCP server. Call each of its tools by exactly the name your tool list \
+gives it: in Claude Code that is the full name (`mcp__witness-cad-app__inspect_design`, `mcp__witness-cad-app__batch` and so on), \
 not the short name this note and the server's instructions use; where your list gives the short name, use that. Its tools (find_commands, call_command, batch, inspect_design, measure, \
 body_topology, screenshot, pending, skill_reference) read and change the design the user is looking at; verify with \
-measure or inspect_design. Before building anything beyond one primitive, read `skill_reference` for `solidcraft-modeling` (its \
+measure or inspect_design. Before building anything beyond one primitive, read `skill_reference` for `witness-cad-modeling` (its \
 SKILL.md has the workflow, its reference.md the command shapes and this version's traps). Work like tests for CAD: before \
 building, write down the checks the result must pass with the numbers you expect (critical dimensions and fits, hole positions, \
 walls, clearance, joint travel, manufacturability), then build, run them, fix and repeat until all pass (`skill_reference` for \
-`solidcraft-checking`, file `reference/check-loop.md`, maps each check to a command). Before each command say what it should \
+`witness-cad-checking`, file `reference/check-loop.md`, maps each check to a command). Before each command say what it should \
 change and compare with what it did; after each step judge it (a refusal, a failing feature, or a wrong result that succeeded), \
 name the cause in one line and fix that. Report the results, say plainly what still fails, and never say done without a \
 passing check. Prefer one `batch` over many small calls. Saving, opening or exporting files waits for the user's approval in \
-the chat, and each message allows a limited number of changes. Don't use shell tools and don't write files: work through the SolidCraft \
+the chat, and each message allows a limited number of changes. Don't use shell tools and don't write files: work through the Witness CAD \
 tools. Read a file or folder with your own read tools only when the user attached it by path or allowed its folder in Preferences; to read another, ask the user to attach it. \
 For a simple Hole whose placement is uncertain, or if the user asks to review it before applying, use call_command with id `assistant.review_hole` \
 and params {target: exact body name, position: [x,y,z] on its face, diameter, depth?}. All numbers are in millimetres; omit depth for through all. \
@@ -413,7 +413,7 @@ pub fn system_note(instructions: &str) -> String {
     if text.is_empty() {
         return SYSTEM_NOTE.to_string();
     }
-    format!("{SYSTEM_NOTE}\n\nThe user's custom instructions, set in SolidCraft's preferences:\n{text}")
+    format!("{SYSTEM_NOTE}\n\nThe user's custom instructions, set in Witness CAD's preferences:\n{text}")
 }
 
 /// Note prepended to the next prompt of a running ACP session when the user edits or clears
@@ -421,10 +421,10 @@ pub fn system_note(instructions: &str) -> String {
 pub fn instructions_update_note(instructions: &str) -> String {
     let text = normalized_instructions(instructions);
     if text.is_empty() {
-        "[SolidCraft preferences update] The user cleared their custom instructions in SolidCraft's preferences. Disregard any earlier custom instructions for the rest of this conversation.".to_string()
+        "[Witness CAD preferences update] The user cleared their custom instructions in Witness CAD's preferences. Disregard any earlier custom instructions for the rest of this conversation.".to_string()
     } else {
         format!(
-            "[SolidCraft preferences update] The user updated their custom instructions in SolidCraft's preferences. Follow these updated custom instructions for the rest of this conversation (replacing any earlier custom instructions):\n{text}"
+            "[Witness CAD preferences update] The user updated their custom instructions in Witness CAD's preferences. Follow these updated custom instructions for the rest of this conversation (replacing any earlier custom instructions):\n{text}"
         )
     }
 }
@@ -1218,12 +1218,12 @@ mod tests {
     /// docs/mcp.md, and the note tells the agent the name it really has.
     #[test]
     fn the_bridge_has_a_name_of_its_own_and_the_note_uses_it() {
-        assert_ne!(BRIDGE_NAME, "solidcraft");
+        assert_ne!(BRIDGE_NAME, "witness-cad");
         assert!(SYSTEM_NOTE.contains(&format!("`{BRIDGE_NAME}` MCP server")), "{SYSTEM_NOTE}");
         assert!(!SYSTEM_NOTE.contains("`solidcraft` MCP server"));
         // The panel still recognises the bridge's tools as SolidCraft's (agents name them after
-        // their server, e.g. `mcp__solidcraft-app__batch`).
-        assert!(BRIDGE_NAME.contains("solidcraft"));
+        // their server, e.g. `mcp__witness-cad-app__batch`).
+        assert!(BRIDGE_NAME.contains("witness-cad"));
         assert!(is_bridge_tool(&format!("mcp__{BRIDGE_NAME}__batch"), Some("other")));
     }
 
@@ -1266,40 +1266,40 @@ mod tests {
     #[test]
     fn only_the_bridges_exact_tool_names_are_its_tools() {
         for tool in ["batch", "inspect_design", "set_parameter"] {
-            assert!(is_bridge_tool(&format!("mcp__solidcraft-app__{tool}"), None), "{tool}");
-            assert!(is_bridge_tool(&format!("mcp__solidcraft-app__{tool}"), Some("other")), "{tool}");
+            assert!(is_bridge_tool(&format!("mcp__witness-cad-app__{tool}"), None), "{tool}");
+            assert!(is_bridge_tool(&format!("mcp__witness-cad-app__{tool}"), Some("other")), "{tool}");
         }
         for title in [
             "",
             "solidcraft",
-            "SolidCraft",
+            "Witness CAD",
             "run solidcraft-cli; ls",
             "solidcraft-cli --version",
             "Edit ~/.local/share/solidcraft/agent-chat/work/notes.txt",
             // A user's own MCP server (docs/mcp.md), which SolidCraft's gate doesn't see.
-            "mcp__solidcraft__batch",
-            "mcp__solidcraft-live__batch",
-            "mcp__other__solidcraft-app",
-            "mcp__solidcraft-app__",
-            "mcp__solidcraft-app",
-            "solidcraft-app__batch",
-            "solidcraft-app: batch",
-            "Tool: solidcraft-app/batch",
-            "mcp.solidcraft-app.batch",
-            " mcp__solidcraft-app__batch",
-            "mcp__solidcraft-app__batch ",
-            "mcp__solidcraft-app__batch; ls",
-            "mcp__solidcraft-app__batch && ls",
-            "mcp__solidcraft-app__batch\nls",
-            "mcp__solidcraft-app__../../tool",
+            "mcp__witness-cad__batch",
+            "mcp__witness-cad-live__batch",
+            "mcp__other__witness-cad-app",
+            "mcp__witness-cad-app__",
+            "mcp__witness-cad-app",
+            "witness-cad-app__batch",
+            "witness-cad-app: batch",
+            "Tool: witness-cad-app/batch",
+            "mcp.witness-cad-app.batch",
+            " mcp__witness-cad-app__batch",
+            "mcp__witness-cad-app__batch ",
+            "mcp__witness-cad-app__batch; ls",
+            "mcp__witness-cad-app__batch && ls",
+            "mcp__witness-cad-app__batch\nls",
+            "mcp__witness-cad-app__../../tool",
             "mcp__SOLIDCRAFT-APP__batch",
-            "MCP__solidcraft-app__batch",
-            "mcp__solidcraft-app__Batch",
+            "MCP__witness-cad-app__batch",
+            "mcp__witness-cad-app__Batch",
         ] {
             assert!(!is_bridge_tool(title, None), "{title:?}");
         }
         for kind in ["execute", "edit", "delete", "move", "read", "search", "fetch", "think", ""] {
-            assert!(!is_bridge_tool("mcp__solidcraft-app__batch", Some(kind)), "{kind:?}");
+            assert!(!is_bridge_tool("mcp__witness-cad-app__batch", Some(kind)), "{kind:?}");
         }
     }
 
@@ -1420,22 +1420,22 @@ mod tests {
         assert!(!runs_in_wsl(&[]));
 
         let wsl = |p: &str| wsl_path(std::path::Path::new(p)).to_string_lossy().into_owned();
-        assert_eq!(wsl(r"C:\Users\u\AppData\Local\SolidCraft\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/SolidCraft/agent-chat/work");
-        assert_eq!(wsl(r"\\?\D:\Program Files\SolidCraft\solidcraft-cli.exe"), "/mnt/d/Program Files/SolidCraft/solidcraft-cli.exe");
+        assert_eq!(wsl(r"C:\Users\u\AppData\Local\Witness CAD\agent-chat\work"), "/mnt/c/Users/u/AppData/Local/Witness CAD/agent-chat/work");
+        assert_eq!(wsl(r"\\?\D:\Program Files\Witness CAD\solidcraft-cli.exe"), "/mnt/d/Program Files/Witness CAD/solidcraft-cli.exe");
         assert_eq!(wsl("E:/designs"), "/mnt/e/designs");
         assert_eq!(wsl("C:"), "/mnt/c/");
         assert_eq!(wsl("/home/u/designs"), "/home/u/designs");
         assert_eq!(wsl(r"\\server\share\x"), r"\\server\share\x");
 
         let b = McpBridge {
-            cli: r"C:\Program Files\SolidCraft\solidcraft.exe".into(),
+            cli: r"C:\Program Files\Witness CAD\solidcraft.exe".into(),
             cli_args: vec!["--cli".into()],
             port: 41234,
             allow_paths: vec![r"D:\Projects\CAD".into()],
         };
         let p = session_new_params(&wsl_path(std::path::Path::new(r"C:\Users\u\work")), Some(&b.in_wsl()), &json!({}), SYSTEM_NOTE, true);
         assert_eq!(p["cwd"], "/mnt/c/Users/u/work");
-        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/SolidCraft/solidcraft.exe");
+        assert_eq!(p["mcpServers"][0]["command"], "/mnt/c/Program Files/Witness CAD/solidcraft.exe");
         assert_eq!(p["mcpServers"][0]["args"], json!(["--cli", "mcp", "--connect", "127.0.0.1:41234", "--allow-path", r"D:\Projects\CAD"]));
     }
 
@@ -1765,7 +1765,7 @@ mod tests {
         assert_eq!(calls.update("t2", Some("Grep"), Some(ToolStatus::Pending)), None);
         assert_eq!(calls.update("t2", None, Some(ToolStatus::Completed)).as_deref(), Some("Grep"), "it never asked");
         assert_eq!(calls.update("t2", None, Some(ToolStatus::Completed)), None, "caught once");
-        assert_eq!(calls.update("t3", Some("mcp__solidcraft-app__batch"), Some(ToolStatus::Completed)), None, "not a read tool");
+        assert_eq!(calls.update("t3", Some("mcp__witness-cad-app__batch"), Some(ToolStatus::Completed)), None, "not a read tool");
         assert_eq!(calls.update("t4", Some("Read"), Some(ToolStatus::Failed)), None, "a failed read read nothing");
         assert_eq!(calls.update("t5", None, Some(ToolStatus::Completed)), None, "another agent's call");
         assert_eq!(calls.update("t6", Some("Write"), Some(ToolStatus::Completed)).as_deref(), Some("Write"), "a write that never asked");

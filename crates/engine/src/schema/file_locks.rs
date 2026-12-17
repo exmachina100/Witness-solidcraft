@@ -100,7 +100,7 @@ fn is_false(b: &bool) -> bool {
 pub struct LockEntry {
     /// The lock file's path.
     pub path: String,
-    /// The design file it belongs to, by name (`Bracket.sc` for `.~Bracket.sc.lock`).
+    /// The design file it belongs to, by name (`Bracket.wcad` for `.~Bracket.wcad.lock`).
     pub design: String,
     /// `live`: held by this app, or by a process seen running on this computer. `stale`: left
     /// behind, `reason` says why. `unknown`: fresh, but its owner can't be looked up from here (see
@@ -131,7 +131,7 @@ pub struct LockOwner {
     pub host: String,
     /// The user's name.
     pub user: String,
-    /// The SolidCraft version.
+    /// The Witness CAD version.
     pub app: String,
     /// The process id.
     pub pid: u32,

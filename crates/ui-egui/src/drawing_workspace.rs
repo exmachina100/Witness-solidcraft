@@ -3905,13 +3905,13 @@ mod tests {
         h.app.run("solid.box", json!({"length":60,"width":35,"height":12})).unwrap();
         enter(&mut h.app, true).unwrap();
         h.app.run("drawing.create", json!({})).unwrap();
-        for (asked, written) in [("Shop.json", "Shop.scdwgt"), ("Older.scdwg", "Older.scdwgt")] {
+        for (asked, written) in [("Shop.json", "Shop.wcaddwgt"), ("Older.wcaddwg", "Older.wcaddwgt")] {
             h.app.status = None;
             let path = h.dir.join(asked);
             let saved = h.app.run("drawing.template.save", json!({"path": path.to_string_lossy()})).unwrap();
             assert!(saved["path"].as_str().is_some_and(|p| p.ends_with(written)), "{saved}");
             let (text, _, error) = h.app.status.clone().unwrap();
-            assert!(!error && text.contains(written) && text.contains(".scdwgt"), "{text}");
+            assert!(!error && text.contains(written) && text.contains(".wcaddwgt"), "{text}");
             assert!(!path.exists() && h.dir.join(written).is_file(), "{asked}");
         }
     }
@@ -4607,15 +4607,15 @@ mod tests {
         let steps = h.app.session.undo.len();
         drawing_menu(&mut h, "Save as Drawing Template");
         h.frames(3);
-        assert!(h.dir.join("Bracket template.scdwgt").is_file(), "the .scdwgt file the save picker names is written");
-        assert!(status(&h).contains("Bracket template.scdwgt"), "{}", status(&h));
+        assert!(h.dir.join("Bracket template.wcaddwgt").is_file(), "the .wcaddwgt file the save picker names is written");
+        assert!(status(&h).contains("Bracket template.wcaddwgt"), "{}", status(&h));
         assert_eq!(h.app.session.undo.len(), steps, "saving a template is no undo step");
 
         let sheet = solidcraft_engine::doc::ids::encode(the_drawing(&h).sheets[0].id);
         h.app.run("drawing.sheet.set", json!({"sheet": sheet, "size": SheetSize::Standard(PaperSize::A4)})).unwrap();
         let steps = h.app.session.undo.len();
         drawing_menu(&mut h, "Apply Drawing Template");
-        *next.borrow_mut() = choose("Bracket template.scdwgt");
+        *next.borrow_mut() = choose("Bracket template.wcaddwgt");
         h.step(&json!({"click":{"handle":"drawing:template:file"}})).unwrap();
         h.frames(4);
         let changes = format!("{} changes to match the template.", the_drawing(&h).sheets[0].name);
@@ -4631,14 +4631,14 @@ mod tests {
         h.frames(3);
         assert_eq!((size(&h), h.app.session.undo.len()), (SheetSize::Standard(PaperSize::A3), steps + 1));
 
-        // A `.json` name typed in the save picker: the template goes beside it as `.scdwgt`, and the
+        // A `.json` name typed in the save picker: the template goes beside it as `.wcaddwgt`, and the
         // status line is the engine's note saying so, not a "saved" naming the `.json` file.
         let old = h.dir.join("Old.json").to_string_lossy().into_owned();
         h.app.services.pick_save = Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(old.clone())))));
         drawing_menu(&mut h, "Save as Drawing Template");
         h.frames(3);
-        assert!(h.dir.join("Old.scdwgt").is_file());
-        assert_eq!(status(&h), solidcraft_ui_text::format("drawing.template_saved_as_scdwgt", &[("name", "Old.scdwgt")]));
+        assert!(h.dir.join("Old.wcaddwgt").is_file());
+        assert_eq!(status(&h), solidcraft_ui_text::format("drawing.template_saved_as_scdwgt", &[("name", "Old.wcaddwgt")]));
 
         h.app.run("drawing.sheet.set", json!({"sheet": sheet, "size": SheetSize::Standard(PaperSize::A4)})).unwrap();
         std::fs::write(h.dir.join("notes.json"), r#"{"notes":[]}"#).unwrap();
@@ -4652,12 +4652,12 @@ mod tests {
         h.step(&json!({"click":{"handle":"dialog:ok"}})).unwrap();
         h.frames(3);
         assert!(std::sync::Arc::ptr_eq(&h.app.session.doc, &doc), "nothing changes");
-        let template_types = vec!["scdwgt", "scdwg", "json"];
-        assert_eq!(*offered.borrow(), [vec!["scdwgt"], template_types.clone(), template_types.clone(), template_types], "save offers .scdwgt");
+        let template_types = vec!["wcaddwgt", "wcaddwg", "json"];
+        assert_eq!(*offered.borrow(), [vec!["wcaddwgt"], template_types.clone(), template_types.clone(), template_types], "save offers .wcaddwgt");
 
         // The broken file put right and picked again at the same path, with the design unchanged: it
         // is read again, so its dry run replaces the message and Apply restyles the drawing.
-        std::fs::copy(h.dir.join("Bracket template.scdwgt"), h.dir.join("notes.json")).unwrap();
+        std::fs::copy(h.dir.join("Bracket template.wcaddwgt"), h.dir.join("notes.json")).unwrap();
         *next.borrow_mut() = choose("notes.json");
         h.step(&json!({"click":{"handle":"drawing:template:file"}})).unwrap();
         h.frames(4);

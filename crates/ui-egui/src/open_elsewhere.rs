@@ -346,7 +346,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-locks-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let files = (0..designs).map(|i| dir.join(format!("design-{i}.sc"))).collect();
+        let files = (0..designs).map(|i| dir.join(format!("design-{i}.wcad"))).collect();
         (dir, files)
     }
 

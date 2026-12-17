@@ -32,7 +32,12 @@ use solidcraft_theme::Tokens;
 /// The Mac App Store build (the `mas` cargo feature, issue #26091): the store updates the app, so
 /// it never checks, offers, downloads or installs an update, and Help and Preferences leave the
 /// update entries out (App Review guideline 2.4.5(vii)). Every other build leaves it false.
-pub const STORE_BUILD: bool = cfg!(feature = "mas");
+pub const STORE_BUILD: bool = cfg!(feature = "mas") || !OWN_RELEASES;
+
+/// Whether there are releases of this program to update to. The updater below asks for SolidCraft's
+/// and would put SolidCraft in place of Witness CAD, so it stays out until [`REPO`] and the
+/// release key are Witness CAD's own. The tests keep it working until then.
+const OWN_RELEASES: bool = cfg!(test);
 
 /// The repository releases come from.
 pub const REPO: &str = "tangency-labs/solidcraft";
@@ -104,7 +109,8 @@ pub fn comparable(v: &semver::Version) -> semver::Version {
 /// candidate and nightly releases are all tagged `v<version>`), else, for a development build or
 /// a string that is not a version, the release history.
 pub fn release_notes_url(version: &str, release_build: bool) -> String {
-    const HISTORY: &str = "https://github.com/tangency-labs/solidcraft/releases";
+    const HISTORY: &str =
+        if OWN_RELEASES { "https://github.com/tangency-labs/solidcraft/releases" } else { "https://github.com/exmachina100/Witness-solidcraft/releases" };
     if release_build && parse_version(version).is_some() && version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')) {
         format!("{HISTORY}/tag/v{version}")
     } else {
@@ -303,7 +309,7 @@ pub fn this_install() -> InstallKind {
 #[cfg(windows)]
 fn msi_install_dir(machine: bool) -> Option<PathBuf> {
     let hive = if machine { winreg::enums::HKEY_LOCAL_MACHINE } else { winreg::enums::HKEY_CURRENT_USER };
-    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\SolidCraft").ok()?;
+    let key = winreg::RegKey::predef(hive).open_subkey(r"Software\Witness CAD").ok()?;
     key.get_value::<String, _>("InstallDir").ok().map(PathBuf::from)
 }
 
@@ -580,7 +586,7 @@ impl Release {
             })
             .collect();
         Ok(Release {
-            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("SolidCraft {tag}")),
+            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("Witness CAD {tag}")),
             tag,
             notes,
             page,

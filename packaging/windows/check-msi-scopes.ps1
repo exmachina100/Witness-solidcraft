@@ -161,7 +161,7 @@ function Get-Installed([int] $Context) {
   $found = @()
   foreach ($product in @(Invoke-Com $Installer 'ProductsEx' 'GetProperty' @('', '', $Context))) {
     if ($null -eq $product) { continue }
-    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'SolidCraft') {
+    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'Witness CAD') {
       $found += Invoke-Com $product 'InstallProperty' 'GetProperty' @('VersionString')
     }
   }

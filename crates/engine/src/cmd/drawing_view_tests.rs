@@ -5038,7 +5038,7 @@ fn flat_alignment_longest_edge_fits_the_exact_blank_and_survives_reopen() {
         assert_eq!(s.drawing("test").unwrap().view(ordinary).unwrap(), &original);
         let before = flat_strokes(&s, id);
         let drawing = s.open_drawing.unwrap();
-        let opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "flat-alignment.sc");
+        let opened = crate::drawing_scene::tests::reopened(&mut s, drawing, "flat-alignment.wcad");
         let kept = opened.drawing("test").unwrap().view(id).unwrap();
         assert_eq!(kept.rotation, 330.0);
         assert_eq!(flat_strokes(&opened, id), before);

@@ -5303,7 +5303,7 @@ fn prepare_preferences(
         [("part_drawing_template", &new.part_drawing_template, false), ("assembly_drawing_template", &new.assembly_drawing_template, true)]
     {
         if !is_new_drawing_template(chosen, assembly) {
-            return Err(format!("`{key}` must be one of {}, or a .scdwgt, .scdwg or .json template file", templates_for(assembly).join(", ")));
+            return Err(format!("`{key}` must be one of {}, or a .wcaddwgt, .wcaddwg or .json template file", templates_for(assembly).join(", ")));
         }
     }
     if !accepted::home_fit_size(&new) {
@@ -15002,7 +15002,7 @@ mod tests {
         let scratch = Scratch(std::env::temp_dir().join(format!("solidcraft-template-pref-{}-{stamp}", std::process::id())));
         std::fs::create_dir(&scratch.0).unwrap();
         let dir = scratch.0.clone();
-        let file = dir.join("Shop A1.scdwgt").to_string_lossy().into_owned();
+        let file = dir.join("Shop A1.wcaddwgt").to_string_lossy().into_owned();
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         app.run("solid.box", json!({"length": 40, "width": 30, "height": 10})).unwrap();
         app.run("drawing.create", json!({"template": "iso-a1-part"})).unwrap();
@@ -15010,7 +15010,7 @@ mod tests {
         app.run("drawing.close", json!({})).unwrap();
         assert!(set(&mut app, &json!({"part_drawing_template": dir.join("shop.pdf").to_string_lossy()})).is_err());
         // A template saved as a .scdwg drawing file before templates had .scdwgt is still taken.
-        assert!(set(&mut app, &json!({"part_drawing_template": dir.join("Shop A2.scdwg").to_string_lossy()})).is_ok());
+        assert!(set(&mut app, &json!({"part_drawing_template": dir.join("Shop A2.wcaddwg").to_string_lossy()})).is_ok());
         set(&mut app, &json!({"part_drawing_template": file, "assembly_drawing_template": file})).unwrap();
         let mut other = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         other.load_prefs(&app.prefs());
@@ -15022,10 +15022,10 @@ mod tests {
         let d = app.session.drawing("test").unwrap().clone();
         assert_eq!(d.sheets[0].sheet.size, SheetSize::Standard(PaperSize::A1), "from the file");
         app.run("drawing.close", json!({})).unwrap();
-        let gone = dir.join("gone.scdwgt").to_string_lossy().into_owned();
+        let gone = dir.join("gone.wcaddwgt").to_string_lossy().into_owned();
         set(&mut app, &json!({"part_drawing_template": gone})).unwrap();
         let refused = app.run("drawing.create", json!({})).unwrap_err();
-        assert!(refused.contains("gone.scdwgt"), "{refused}");
+        assert!(refused.contains("gone.wcaddwgt"), "{refused}");
         assert_eq!(lenient(&json!({"part_drawing_template": gone})).part_drawing_template, gone, "kept while it can't be read");
         assert!(set(&mut app, &json!({"part_drawing_template": format!("{file} ")})).is_err(), "as drawing.create would read it");
     }
@@ -15041,7 +15041,7 @@ mod tests {
             let response = response.clone();
             Box::pin(std::future::poll_fn(move |_| response.borrow_mut().take().map_or(std::task::Poll::Pending, std::task::Poll::Ready)))
         }));
-        let file = h.dir.join("Shop A3.scdwgt").to_string_lossy().into_owned();
+        let file = h.dir.join("Shop A3.wcaddwgt").to_string_lossy().into_owned();
         let built_in = h.app.preferences.part_drawing_template.clone();
         for close in [Some("cancel"), Some("ok"), None] {
             h.call("ui.prefs", json!({"open": "Design"}));
@@ -15309,11 +15309,11 @@ mod tests {
 
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         app.open_path(&path);
-        assert!(app.stand_up.is_none(), "SolidCraft's own exports already have Z up");
+        assert!(app.stand_up.is_none(), "Witness CAD's own exports already have Z up");
         // Another originating system is offered (asked in the dialog, without looking at how the
         // flat box rests).
         let text = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+        std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'")).unwrap();
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
         app.open_path(&path);
         let offered = app.stand_up.clone().unwrap_or_default();
@@ -15348,7 +15348,7 @@ mod tests {
         let mut src = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         src.run("solid.box", json!({"length": 10, "width": 40, "height": 5})).unwrap();
         src.run("file.export", json!({"path": path})).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap().replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'");
+        let text = std::fs::read_to_string(&path).unwrap().replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'");
         std::fs::write(&path, &text).unwrap();
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
@@ -17602,7 +17602,7 @@ mod appearance_kit_tests {
         for key in FIELDS {
             let page = FIELD_PAGES.iter().find(|(field, _)| field == key).map(|(_, page)| *page);
             assert_eq!(page, Some(Some(PAGE_APPEARANCE)), "{key} is a preference of the Appearance page");
-            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is SolidCraft's, stored the same way");
+            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is Witness CAD's, stored the same way");
         }
         assert!(!saved.as_object().is_some_and(|o| o.contains_key("appearance")), "no nested key: the fields stay at the top level");
     }
@@ -17627,7 +17627,7 @@ mod appearance_kit_tests {
         let p = &app.preferences;
         assert_eq!((p.theme.as_str(), p.theme_night.as_str(), p.ui_font.as_str()), ("system", "gruvbox-dark", "Test Sans"));
         assert_eq!((p.color_vision, p.ui_scale), (ColorVision::Tritan, 1.25));
-        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "SolidCraft's own settings are kept");
+        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "Witness CAD's own settings are kept");
     }
 
     /// One appearance value this version cannot read costs only that value: the other appearance
@@ -17651,7 +17651,7 @@ mod appearance_kit_tests {
         assert_eq!((p.theme.as_str(), p.theme_day.as_str(), p.theme_night.as_str()), ("light", "light", "gruvbox-dark"));
         // The retired global accent is folded into the theme's own accent option on load.
         assert_eq!((p.ui_font.as_str(), p.color_vision), ("Test Sans", ColorVision::Deutan));
-        assert!(p.logo_accent, "SolidCraft's own Appearance setting loads");
+        assert!(p.logo_accent, "Witness CAD's own Appearance setting loads");
         assert_eq!(p.default_units, "in", "a preference of another page loads");
     }
 }

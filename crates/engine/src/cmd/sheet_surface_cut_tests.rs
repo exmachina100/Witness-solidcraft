@@ -1588,7 +1588,7 @@ fn a_stud_saved_by_0_62_with_a_length_beside_a_parameter_says_it_came_out_differ
         |s: &Session| -> Vec<Option<f64>> { s.model.state().surface_sheets.iter().flat_map(|sk| sk.hardware.iter().map(|h| h.length)).collect() };
     // The same file with each feature's result tag at this build's numbers.
     let dir = tempfile::tempdir().unwrap();
-    let retagged = dir.path().join("retagged.sc");
+    let retagged = dir.path().join("retagged.wcad");
     let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
     let mut out = zip::ZipWriter::new(std::fs::File::create(&retagged).unwrap());
     for i in 0..archive.len() {
@@ -2435,7 +2435,7 @@ fn a_blind_hole_whose_floor_fills_its_rim_is_a_pocket_of_the_flat() {
 #[test]
 fn a_saved_flange_on_the_half_no_longer_kept_says_it_came_out_differently() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("slot-halves.sc");
+    let path = dir.path().join("slot-halves.wcad");
     std::fs::write(&path, include_bytes!("../tests/fixtures/sheet-slot-equal-halves-0.62.0.sc")).unwrap();
     let mut s = Session::default();
     let opened = run(&mut s, "doc.open", json!({"path": path.to_string_lossy()}));

@@ -72,15 +72,15 @@ fn answered(h: &mut Harness, reply: &Receiver<Value>) -> Value {
 #[test]
 fn a_command_that_only_reads_the_design_it_names_computes_ahead() {
     let insert = |params: Value| computes_ahead("component.insert_design", &params);
-    assert!(insert(json!({"path": "block.sc", "translate": [5, 5, 10]})));
+    assert!(insert(json!({"path": "block.wcad", "translate": [5, 5, 10]})));
     assert!(insert(json!({"path": "block.json", "format": null})));
-    assert!(computes_ahead("component.relink", &json!({"component": 3, "path": "block.sc"})));
+    assert!(computes_ahead("component.relink", &json!({"component": 3, "path": "block.wcad"})));
 
     assert!(!insert(json!({"path": "board.kicad_pcb"})), "an importer reads it");
-    assert!(!insert(json!({"path": "block.sc", "format": "acme.importer"})), "an importer reads it");
-    assert!(!insert(json!({"path": "block.sc", "file": "other.sc"})));
-    assert!(!computes_ahead("component.extract", &json!({"component": 3, "path": "block.sc"})), "it writes the file");
-    assert!(!computes_ahead("file.save_as", &json!({"path": "block.sc"})));
+    assert!(!insert(json!({"path": "block.wcad", "format": "acme.importer"})), "an importer reads it");
+    assert!(!insert(json!({"path": "block.wcad", "file": "other.wcad"})));
+    assert!(!computes_ahead("component.extract", &json!({"component": 3, "path": "block.wcad"})), "it writes the file");
+    assert!(!computes_ahead("file.save_as", &json!({"path": "block.wcad"})));
 }
 
 /// The batch leaves the window thread: the insert, the move and both clearance checks are
@@ -90,7 +90,7 @@ fn a_command_that_only_reads_the_design_it_names_computes_ahead() {
 #[test]
 fn a_batch_that_inserts_a_design_measures_its_clearance_checks_beside_the_window() {
     let mut h = plate();
-    let block = h.dir.join("block.sc");
+    let block = h.dir.join("block.wcad");
     save_block(&block);
     h.app.apply_off_thread = Some(Duration::ZERO);
     h.app.preferences.agent_off_thread = true;

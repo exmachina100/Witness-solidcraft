@@ -435,6 +435,9 @@ fn path_ext(text: &str) -> &'static str {
     let ext = name.get(dot + 1..).unwrap_or_default();
     let ext = ext.trim_end_matches(|c: char| !c.is_ascii_alphanumeric());
     match ext.to_ascii_lowercase().as_str() {
+        "wcad" => "wcad",
+        "wcadprt" => "wcadprt",
+        "wcadasm" => "wcadasm",
         "sc" => "sc",
         "solidcraft" => "solidcraft",
         "step" => "step",
@@ -476,7 +479,7 @@ mod tests {
     fn a_shared_draft_keeps_numbers_and_drops_names_and_paths() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("could not read /home/ada/parts/{CANARY}.sc"),
+            "message": format!("could not read /home/ada/parts/{CANARY}.wcad"),
             "location": "C:\\Users\\ada\\src\\crash.rs:12",
             "backtrace": ["solidcraft_engine::crash (C:\\Users\\ada\\.cargo\\registry\\src\\index\\solidcraft-engine-0.40.0\\src\\crash.rs:12)"],
             "command": {
@@ -488,7 +491,7 @@ mod tests {
                     "targets": ["Body3"],
                     "plane": "XY",
                     "expression": format!("width + {CANARY}Two + 2 mm"),
-                    (format!("{CANARY}Key")): "C:\\Users\\ada\\bracket.sc"
+                    (format!("{CANARY}Key")): "C:\\Users\\ada\\bracket.wcad"
                 }
             }
         });
@@ -528,7 +531,7 @@ mod tests {
             "backtrace": [
                 "at C:\\Windows\\System32\\ntdll.dll+0x1234",
                 "at C:\\Users\\ada\\AppData\\Local\\solidcraft\\driver.dll+0x20",
-                "at C:\\Program Files\\SolidCraft\\solidcraft.exe+0x10",
+                "at C:\\Program Files\\Witness CAD\\solidcraft.exe+0x10",
                 "driver.dll+0x1234",
                 "at C:\\Users\\ada\\Private Alpha Beta Gamma Delta Epsilon Zeta Eta\\driver.dll+0x20 (address 0x120)"
             ]
@@ -546,7 +549,7 @@ mod tests {
     fn a_saved_unknown_command_is_absent_from_the_public_summary() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("SolidCraft ended without a clean exit while running `{CANARY}`"),
+            "message": format!("Witness CAD ended without a clean exit while running `{CANARY}`"),
             "location": format!("unclean exit in {CANARY}"),
             "command": {"command": CANARY}
         });
@@ -560,11 +563,11 @@ mod tests {
     fn original_names_are_replaced_without_rewriting_placeholders() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": "unavailable /home/ada/draft.sc for body path",
+            "message": "unavailable /home/ada/draft.wcad for body path",
             "command": {"command": "solid.box", "params": {"body_name": "path"}}
         });
         let shared = for_draft(&report);
-        assert_eq!(shared.message, "unavailable <path #1 .sc> for body <name #1>");
+        assert_eq!(shared.message, "unavailable <path #1 .wcad> for body <name #1>");
     }
 
     #[test]

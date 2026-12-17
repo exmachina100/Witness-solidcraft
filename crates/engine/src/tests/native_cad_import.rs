@@ -23,8 +23,8 @@ const FAR_LINE_FCSTD: &[u8] = include_bytes!("../../../io/src/native_cad/fixture
 #[test]
 fn a_freecad_box_on_far_held_lines_survives_a_linked_design_round_trip() {
     let (dir, path) = file("far-held-lines", "far_line_block.FCStd", FAR_LINE_FCSTD);
-    let source = dir.join("source.sc");
-    let host = dir.join("host.sc");
+    let source = dir.join("source.wcad");
+    let host = dir.join("host.wcad");
     let mut part = Session::default();
     run(&mut part, "doc.open", json!({"path": path, "reader": "cadmpeg"}));
     assert!((volume(&mut part) - 6000.0).abs() < 1e-6);
@@ -461,14 +461,14 @@ fn either_reader_names_the_program_and_its_up_axis() {
     run(&mut source, "solid.box", json!({"length": 10, "width": 40, "height": 5}));
     run(&mut source, "file.export", json!({"path": step.to_string_lossy()}));
     let text = std::fs::read_to_string(&step).unwrap();
-    let (named, described) = ("'SolidCraft','SolidCraft'", "FILE_DESCRIPTION((");
+    let (named, described) = ("'Witness CAD','Witness CAD'", "FILE_DESCRIPTION((");
     assert!(text.contains(named) && text.contains(described), "{text}");
     let iges = String::from_utf8(two_boxes_iges()).unwrap();
-    let native = "10HSolidCraft,19H";
+    let native = "11HWitness CAD,20H";
     assert!(iges.contains(native), "{iges}");
     let mut files = Vec::new();
     for (preprocessor, system, description, want) in [
-        ("SolidCraft", "SolidCraft", "", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("Witness CAD", "Witness CAD", "", ("Witness CAD", Some(("z", "Witness CAD")))),
         ("SwSTEP 2.0", "SolidWorks 2021", "", ("SolidWorks 2021", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "SolidWorks export", ("Example CAD", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "", ("Example CAD", None)),
@@ -478,11 +478,11 @@ fn either_reader_names_the_program_and_its_up_axis() {
         files.push(("step", header, want));
     }
     for (system, want) in [
-        ("SolidCraft", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("Witness CAD", ("Witness CAD", Some(("z", "Witness CAD")))),
         ("SolidWorks", ("SolidWorks", Some(("y", "SolidWorks")))),
         ("ExampleCAD", ("ExampleCAD", None)),
     ] {
-        files.push(("igs", iges.replacen(native, &format!("10H{system},19H"), 1), want));
+        files.push(("igs", iges.replacen(native, &format!("{}H{system},20H", system.len()), 1), want));
     }
     for (k, (ext, contents, (system, up))) in files.into_iter().enumerate() {
         let path = dir.join(format!("part{k}.{ext}"));

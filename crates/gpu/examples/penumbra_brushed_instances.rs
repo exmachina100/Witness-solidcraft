@@ -109,7 +109,7 @@ fn host(rows: &[Placed]) -> R<ImageHost> {
 }
 fn save(s: &Session, out: &Path, tag: &str) -> R<Session> {
     let bits = solidcraft_io::write_design_container(&s.doc)?;
-    fs::write(out.join(format!("{tag}.sc")), &bits)?;
+    fs::write(out.join(format!("{tag}.wcad")), &bits)?;
     Ok(Session::new(solidcraft_io::read_design(&bits)?))
 }
 fn saved_view(s: &mut Session) -> R<Value> {

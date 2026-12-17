@@ -369,9 +369,9 @@ fn step_replies_include_originating_system() -> std::result::Result<(), Box<dyn 
     source.execute("solid.box", &json!({"length": 10, "width": 40, "height": 5}))?;
     source.execute("file.export", &json!({"path": path.to_string_lossy()}))?;
     let text = std::fs::read_to_string(&path)?;
-    assert!(text.contains("'SolidCraft','SolidCraft'"));
-    for system in ["SolidCraft", "Example CAD"] {
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", &format!("'SolidCraft','{system}'")))?;
+    assert!(text.contains("'Witness CAD','Witness CAD'"));
+    for system in ["Witness CAD", "Example CAD"] {
+        std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", &format!("'Witness CAD','{system}'")))?;
         for command in ["file.insert_step", "doc.open"] {
             let reply = Session::default().execute(command, &json!({"path": path.to_string_lossy()}))?;
             assert_eq!(reply.get("system").and_then(Value::as_str), Some(system), "{command}: {reply}");
@@ -392,10 +392,10 @@ fn step_replies_name_a_y_up_exporter() -> std::result::Result<(), Box<dyn std::e
     source.execute("solid.box", &json!({"length": 10, "width": 40, "height": 5}))?;
     source.execute("file.export", &json!({"path": path.to_string_lossy()}))?;
     let text = std::fs::read_to_string(&path)?;
-    let header = "'SolidCraft','SolidCraft'";
+    let header = "'Witness CAD','Witness CAD'";
     assert!(text.contains(header));
     for (preprocessor, system, want) in [
-        ("SolidCraft", "SolidCraft", Some(("z", "SolidCraft"))),
+        ("Witness CAD", "Witness CAD", Some(("z", "Witness CAD"))),
         ("SolidWorks 2021", "SolidWorks 2021", Some(("y", "SolidWorks"))),
         ("Example CAD", "SOLIDWORKS 2019", Some(("y", "SolidWorks"))),
         ("Example CAD", "Example CAD", None),
@@ -482,7 +482,7 @@ fn the_indexed_step_body_rebuilds_without_the_source_file() {
     let path = frame_file("body-index-save");
     let mut s = Session::default();
     run(&mut s, "file.insert_step", json!({"path": path, "body_index": 2}));
-    let design = std::path::Path::new(&path).with_file_name("indexed.sc");
+    let design = std::path::Path::new(&path).with_file_name("indexed.wcad");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "cache": false}));
     std::fs::remove_file(&path).unwrap();
 
@@ -534,7 +534,7 @@ fn check_linked_step_reread(tag: &str, options: Value) {
     assert_eq!(updated["failed"], json!([]), "{options}: {updated}");
     assert_eq!(kept(&s), before, "{options}");
 
-    let design = std::path::Path::new(&path).with_file_name("linked.sc");
+    let design = std::path::Path::new(&path).with_file_name("linked.wcad");
     run(&mut s, "file.save_as", json!({"path": design.to_string_lossy(), "linked_bodies": false}));
     let mut reopened = Session::default();
     run(&mut reopened, "doc.open", json!({"path": design.to_string_lossy()}));

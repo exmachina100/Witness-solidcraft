@@ -4831,7 +4831,7 @@ fn a_resourced_link_breaks_the_routes_anchor() {
     let dir = std::env::temp_dir().join(format!("solidcraft-route-guard-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.sc");
+    let source = dir.join("source.wcad");
     run(&mut s_from(&source, 10), "file.save", json!({"path": source}));
     let mut s = Session::default();
     run(&mut s, "component.insert_design", json!({"path": source, "structure": true}));
@@ -4847,7 +4847,7 @@ fn a_resourced_link_breaks_the_routes_anchor() {
     assert_eq!(listed["routes"][0]["anchors"][1]["state"], "at", "{listed}");
     // A different source, its parts sharing the first one's ids, replaces the link under the
     // same host component: every path and component id stays, the geometry changes.
-    let other = dir.join("other.sc");
+    let other = dir.join("other.wcad");
     run(&mut s_from(&other, 17), "file.save", json!({"path": other}));
     run(&mut s, "component.relink", json!({"component": "source", "path": other, "structure": true}));
     let listed = run(&mut s, "route.list", json!({}));
@@ -6392,7 +6392,7 @@ fn explode_show_keeps_a_move_equal_to_a_saved_views() {
     run(&mut s, "explode.show", json!({}));
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(s.pending_moves, both);
-    let save = s.execute("file.save_as", &json!({"path": std::env::temp_dir().join("sc-explode-own.sc").to_string_lossy()})).unwrap_err().to_string();
+    let save = s.execute("file.save_as", &json!({"path": std::env::temp_dir().join("sc-explode-own.wcad").to_string_lossy()})).unwrap_err().to_string();
     assert!(save.contains("C:1 moved") && !save.contains("B:1"), "{save}");
     run(&mut s, "explode.show", json!({}));
     assert_eq!(s.pending_moves, moved);

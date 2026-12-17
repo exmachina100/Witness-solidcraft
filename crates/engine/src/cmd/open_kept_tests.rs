@@ -66,7 +66,7 @@ fn a_thinned_model_another_build_saved_is_never_kept_as_this_builds() {
     let pieces: Vec<_> = differs.bodies.iter().enumerate().map(|(i, _)| vec![(i, 1)]).collect();
     let (thinned, _, _) = differs.thinned(&pieces, 0).unwrap();
     assert_eq!(thinned.records["states"].as_array().unwrap().len(), 1, "the final state only");
-    let path = with_stale_model(dir.path(), "thinned.sc", &s.doc, &thinned);
+    let path = with_stale_model(dir.path(), "thinned.wcad", &s.doc, &thinned);
 
     let mut first = windowed();
     first.execute("doc.open", &json!({"path": path})).unwrap();
@@ -104,7 +104,7 @@ fn a_rebuild_on_another_kernel_starts_the_rebuild_beside_the_window_again() {
     other.execute("solid.box", &json!({"body_name": "Block", "length": 10, "width": 20, "height": 40})).unwrap();
     let mut differs = s.model.saved(&s.doc).unwrap();
     differs.bodies = other.model.saved(&other.doc).unwrap().bodies;
-    let path = with_stale_model(dir.path(), "other.sc", &s.doc, &differs);
+    let path = with_stale_model(dir.path(), "other.wcad", &s.doc, &differs);
 
     let mut opened = Session { open_stale: Some(Box::new(|_| panic!("nothing view-only is shown"))), ..Session::default() };
     opened.execute("doc.open", &json!({"path": path})).unwrap();
@@ -155,7 +155,7 @@ fn a_design_saved_with_a_hole_to_a_point_near_a_face_keeps_its_saved_hole_and_sa
             }
         }
     }
-    let path = with_stale_model(dir.path(), "hole-to-point.sc", &this_build.doc, &saved);
+    let path = with_stale_model(dir.path(), "hole-to-point.wcad", &this_build.doc, &saved);
 
     // A script's open rebuilds with this build and compares with the file's model.
     let mut opened = Session::default();

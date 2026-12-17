@@ -484,7 +484,54 @@ fn login_of(k: &Known, home: Option<&Path>) -> Login {
 
 /// Look for every known agent. Blocking (each probe has a time limit): run it off the UI thread.
 pub fn detect() -> Detection {
-    detect_in(&search_dirs(), home().as_deref(), PROBE_LIMIT)
+    let mut dirs = search_dirs();
+    // npm can keep its global programs in a folder of the user's own choice, which a desktop app's
+    // PATH need not have: npm itself knows it. Asked only while an agent npm installs is missing.
+    if KNOWN.iter().any(|k| !k.retired && k.install.starts_with("npm ") && !k.programs.iter().any(|p| find_in(p, &dirs).is_some()))
+        && let Some(dir) = npm_programs(&dirs, NPM_LIMIT)
+        && !dirs.contains(&dir)
+    {
+        dirs.push(dir);
+    }
+    detect_in(&dirs, home().as_deref(), PROBE_LIMIT)
+}
+
+/// How long npm is given to say where it puts global programs: it starts Node first.
+const NPM_LIMIT: Duration = Duration::from_secs(10);
+
+/// The folder npm puts global programs in (`npm prefix -g`, and its `bin` outside Windows), when npm
+/// is in `dirs`.
+fn npm_programs(dirs: &[PathBuf], limit: Duration) -> Option<PathBuf> {
+    let mut cmd = command_for(&find_in("npm", dirs)?);
+    cmd.args(["prefix", "-g"]);
+    let prefix = PathBuf::from(first_line(cmd, limit)?);
+    let dir = if cfg!(windows) { prefix } else { prefix.join("bin") };
+    (dir.is_absolute() && dir.is_dir()).then_some(dir)
+}
+
+/// The first line `cmd` prints; `None` when it prints nothing, fails or is not done within `limit`.
+fn first_line(mut cmd: Command, limit: Duration) -> Option<String> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // CREATE_NO_WINDOW, as a probe.
+        cmd.creation_flags(0x0800_0000);
+    }
+    let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let start = Instant::now();
+    let done = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status.success(),
+            Ok(None) if start.elapsed() < limit => std::thread::sleep(Duration::from_millis(20)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
+    };
+    let out = read_capped(child.stdout.take());
+    done.then(|| out.lines().map(str::trim).find(|line| !line.is_empty()).map(str::to_string)).flatten()
 }
 
 fn detect_in(dirs: &[PathBuf], home: Option<&Path>, limit: Duration) -> Detection {
@@ -714,6 +761,23 @@ mod tests {
         assert_eq!(ollama_tools(&http, "http://localhost:11434/v1", "chat:4b", true), Some(false));
         let unavailable: super::super::backend::HttpFn = std::sync::Arc::new(|_| Err("unavailable".into()));
         assert_eq!(ollama_tools(&unavailable, "http://localhost:11434/v1", "chat:4b", false), None);
+    }
+
+    /// npm says itself where it puts global programs, so an agent there is found whatever folder that is.
+    #[test]
+    #[cfg(unix)]
+    fn npms_own_folder_is_asked_for() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("witness-cad-npm-{}", std::process::id()));
+        let (path, prefix) = (root.join("path"), root.join("chosen by the user"));
+        std::fs::create_dir_all(prefix.join("bin")).unwrap();
+        std::fs::create_dir_all(&path).unwrap();
+        let npm = path.join("npm");
+        std::fs::write(&npm, format!("#!/bin/sh\n[ \"$1 $2\" = \"prefix -g\" ] && echo \"{}\"\n", prefix.display())).unwrap();
+        std::fs::set_permissions(&npm, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(npm_programs(&[path], NPM_LIMIT), Some(prefix.join("bin")));
+        assert_eq!(npm_programs(&[prefix], NPM_LIMIT), None, "no npm there");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -987,7 +1051,7 @@ mod tests {
             }
         };
         let dirs = search_dirs_in(&env, true);
-        assert_eq!(dirs.first(), Some(&system), "the PATH SolidCraft was given comes first");
+        assert_eq!(dirs.first(), Some(&system), "the PATH Witness CAD was given comes first");
         for node in [program_files.join("nodejs"), x86.join("nodejs"), nvm.clone()] {
             assert!(dirs.contains(&node), "{} in {dirs:?}", node.display());
         }

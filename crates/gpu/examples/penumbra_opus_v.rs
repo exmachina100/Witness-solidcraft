@@ -489,7 +489,7 @@ fn add_extension(input: &Path, v: &Value, out: &Path) -> R<()> {
     let saved = reopen.execute("render.scene", &json!({}))?;
     assert_eq!(stable_rows(&saved)?, new_rows);
     assert_eq!(reopen.execute("render.settings.get", &json!({"name":"OPUS Master"}))?, source_setup);
-    let artifact = out.join("Opus V.sc");
+    let artifact = out.join("Opus V.wcad");
     fs::OpenOptions::new().create_new(true).write(true).open(&artifact)?.write_all(&bytes)?;
     assert_eq!(fs::read(input)?, original_bytes, "the original was not to be edited");
     let provenance = json!({
@@ -560,7 +560,7 @@ fn main() -> R<()> {
     solidcraft_engine_app::install();
     let a: Vec<_> = std::env::args_os().collect();
     if !(a.len() == 4 || a.len() == 5) {
-        return Err("usage: penumbra_opus_v render VEHICLE_JSON NEW_DIR | compose VEHICLE_JSON NEW_DIR OPUS_IV.sc".into());
+        return Err("usage: penumbra_opus_v render VEHICLE_JSON NEW_DIR | compose VEHICLE_JSON NEW_DIR OPUS_IV.wcad".into());
     }
     let v: Value = serde_json::from_slice(&fs::read(&a[2])?)?;
     let output = Path::new(&a[3]);

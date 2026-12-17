@@ -87,7 +87,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return over_cap(Path::new(&a[2]));
     }
     if a.len() != 5 {
-        return Err("usage: penumbra_opus_carousel SUBSET.sc PROVENANCE.json STARTER_EXPORTS NEW_OUT".into());
+        return Err("usage: penumbra_opus_carousel SUBSET.wcad PROVENANCE.json STARTER_EXPORTS NEW_OUT".into());
     }
     let bytes = fs::read(&a[1])?;
     assert!(bytes.len() < (1 << 20));

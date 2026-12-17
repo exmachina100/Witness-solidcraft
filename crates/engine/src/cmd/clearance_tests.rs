@@ -705,9 +705,9 @@ const RIB_CYLINDER_OVERLAP_MM3: f64 = 270.7796;
 /// 27..40 (~271 mm³, with no vertex of either solid strictly inside the other), and a touching-only
 /// part without the penetrating rib.
 fn save_linked_cylinder_and_rib_parts(dir: &std::path::Path) -> (std::path::PathBuf, std::path::PathBuf, std::path::PathBuf) {
-    let cyl_path = dir.join("cyl.sc");
-    let rib_path = dir.join("rib.sc");
-    let touch_path = dir.join("touch.sc");
+    let cyl_path = dir.join("cyl.wcad");
+    let rib_path = dir.join("rib.wcad");
+    let touch_path = dir.join("touch.wcad");
 
     let mut cyl = Session::default();
     run(&mut cyl, "solid.cylinder", json!({"radius": 50, "height": 40, "base": [0, 0, 0], "operation": "new", "body_name": "CylBody"}));
@@ -819,7 +819,7 @@ fn nested_two_level_linked_subassembly_detects_overlap() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let (cyl_path, rib_path, _) = save_linked_cylinder_and_rib_parts(&dir);
-    let sub_path = dir.join("subasm.sc");
+    let sub_path = dir.join("subasm.wcad");
 
     let tx = -430.5;
     let ty = -1100.0;
@@ -1478,8 +1478,8 @@ fn mirrored_countersunk_nuts_in_rails_are_contact_and_penetration_is_overlap() {
     let dir = std::env::temp_dir().join(format!("solidcraft-clearance-mirrored-nuts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let rail_path = dir.join("rail.sc");
-    let nuts_path = dir.join("nuts.sc");
+    let rail_path = dir.join("rail.wcad");
+    let nuts_path = dir.join("nuts.wcad");
 
     let hole_ys = [2.5_f64, -32.5_f64];
     let hole_z = -43.5_f64;
@@ -1660,10 +1660,10 @@ fn nested_disk_in_pocket_far_from_origin_has_no_overlap_at_identity_or_180_deg()
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
 
-    let housing_path = dir.join("housing.sc");
-    let disk_path = dir.join("disk.sc");
-    let inner_sa_path = dir.join("inner_subasm.sc");
-    let outer_sa_path = dir.join("outer_subasm.sc");
+    let housing_path = dir.join("housing.wcad");
+    let disk_path = dir.join("disk.wcad");
+    let inner_sa_path = dir.join("inner_subasm.wcad");
+    let outer_sa_path = dir.join("outer_subasm.wcad");
 
     let (cx, cy) = (688.2, 656.8);
 

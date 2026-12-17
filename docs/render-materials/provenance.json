@@ -133,7 +133,7 @@
     {
       "id": "SRC-SELENE-MECHANISMS",
       "name": "Pinned SolidCraft mechanism reference",
-      "url": "https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/solidcraft-mechanisms/reference.md",
+      "url": "https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/witness-cad-mechanisms/reference.md",
       "use": "Project command conventions and documented actuator planning geometry.",
       "accessed": "2026-10-21",
       "redistribution": "Reference only; no external source assets, media or implementation bundled."

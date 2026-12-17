@@ -26,7 +26,7 @@ pub use model::{Grab, Matrices, Model, Orbit, Pan, Vertex, model};
 
 /// The container formats this reader knows (docs/design-container.md; the second is the
 /// pre-rename draft, docs/compatibility.md).
-const CONTAINERS: &[&str] = &["solidcraft-container/1", "solvecraft-container/1"];
+const CONTAINERS: &[&str] = &["witness-cad-container/1", "solidcraft-container/1", "solvecraft-container/1"];
 /// The largest design file looked at, as the app's own cap on a design (`io::max_design`).
 const MAX_FILE: u64 = 2 << 30;
 /// More entries than any design the app writes (docs/design-container.md, "Bounds").

@@ -12,9 +12,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::slicers;
 
-/// The formats a target can take, in the order they are offered: `sc` is the SolidCraft design
+/// The formats a target can take, in the order they are offered: `wcad` is the SolidCraft design
 /// file, the rest are what `file.send_to_slicer` writes, and STEP.
-pub const FORMATS: &[&str] = &["3mf", "3mf-tagged", "step", "stl", "sc"];
+pub const FORMATS: &[&str] = &["3mf", "3mf-tagged", "step", "stl", DESIGN_FORMAT];
+/// The design file among [`FORMATS`], and what it was called before this program had file types of
+/// its own: a target saved then still works, and a command may still say it.
+pub const DESIGN_FORMAT: &str = solidcraft_io::DESIGN_EXT;
+pub const LEGACY_DESIGN_FORMAT: &str = "sc";
 
 /// The message of a browser build, which can't start a program.
 pub const WEB_REFUSAL: &str = "Send to App needs the desktop app: a browser can't start a program (download the file instead)";
@@ -95,7 +99,9 @@ impl Default for AppTarget {
 impl AppTarget {
     /// Whether it takes `format`.
     pub fn accepts(&self, format: &str) -> bool {
-        self.formats.iter().any(|f| f == format)
+        // The design file under either of its names.
+        let name = |f: &str| if f == LEGACY_DESIGN_FORMAT { DESIGN_FORMAT.to_owned() } else { f.to_owned() };
+        self.formats.iter().any(|f| name(f) == name(format))
     }
 
     /// Why this target can't be kept or started, if it can't: a blank name, a program that is a
@@ -125,7 +131,7 @@ impl AppTarget {
             }
             expand_arg(arg, None)?;
         }
-        if self.formats.is_empty() || self.formats.iter().any(|f| !FORMATS.contains(&f.as_str())) {
+        if self.formats.is_empty() || self.formats.iter().any(|f| !FORMATS.contains(&f.as_str()) && f != LEGACY_DESIGN_FORMAT) {
             return Err(format!("the formats are some of {}", FORMATS.join(", ")));
         }
         if !self.accepts(&self.default_format) {
@@ -394,17 +400,17 @@ mod tests {
     fn placeholders_become_one_argument_each_and_spaces_stay_inside_it() {
         let app = resolved_for(&["--title", "Part {name} ({format})", "--dir={dir}", "{file}"]);
         let dir = designs();
-        let file = dir.join("Bracket v2-v1.sc");
-        let argv = argv(&app, &file, "Bracket v2", "sc").unwrap();
-        assert_eq!(argv, ["/opt/viewer", "--title", "Part Bracket v2 (sc)", &format!("--dir={}", dir.display()), &file.to_string_lossy()]);
+        let file = dir.join("Bracket v2-v1.wcad");
+        let argv = argv(&app, &file, "Bracket v2", "wcad").unwrap();
+        assert_eq!(argv, ["/opt/viewer", "--title", "Part Bracket v2 (wcad)", &format!("--dir={}", dir.display()), &file.to_string_lossy()]);
     }
 
     #[test]
     fn a_value_after_an_option_is_written_joined_and_a_leading_name_is_refused() {
         // `--title={name}` starts with the option, so a design called -rf can't become a flag.
         let app = resolved_for(&["--title={name}", "{file}"]);
-        let file = designs().join("x.sc");
-        let argv = argv(&app, &file, "-rf", "sc").unwrap();
+        let file = designs().join("x.wcad");
+        let argv = argv(&app, &file, "-rf", "wcad").unwrap();
         assert_eq!(argv[1..], ["--title=-rf", &file.to_string_lossy()]);
         assert!(target("/opt/viewer", &["--title={name}", "{file}"]).check().is_ok());
         for leading in ["{name}", "{name}.txt", "{name}={file}"] {
@@ -416,8 +422,8 @@ mod tests {
     #[test]
     fn the_command_is_shown_with_sample_values_and_quotes_what_has_a_space() {
         let args = ["--title={name}".to_string(), "{file}".to_string()];
-        assert_eq!(preview("/usr/bin/syncapp", &args, "sc").unwrap(), r#"/usr/bin/syncapp "--title=My part" "/home/me/My part-v1.sc""#);
-        assert!(preview("/x", &["{path}".to_string()], "sc").is_err());
+        assert_eq!(preview("/usr/bin/syncapp", &args, "wcad").unwrap(), r#"/usr/bin/syncapp "--title=My part" "/home/me/My part-v1.wcad""#);
+        assert!(preview("/x", &["{path}".to_string()], "wcad").is_err());
         assert_eq!(command_text(&["a".to_string(), "b c".to_string()]), "a \"b c\"");
     }
 
@@ -427,10 +433,10 @@ mod tests {
             target: target("/Applications/Viewer.app", args),
             command: vec!["open".into(), "-a".into(), "/Applications/Viewer.app".into()],
         };
-        let file = designs().join("x.sc");
-        let plain = argv(&bundle(&["{file}"]), &file, "d", "sc").unwrap();
+        let file = designs().join("x.wcad");
+        let plain = argv(&bundle(&["{file}"]), &file, "d", "wcad").unwrap();
         assert_eq!(plain, ["open", "-a", "/Applications/Viewer.app", &file.to_string_lossy()], "the file alone still opens as a document");
-        let titled = argv(&bundle(&["--title={name}", "{file}"]), &file, "My part", "sc").unwrap();
+        let titled = argv(&bundle(&["--title={name}", "{file}"]), &file, "My part", "wcad").unwrap();
         assert_eq!(titled, ["open", "-a", "/Applications/Viewer.app", &file.to_string_lossy(), "--args", "--title=My part"]);
     }
 
@@ -467,9 +473,9 @@ mod tests {
         let mut t = target("/opt/viewer", &["{file}"]);
         t.formats = vec!["dwg".into()];
         assert!(t.check().is_err());
-        t.formats = vec!["sc".into()];
+        t.formats = vec!["wcad".into()];
         assert!(t.check().is_err(), "the default is not among them");
-        t.default_format = "sc".into();
+        t.default_format = "wcad".into();
         assert!(t.check().is_ok());
         t.name = " ".into();
         assert!(t.check().is_err());

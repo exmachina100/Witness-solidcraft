@@ -230,7 +230,7 @@ fn an_editor_open_when_another_builds_design_is_rebuilt_keeps_ok_and_cancel() {
     for ok in [true, false] {
         let mut h = Harness::new();
         h.app.home.open = false;
-        let path = h.dir.join("another-build.sc");
+        let path = h.dir.join("another-build.wcad");
         std::fs::write(&path, &file).unwrap();
         h.app.open_path_async(&path.to_string_lossy());
         // A pointer moving over the window keeps it from being idle until the editor opens, so

@@ -93,11 +93,11 @@ mod tests {
     #[test]
     fn history_on_sends_only_the_path_and_off_names_the_mesh_bodies() {
         let mut f = Package { keep_history: true, bodies: vec![("Plate".into(), true), ("Pin".into(), false)] };
-        assert_eq!(params(&f, "p.sc"), json!({"path": "p.sc"}));
+        assert_eq!(params(&f, "p.wcad"), json!({"path": "p.wcad"}));
         f.keep_history = false;
-        assert_eq!(params(&f, "p.sc"), json!({"path": "p.sc", "keep_history": false, "as_mesh": ["Plate"]}));
+        assert_eq!(params(&f, "p.wcad"), json!({"path": "p.wcad", "keep_history": false, "as_mesh": ["Plate"]}));
         f.bodies[0].1 = false;
-        assert_eq!(params(&f, "p.sc"), json!({"path": "p.sc", "keep_history": false}));
+        assert_eq!(params(&f, "p.wcad"), json!({"path": "p.wcad", "keep_history": false}));
     }
 
     #[test]
@@ -109,20 +109,20 @@ mod tests {
         assert!(form.keep_history);
         assert_eq!(form.bodies, [("Cube".to_string(), false)]);
         let dir = h.dir.clone();
-        h.app.services.pick_save = Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(dir.join("sent.sc").to_string_lossy().into_owned())))));
+        h.app.services.pick_save = Some(Box::new(move |_, _| Box::pin(std::future::ready(Some(dir.join("sent.wcad").to_string_lossy().into_owned())))));
         run(&mut h.app, &form).unwrap();
         h.settle();
-        assert!(h.dir.join("sent.sc").exists());
+        assert!(h.dir.join("sent.wcad").exists());
         assert!(h.app.session.path.is_none(), "the design stays on its own file");
-        assert!(h.app.messages.iter().any(|m| m.text.contains("sent.sc")), "{:?}", h.app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+        assert!(h.app.messages.iter().any(|m| m.text.contains("sent.wcad")), "{:?}", h.app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
     }
 
     #[test]
     fn links_that_could_not_come_in_are_said_in_the_status() {
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), crate::Services::default());
-        report(&mut app, "p.sc", &json!({"not_included": ["the history of plate couldn't be brought in"]}));
+        report(&mut app, "p.wcad", &json!({"not_included": ["the history of plate couldn't be brought in"]}));
         assert!(
-            app.messages.iter().any(|m| m.text.contains("p.sc") && m.text.contains('1')),
+            app.messages.iter().any(|m| m.text.contains("p.wcad") && m.text.contains('1')),
             "{:?}",
             app.messages.iter().map(|m| &m.text).collect::<Vec<_>>()
         );

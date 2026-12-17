@@ -38,7 +38,7 @@ fn designs(tag: &str) -> Designs {
     run(&mut leaf, "joint.gear", json!({"a": "J0", "b": "J1", "ra": 10, "rb": 20}));
     run(&mut leaf, "component.physical_override", json!({"component": "P0", "mass": 3.0}));
     run(&mut leaf, "joint.drive", json!({"joint": "J0", "value": 20}));
-    let leaf_path = dir.join("leaf.sc");
+    let leaf_path = dir.join("leaf.wcad");
     run(&mut leaf, "file.save", json!({"path": leaf_path}));
 
     let mut mid = two_cubes();
@@ -46,7 +46,7 @@ fn designs(tag: &str) -> Designs {
     run(&mut mid, "component.activate", json!({"component": "root"}));
     run(&mut mid, "component.insert_design", json!({"path": leaf_path, "name": "Tool", "translate": [0, 100, 0]}));
     run(&mut mid, "joint.drive", json!({"joint": "Shoulder", "value": 30}));
-    let mid_path = dir.join("mid.sc");
+    let mid_path = dir.join("mid.wcad");
     run(&mut mid, "file.save", json!({"path": mid_path}));
 
     let mut top = hinge();
@@ -375,7 +375,7 @@ fn a_design_outside_the_folders_an_agent_may_use_is_not_read() {
 #[test]
 fn designs_that_link_each_other_are_expanded_once_and_the_link_back_stays_welded() {
     let dir = temp("expand-cycle");
-    let (a, b) = (dir.join("a.sc"), dir.join("b.sc"));
+    let (a, b) = (dir.join("a.wcad"), dir.join("b.wcad"));
     // `a` holds a box; `b` links it; then `a` is saved again linking `b`, so each links the other.
     let mut first = Session::default();
     run(&mut first, "component.create", json!({"name": "Box"}));
@@ -404,14 +404,14 @@ fn designs_nested_too_deep_stay_welded() {
     let mut first = Session::default();
     run(&mut first, "component.create", json!({"name": "Box"}));
     run(&mut first, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
-    run(&mut first, "file.save", json!({"path": dir.join("d0.sc")}));
+    run(&mut first, "file.save", json!({"path": dir.join("d0.wcad")}));
     for k in 1..=10 {
         let mut s = Session::default();
-        run(&mut s, "component.insert_design", json!({"path": dir.join(format!("d{}.sc", k - 1)), "name": "Inner"}));
-        run(&mut s, "file.save", json!({"path": dir.join(format!("d{k}.sc"))}));
+        run(&mut s, "component.insert_design", json!({"path": dir.join(format!("d{}.wcad", k - 1)), "name": "Inner"}));
+        run(&mut s, "file.save", json!({"path": dir.join(format!("d{k}.wcad"))}));
     }
     let mut top = Session::default();
-    run(&mut top, "component.insert_design", json!({"path": dir.join("d10.sc"), "name": "Deep"}));
+    run(&mut top, "component.insert_design", json!({"path": dir.join("d10.wcad"), "name": "Deep"}));
     let r = run(&mut top, "file.export_urdf", json!({"path": dir.join("r.urdf"), "expand_linked": true}));
     assert_eq!(welded(&r["report"], "Inner", "deeper than 8").len(), 1, "{r}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -702,7 +702,7 @@ fn robot_export_replies_declare_the_modelled_thread_count() {
 #[test]
 fn model_threads_keeps_the_expansion_of_linked_designs() {
     let mut d = designs("expand-model-threads");
-    run(&mut d.top, "file.save", json!({"path": d.dir.join("top.sc")}));
+    run(&mut d.top, "file.save", json!({"path": d.dir.join("top.wcad")}));
     let (a, b) = twin_folders(&d.dir);
     let plain = run(&mut d.top, "file.export", json!({"path": a.join("robot.urdf"), "expand_linked": true, "mimic": true}));
     let threaded =

@@ -1,5 +1,5 @@
-"""SolidCraft behaviour that SKILL.md states, and the facts behind the corrections in
-solidcraft-modeling. A failure here means the skill text is out of date."""
+"""Witness CAD behaviour that SKILL.md states, and the facts behind the corrections in
+witness-cad-modeling. A failure here means the skill text is out of date."""
 
 import json
 import subprocess
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from run import SolidCraftError, execute, run_commands  # noqa: E402
+from run import Witness CADError, execute, run_commands  # noqa: E402
 
 
 def cmd(command: str, /, **params) -> dict:
@@ -141,7 +141,7 @@ def test_a_centred_row_measured_from_the_origin_survives_reaching_zero():
 
 
 def test_pattern_counts_run_from_1_to_1000_and_a_range_rule_does_not_stop_0():
-    with pytest.raises(SolidCraftError, match="pattern count must be 1…1000"):
+    with pytest.raises(Witness CADError, match="pattern count must be 1…1000"):
         execute([
             *holes("2"),
             cmd("config.configure", params=["n"]),
@@ -162,7 +162,7 @@ def test_a_fractional_count_is_refused_unless_explicitly_rounded():
 
     assert copies("6") == 6
     for n, rounded in (("6.4", 6), ("6.5", 7)):
-        with pytest.raises(SolidCraftError, match="a count must be a whole number"):
+        with pytest.raises(Witness CADError, match="a count must be a whole number"):
             copies(n)
         assert copies(n, "round(n)") == rounded
 
@@ -230,7 +230,7 @@ def test_expressions_have_no_conditionals_and_sign_of_zero_is_zero():
     assert evaluate("sign(-3)")["value"] == -1
     assert evaluate("sign(3)")["value"] == 1
     assert evaluate("log(100)")["value"] == 2
-    with pytest.raises(SolidCraftError, match="got an angle"):
+    with pytest.raises(Witness CADError, match="got an angle"):
         execute([cmd("parameters.add", name="a", expression="atan(1)", unit="")])
 
 
@@ -297,7 +297,7 @@ def test_a_later_join_fills_an_earlier_cut():
 def test_a_failed_feature_names_itself_and_saves_nothing(tmp_path):
     design = tmp_path / "design.json"
     run_commands(holes("2"), save=design)
-    with pytest.raises(SolidCraftError, match="Row: pattern count"):
+    with pytest.raises(Witness CADError, match="Row: pattern count"):
         run_commands([cmd("parameters.change", name="n", expression="0")], design=design, save=tmp_path / "out.json")
     assert not (tmp_path / "out.json").exists()
 
@@ -312,7 +312,7 @@ def test_a_command_script_works_as_a_design(tmp_path):
     assert shot.stat().st_size > 0
 
 
-# Corrections to solidcraft-modeling
+# Corrections to witness-cad-modeling
 
 def slot_along_y(last: dict) -> list:
     return [
@@ -326,7 +326,7 @@ def slot_along_y(last: dict) -> list:
 
 
 def test_a_slot_along_y_takes_a_horizontal_dimension_on_its_second_arc():
-    with pytest.raises(SolidCraftError, match="over-constrain"):
+    with pytest.raises(Witness CADError, match="over-constrain"):
         execute(slot_along_y(cmd("sketch.dimension", entities=["origin", "a2.center"], type="vertical", value="33 mm")))
     assert sketch_dof(slot_along_y(
         cmd("sketch.dimension", entities=["origin", "a2.center"], type="horizontal", value="10 mm"))) == 0
@@ -357,7 +357,7 @@ CUBE = cmd("solid.box", length=40, width=40, height=10, center=[0, 0, 5], body_n
 
 
 def test_an_edge_pick_far_from_every_edge_is_refused():
-    with pytest.raises(SolidCraftError, match="nearest edge is 15.000 mm away"):
+    with pytest.raises(Witness CADError, match="nearest edge is 15.000 mm away"):
         execute([CUBE, cmd("solid.fillet", edges=[[20, 20, 25]], radius=1)])
 
 
@@ -380,7 +380,7 @@ def test_a_fillet_between_curved_faces_stops_the_shell():
         cmd("solid.sphere", radius=15, center=[0, 0, 30], operation="join", targets=["C"]),
     ]
     shell = cmd("solid.shell", faces=[[0, 0, 0]], thickness=1.5)
-    with pytest.raises(SolidCraftError, match="offset: only bodies with planes"):
+    with pytest.raises(Witness CADError, match="offset: only bodies with planes"):
         execute([*neck, cmd("solid.fillet", edges=[[8, 0, 30 - (15 ** 2 - 8 ** 2) ** 0.5]], radius=2), shell])
     execute([*neck, shell])
 
@@ -395,7 +395,7 @@ FILLET_CENTROID = (10 - 3 * pi) / (12 - 3 * pi)  # distance of a fillet's cross-
 
 
 def test_an_open_rim_is_rounded_after_the_shell():
-    with pytest.raises(SolidCraftError, match="offset"):
+    with pytest.raises(Witness CADError, match="offset"):
         execute([*OPEN_BOX, RIM, SHELL])
     outer = (40 * 30 - (4 - pi) * 9) * 20
     cavity = (36 * 26 - (4 - pi) * 1) * 18

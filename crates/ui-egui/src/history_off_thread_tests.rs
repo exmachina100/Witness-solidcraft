@@ -2004,7 +2004,7 @@ fn linked_file_notifications_retry_and_deliver_without_a_design_edit() {
             ..Default::default()
         },
     );
-    let source = root.join("part.sc");
+    let source = root.join("part.wcad");
     let mut part = solidcraft_engine_app::session();
     part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
     part.execute("file.save", &json!({"path":source})).unwrap();

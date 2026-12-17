@@ -1513,12 +1513,12 @@ pub struct Session {
     /// The drawing open (by id): drawing commands change it. The model's commands work with it
     /// open too ([`cmd::Part`]); the views they leave out of date wait for the drawing's Update.
     pub open_drawing: Option<u64>,
-    /// The design's drawings kept in a drawing file (`.scdwg`) of their own, by id, each with its
+    /// The design's drawings kept in a drawing file (`.wcaddwg`) of their own, by id, each with its
     /// file, whole: saving the design writes each there and leaves it out of the design's own file
     /// (`drawing.open_file`, `drawing.save_file`). Not part of the design: opening another forgets them.
     pub drawing_files: std::collections::BTreeMap<u64, String>,
     /// The extension an unsaved design's first Save offers: `scprt` for New Part, `scasm` for New
-    /// Assembly, none (`.sc`) otherwise. Only a label for the file: the design is the same.
+    /// Assembly, none (`.wcad`) otherwise. Only a label for the file: the design is the same.
     pub save_extension: Option<&'static str>,
     /// The host shows the model (the app's Design and Render): undo, redo and the shared sketch
     /// tools take the model's part even with a drawing open or a sheet sketch entered in it, so
@@ -2403,7 +2403,7 @@ pub fn waits_for_rebuild(id: &str) -> bool {
         || matches!(id, "doc.info" | "document.inspect" | "document.revision" | "engine.commands" | "file.new" | "doc.open" | "doc.recover"))
 }
 
-pub const PROVISIONAL_REFUSAL: &str = "this design is still being rebuilt by this version of SolidCraft: it shows the model saved in its file, view only (no edits, picks, measurements or exports), until the rebuild is done";
+pub const PROVISIONAL_REFUSAL: &str = "this design is still being rebuilt by this version of Witness CAD: it shows the model saved in its file, view only (no edits, picks, measurements or exports), until the rebuild is done";
 
 const MAX_UNDO: usize = 200;
 /// Maximum bytes of superseded STEP text and `SharedRecords` payloads retained across `Session::undo`
@@ -3163,8 +3163,8 @@ impl Session {
     /// The name Save As offers for the design's file, without its extension: the name of the
     /// file it was opened from or last saved to, unless the design has been renamed since, and
     /// the design's own name otherwise. The name stored in a file need not be the file's: a
-    /// design named `Plate` saved as `Plate-a.sc` and copied to `Plate-b.sc` is `Plate` in both,
-    /// and offering `Plate.sc` for each invites replacing one file with the other (#8329).
+    /// design named `Plate` saved as `Plate-a.wcad` and copied to `Plate-b.wcad` is `Plate` in both,
+    /// and offering `Plate.wcad` for each invites replacing one file with the other (#8329).
     pub fn save_as_name(&self) -> String {
         let stem = self.path.as_deref().and_then(|p| std::path::Path::new(p).file_stem()).map(|s| s.to_string_lossy().trim().to_string());
         match stem {

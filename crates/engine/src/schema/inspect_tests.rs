@@ -830,7 +830,7 @@ fn doc_info_answers_for_the_open_designs_file() {
     let mut s = Session { param_check: ParamCheck::Warn, ..Session::default() };
     let untitled = run(&mut s, "doc.info", json!({}));
     matches::<DocInfoResult>("doc.info", &untitled, false);
-    matches::<DocInfoResult>("doc.info", &run(&mut s, "doc.info", json!({"pth": "a.sc"})), true);
+    matches::<DocInfoResult>("doc.info", &run(&mut s, "doc.info", json!({"pth": "a.wcad"})), true);
     let id = s.document_id.clone();
     assert_eq!(
         untitled,
@@ -840,7 +840,7 @@ fn doc_info_answers_for_the_open_designs_file() {
     assert_eq!(run(&mut s, "doc.info", json!({}))["unsaved"], true);
     let dir = std::env::temp_dir().join(format!("solidcraft-doc-info-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("Bracket.sc").to_string_lossy().into_owned();
+    let file = dir.join("Bracket.wcad").to_string_lossy().into_owned();
     run(&mut s, "file.save_as", json!({"path": file}));
     let saved = run(&mut s, "doc.info", json!({}));
     matches::<DocInfoResult>("doc.info", &saved, false);

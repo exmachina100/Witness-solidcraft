@@ -233,7 +233,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-net-prompt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
         let mut src = solidcraft_engine_app::session();
         src.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
         src.execute("file.save", &json!({"path": &part})).unwrap();
@@ -261,10 +261,10 @@ mod tests {
             app.session.doc_mut().links.insert(comp, DesignLink { path: path.into(), feature, ..Default::default() });
         };
         assert!(app.session.doc.links.contains_key(&c1));
-        set_link(&mut app, c2, r"\\Alpha.Example\share\p1.sc");
-        set_link(&mut app, c3, r"//alpha.example/share/p2.sc");
+        set_link(&mut app, c2, r"\\Alpha.Example\share\p1.wcad");
+        set_link(&mut app, c3, r"//alpha.example/share/p2.wcad");
         set_link(&mut app, c4, r"\\.\pipe\not_a_host");
-        set_link(&mut app, c5, r"\\?\UNC\Beta.Example\share\p3.sc");
+        set_link(&mut app, c5, r"\\?\UNC\Beta.Example\share\p3.wcad");
         set_link(&mut app, c6, "");
 
         let listed = app.session.execute("component.links", &json!({})).unwrap();
@@ -296,7 +296,7 @@ mod tests {
             let hosts = blocked_hosts(app.session.doc.links.values().map(|l| l.path.as_str()), app.session.path.as_deref());
             assert_eq!(hosts, vec!["Beta.Example".to_string()]);
         });
-        let same_host = blocked_hosts(app.session.doc.links.values().map(|l| l.path.as_str()), Some(r"\\ALPHA.EXAMPLE\share\asm.sc"));
+        let same_host = blocked_hosts(app.session.doc.links.values().map(|l| l.path.as_str()), Some(r"\\ALPHA.EXAMPLE\share\asm.wcad"));
         assert_eq!(same_host, vec!["Beta.Example".to_string()]);
 
         let _ = std::fs::remove_dir_all(&dir);

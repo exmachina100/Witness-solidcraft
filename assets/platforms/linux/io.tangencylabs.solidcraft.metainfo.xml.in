@@ -5,20 +5,20 @@
   <id>io.tangencylabs.solidcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>SolidCraft</name>
+  <name>Witness CAD</name>
   <summary>Independent parametric 3D CAD</summary>
   <summary xml:lang="ru">Независимая параметрическая 3D САПР</summary>
   <developer id="io.github.bherbruck">
-    <name>SolidCraft contributors</name>
+    <name>Witness contributors, SolidCraft contributors</name>
   </developer>
   <description>
     <p>
-      SolidCraft is an open-source parametric 3D CAD application written in Rust. Sketch on a
+      Witness CAD is an open-source parametric 3D CAD application written in Rust. Sketch on a
       plane, constrain and dimension the sketch, turn profiles into solids on a feature
       timeline, and change a parameter to watch the timeline rebuild.
     </p>
     <p xml:lang="ru">
-      SolidCraft — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
+      Witness CAD — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
       плоскости, задавайте в нём ограничения и размеры, превращайте профили в тела на
       шкале операций и меняйте параметр, чтобы увидеть, как шкала перестраивается.
     </p>
@@ -70,11 +70,11 @@
   <provides>
     <binary>solidcraft</binary>
     <binary>solidcraft-cli</binary>
-    <mediatype>application/x-solidcraft</mediatype>
-    <mediatype>application/x-solidcraft-part</mediatype>
-    <mediatype>application/x-solidcraft-assembly</mediatype>
-    <mediatype>application/x-solidcraft-drawing</mediatype>
-    <mediatype>application/x-solidcraft-drawing-template</mediatype>
+    <mediatype>application/x-witness-cad</mediatype>
+    <mediatype>application/x-witness-cad-part</mediatype>
+    <mediatype>application/x-witness-cad-assembly</mediatype>
+    <mediatype>application/x-witness-cad-drawing</mediatype>
+    <mediatype>application/x-witness-cad-drawing-template</mediatype>
     <!-- The app and desktop ids of earlier releases (docs/compatibility.md). -->
     <id>ai.storyteller.solidcraft</id>
     <id>ai.storyteller.solidcraft.desktop</id>

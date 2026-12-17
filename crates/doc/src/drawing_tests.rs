@@ -251,27 +251,27 @@ fn every_cap_holds_on_both_sides() {
     }
     // Sources from id 1: the drawing's and the sheet's ids are the seed's, far from them. Each names
     // another design's file by its path, but at most one: the design the drawing is in, by an id alone.
-    let linked = |n: u64| Value::Array((1..=n).map(|id| json!({"id": ids::encode(id), "path": format!("parts/{id}.sc")})).collect());
+    let linked = |n: u64| Value::Array((1..=n).map(|id| json!({"id": ids::encode(id), "path": format!("parts/{id}.wcad")})).collect());
     for n in [0, 1, 64] {
         assert_eq!(read(&with("sources", linked(n))).unwrap().sources.len(), n as usize);
     }
     assert_eq!(refusal(&with("sources", linked(65))), "damaged drawing: a drawing draws at most 64 designs");
     let own = |id: u64| json!({"id": ids::encode(id)});
-    let both = json!([own(1), {"id": ids::encode(2), "path": "plate.sc"}]);
+    let both = json!([own(1), {"id": ids::encode(2), "path": "plate.wcad"}]);
     assert_eq!(read(&with("sources", both)).unwrap().own_source(), Some(1));
     assert_eq!(refusal(&with("sources", json!([own(1), own(2)]))), "damaged drawing: a drawing draws the design it is in at most once");
-    for broken in ["", "  ", "a\0b.sc", "a\nb.sc"] {
+    for broken in ["", "  ", "a\0b.wcad", "a\nb.wcad"] {
         let one = json!([{"id": ids::encode(1), "path": broken}]);
         let rule = "damaged drawing: a source's path is not empty, not only spaces, without control characters";
         assert_eq!(refusal(&with("sources", one)), rule, "{broken:?}");
     }
     // One file named twice still reads: only the file system can say two paths are one file, so
     // the engine refuses it when a source is added, never the record.
-    let twice = json!([{"id": ids::encode(1), "path": "plate.sc"}, {"id": ids::encode(2), "path": "plate.sc"}]);
+    let twice = json!([{"id": ids::encode(1), "path": "plate.wcad"}, {"id": ids::encode(2), "path": "plate.wcad"}]);
     assert_eq!(read(&with("sources", twice)).unwrap().sources.len(), 2);
     // No cap on a path's bytes but the drawing's own: a design deep in folders keeps its sources'
     // whole paths in memory, as a component link keeps its file's.
-    let long = "é".repeat(3000) + ".sc";
+    let long = "é".repeat(3000) + ".wcad";
     let deep = read(&with("sources", json!([{"id": ids::encode(1), "path": long}]))).unwrap();
     assert_eq!(deep.sources[0].path.as_deref(), Some(long.as_str()));
     let names = |name: &str| {
@@ -296,13 +296,13 @@ fn every_cap_holds_on_both_sides() {
 #[test]
 fn sources_read_in_id_order_and_save_the_same_bytes() {
     let mut v = file(&bare());
-    v["sources"] = json!([{"id": ids::encode(9), "path": "../parts/plate.sc"}, {"id": ids::encode(3), "path": null}]);
+    v["sources"] = json!([{"id": ids::encode(9), "path": "../parts/plate.wcad"}, {"id": ids::encode(3), "path": null}]);
     let d = read(&v).unwrap();
-    assert_eq!(d.sources, [Source { id: 3, path: None }, Source { id: 9, path: Some("../parts/plate.sc".into()) }]);
+    assert_eq!(d.sources, [Source { id: 3, path: None }, Source { id: 9, path: Some("../parts/plate.wcad".into()) }]);
     let saved = d.to_json().unwrap();
     assert_eq!(Drawing::from_json(&saved).unwrap().to_json().unwrap(), saved, "save, open, save: the same bytes");
     let written: Value = serde_json::from_str(&saved).unwrap();
-    assert_eq!(written["sources"], json!([{"id": ids::encode(3)}, {"id": ids::encode(9), "path": "../parts/plate.sc"}]));
+    assert_eq!(written["sources"], json!([{"id": ids::encode(3)}, {"id": ids::encode(9), "path": "../parts/plate.wcad"}]));
     let mut doc = crate::Document::new("Case");
     doc.drawings = vec![Arc::new(d)];
     let inline = doc.to_json();
@@ -595,7 +595,7 @@ fn damaged_files_are_refused_and_never_patched() {
     let why = custom(json!([1e10, 100.0]));
     assert!(why.starts_with("damaged drawing: the number ") && why.ends_with(" is out of range"), "checked before the record: {why}");
     let nan = d.to_json().unwrap().replacen("600.0", "NaN", 1);
-    assert!(Drawing::from_json(&nan).unwrap_err().to_string().starts_with("not a SolidCraft drawing: "), "NaN isn't JSON");
+    assert!(Drawing::from_json(&nan).unwrap_err().to_string().starts_with("not a Witness CAD drawing: "), "NaN isn't JSON");
     assert_eq!(
         refused(&d, |v| v["sheets"][1]["border"]["margins"]["top_mm"] = json!(-1.0)),
         format!("damaged drawing: sheet {bolt_sheet_id}: drawing sheet: a margin is finite and 0 to 5000 mm")
@@ -644,7 +644,7 @@ fn damaged_files_are_refused_and_never_patched() {
     });
     assert!(
         why.starts_with(&format!(
-            "this drawing was saved by a newer SolidCraft (format {newer}, this version reads up to {current}) and this version can't read it: "
+            "this drawing was saved by a newer Witness CAD (format {newer}, this version reads up to {current}) and this version can't read it: "
         )),
         "{why}"
     );
@@ -655,19 +655,19 @@ fn damaged_files_are_refused_and_never_patched() {
     // A design is never read as a drawing, nor a drawing as a design.
     let design = crate::Document::new("Plate").to_json();
     let design_format = crate::format::format_string(crate::format::FORMAT);
-    assert_eq!(Drawing::from_json(&design).unwrap_err().to_string(), format!("not a SolidCraft drawing (format `{design_format}`)"));
+    assert_eq!(Drawing::from_json(&design).unwrap_err().to_string(), format!("not a Witness CAD drawing (format `{design_format}`)"));
     let drawing_format = DRAWING.format_string(current);
     assert_eq!(
         crate::Document::from_json(&d.to_json().unwrap()).unwrap_err().to_string(),
-        format!("not a SolidCraft design (format `{drawing_format}`)")
+        format!("not a Witness CAD design (format `{drawing_format}`)")
     );
     // Not an object, not JSON, nested too deeply, too large.
-    assert_eq!(Drawing::from_json("[]").unwrap_err().to_string(), "not a SolidCraft drawing (expected a JSON object)");
-    assert!(Drawing::from_json("").unwrap_err().to_string().starts_with("not a SolidCraft drawing: "));
+    assert_eq!(Drawing::from_json("[]").unwrap_err().to_string(), "not a Witness CAD drawing (expected a JSON object)");
+    assert!(Drawing::from_json("").unwrap_err().to_string().starts_with("not a Witness CAD drawing: "));
     let deep: Value = serde_json::from_str(&format!("{}1{}", "[".repeat(100), "]".repeat(100))).unwrap();
     assert_eq!(refused(&d, |v| v["annotations"] = deep), "damaged drawing: nested too deeply");
     let deeper = format!("{{\"format\": \"{drawing_format}\", \"annotations\": {}1{}}}", "[".repeat(200), "]".repeat(200));
-    assert!(Drawing::from_json(&deeper).unwrap_err().to_string().starts_with("not a SolidCraft drawing: "));
+    assert!(Drawing::from_json(&deeper).unwrap_err().to_string().starts_with("not a Witness CAD drawing: "));
     let text = d.to_json().unwrap();
     let at_cap = text.clone() + &" ".repeat(MAX_DRAWING_BYTES - text.len());
     assert_eq!(Drawing::from_json(&at_cap).unwrap(), d);
@@ -1031,7 +1031,7 @@ fn a_newer_builds_drawing_opens_and_keeps_what_it_cant_read() {
     // With nothing it can't read: the same drawing.
     let opened = Drawing::from_json(&file.to_string()).unwrap();
     assert_eq!(opened.sheets, d.sheets);
-    assert!(opened.newer_file.as_ref().unwrap().notice().starts_with("Saved by a newer SolidCraft"));
+    assert!(opened.newer_file.as_ref().unwrap().notice().starts_with("Saved by a newer Witness CAD"));
     assert_eq!(serde_json::from_str::<Value>(&opened.to_json().unwrap()).unwrap()["format"], json!(newer));
     // A field and a second sheet it can't read stay out, named, and go back.
     file["future_views"] = json!([{"id": "a"}]);
@@ -1050,15 +1050,15 @@ fn a_newer_builds_drawing_opens_and_keeps_what_it_cant_read() {
     assert_eq!(again["format"], json!(newer));
     // A source of another design's file reads; one it can't read (a field a later build adds) stays
     // out, named by its path, and goes back.
-    let nut = json!({"id": ids::encode(2), "path": "parts/nut.sc"});
-    let bolt = json!({"id": ids::encode(1), "path": "parts/bolt.sc", "future_digest": "ab"});
+    let nut = json!({"id": ids::encode(2), "path": "parts/nut.wcad"});
+    let bolt = json!({"id": ids::encode(1), "path": "parts/bolt.wcad", "future_digest": "ab"});
     file["sources"].as_array_mut().unwrap().extend([nut, bolt.clone()]);
     let opened = Drawing::from_json(&file.to_string()).unwrap();
-    let nut = Source { id: 2, path: Some("parts/nut.sc".into()) };
+    let nut = Source { id: 2, path: Some("parts/nut.wcad".into()) };
     assert_eq!(opened.sources, [&[nut][..], &d.sources[..]].concat());
     assert_eq!(opened.own_source(), Some(d.sources[0].id));
     let said = &opened.newer_file.as_ref().unwrap().not_understood;
-    assert!(said.iter().any(|what| what.contains("parts/bolt.sc")), "{said:?}");
+    assert!(said.iter().any(|what| what.contains("parts/bolt.wcad")), "{said:?}");
     let again: Value = serde_json::from_str(&opened.to_json().unwrap()).unwrap();
     assert_eq!(again["sources"].as_array().unwrap().last(), Some(&bolt));
 }
@@ -1161,7 +1161,7 @@ fn newer_drawing_list_elements_are_reported_and_restored() {
 fn a_newer_drawing_counts_retained_sources_towards_the_edit_limit() {
     let mut saved = file(&bare());
     saved["format"] = json!(DRAWING.format_string(DRAWING.current() + 1));
-    let source = |i: u64| json!({"id": ids::encode(1000 + i), "path": format!("source-{i}.sc")});
+    let source = |i: u64| json!({"id": ids::encode(1000 + i), "path": format!("source-{i}.wcad")});
     let mut sources: Vec<_> = (0..MAX_SOURCES as u64).map(source).collect();
     sources[0]["future_source"] = json!(true);
     saved["sources"] = json!(sources);
@@ -1347,7 +1347,7 @@ fn a_newer_drawing_keeps_unknown_references_valid_when_edited() {
     opened.sheets.retain(|s| s.id != sheet);
     opened.views.retain(|v| v.id != view);
     let why = opened.to_json().unwrap_err().to_string();
-    assert!(why.contains(&ids::encode(view)) && why.contains("newer SolidCraft"), "{why}");
+    assert!(why.contains(&ids::encode(view)) && why.contains("newer Witness CAD"), "{why}");
 }
 
 // W38a: original paper-mm payload, independent of any Drawing UI or model solver.

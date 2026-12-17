@@ -498,7 +498,7 @@ mod tests {
                 match kind {
                     0 => {
                         h.app.services.pick_save = Some(Box::new(move |_, _| single()));
-                        h.app.pick_save("part.sc", &["sc"], one);
+                        h.app.pick_save("part.wcad", &["wcad"], one);
                     }
                     1 => {
                         h.app.services.pick_open = Some(Box::new(move |_| single()));
@@ -677,11 +677,11 @@ mod tests {
     #[test]
     fn saving_the_design_says_where_it_went() {
         let mut h = crate::scenario::Harness::new();
-        let path = h.dir.join("Bracket.sc").to_string_lossy().into_owned();
+        let path = h.dir.join("Bracket.wcad").to_string_lossy().into_owned();
         h.app.run("file.save", json!({"path": path})).unwrap();
         assert!(h.app.status.as_ref().is_some_and(|(text, _, error)| *text == format!("Saved {path}") && !error), "{:?}", h.app.status);
         // A save that fails says so instead.
-        let missing = h.dir.join("missing").join("Bracket.sc").to_string_lossy().into_owned();
+        let missing = h.dir.join("missing").join("Bracket.wcad").to_string_lossy().into_owned();
         assert!(h.app.run("file.save", json!({"path": missing})).is_err());
         assert!(h.app.status.as_ref().is_some_and(|(_, _, error)| *error), "{:?}", h.app.status);
     }

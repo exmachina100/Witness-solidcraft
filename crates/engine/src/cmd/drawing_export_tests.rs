@@ -1703,7 +1703,7 @@ fn unlit_views_export_assigned_colours_with_visible_edges() {
     }
 
     let drawing = s.drawing("test").unwrap().id;
-    let mut opened = reopened(&mut s, drawing, "unlit-views.sc");
+    let mut opened = reopened(&mut s, drawing, "unlit-views.wcad");
     let bytes = exported(&mut opened, json!({"sheet": ids::encode(sheet), "format": "png", "colour": "rgb", "dpi": 50.8}));
     let png = image::load_from_memory(&bytes).unwrap().into_rgba8();
     // Two pixels per millimetre on A3 landscape, measured down from the sheet's top.
@@ -2519,7 +2519,7 @@ fn a_pdf_of_a_sheet_drawn_to_the_record_limit_is_written_unstamped_not_refused()
     use solidcraft_geom::paper::{Group, MAX_RECORDS, Scene};
     let (mut s, sheet, [front, _]) = front_and_top();
     let folder = Folder::new("drawing-export-full-sheet");
-    run(&mut s, "file.save_as", json!({"path": folder.path("Plate.sc")}));
+    run(&mut s, "file.save_as", json!({"path": folder.path("Plate.wcad")}));
     let records = |s: &Session| {
         let scene = sheet_scene(s, sheet);
         let held: usize = scene.groups.iter().map(Group::records).sum();
@@ -2560,7 +2560,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
     let id = ids::encode(sheet);
     run(&mut s, "drawing.revision.add", json!({"set": {"description": "First issue"}}));
     let folder = Folder::new("drawing-export-stamp");
-    let design = folder.path("Plate.sc");
+    let design = folder.path("Plate.wcad");
     run(&mut s, "file.save_as", json!({"path": design}));
     let saved = solidcraft_io::design_content_sha256(&std::fs::read(&design).unwrap()).unwrap();
 
@@ -2575,7 +2575,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
     assert_eq!(stamp["line"], json!(format!("{name} | Rev 1 | ID {} | Unsigned", &saved[..12])));
     let bytes = std::fs::read(&pdf).unwrap();
     let text = String::from_utf8_lossy(&bytes);
-    assert!(text.contains(&format!("<sc:design-hash>{saved}</sc:design-hash>")) && text.contains("/SolidCraftDesignHash"), "XMP and Info");
+    assert!(text.contains(&format!("<sc:design-hash>{saved}</sc:design-hash>")) && text.contains("/WitnessCADDesignHash"), "XMP and Info");
     assert!(text.contains("(PROVENANCE)") && text.contains("/Metadata "), "the line on a layer of its own, the packet in the catalog");
     let checked = verify_export(&mut s, &pdf);
     assert_eq!((checked["kind"].as_str(), checked["status"].as_str()), (Some("pdf"), Some("match")), "{checked}");
@@ -2630,7 +2630,7 @@ fn a_stamped_export_verifies_against_its_design_until_the_design_changes() {
 fn a_signed_designs_export_names_the_signed_save_it_came_from() {
     let (mut s, sheet, _) = front_and_top();
     let folder = Folder::new("drawing-export-signed");
-    let design = folder.path("Signed.sc");
+    let design = folder.path("Signed.wcad");
     run(&mut s, "file.save_as", json!({"path": design}));
     let signed = solidcraft_io::export_stamp::signed_container_for_tests(&s.design_saved(Some(design.as_str())), 9, &Default::default()).unwrap();
     std::fs::write(&design, &signed).unwrap();
@@ -2662,10 +2662,10 @@ fn a_signed_designs_export_names_the_signed_save_it_came_from() {
     let default = std::fs::read(&step).unwrap();
     run(&mut s, "file.export", json!({"path": step, "stamp": false}));
     assert_eq!(std::fs::read(&step).unwrap(), default, "the header names the file, so the same path");
-    assert!(!std::fs::read_to_string(&step).unwrap().contains("solidcraft:"));
+    assert!(!std::fs::read_to_string(&step).unwrap().contains("witness-cad:"));
     let reply = run(&mut s, "file.export", json!({"path": stamped, "stamp": true}));
     assert_eq!(reply["stamp"]["design_hash"], stamp["design_hash"], "{reply}");
-    assert!(std::fs::read_to_string(&stamped).unwrap().contains(&format!("'solidcraft:design-hash={}'", stamp["design_hash"].as_str().unwrap())));
+    assert!(std::fs::read_to_string(&stamped).unwrap().contains(&format!("'witness-cad:design-hash={}'", stamp["design_hash"].as_str().unwrap())));
     let step_checked = verify_export(&mut s, &stamped);
     assert_eq!((step_checked["kind"].as_str(), step_checked["status"].as_str()), (Some("step"), Some("match")), "{step_checked}");
     assert_eq!(verify_export(&mut s, &step)["status"], "not_stamped");

@@ -358,21 +358,50 @@ pub(crate) fn source_commit_set() -> Option<&'static str> {
 }
 
 /// Design file extension: new designs, autosaves and recovery files are written as `.sc`.
-pub const DESIGN_EXT: &str = "sc";
+pub const DESIGN_EXT: &str = "wcad";
 /// A design saved as a part: the same design file as [`DESIGN_EXT`], byte for byte. The extension
 /// is only a label and a starting template: a `.scprt` may hold anything a `.sc` holds, and renaming
 /// one to `.sc` (or `.scasm`) loses nothing. Short and plain for the browsers' file pickers.
-pub const PART_EXT: &str = "scprt";
+pub const PART_EXT: &str = "wcadprt";
 /// A design saved as an assembly: the same design file as [`DESIGN_EXT`], as [`PART_EXT`] is.
-pub const ASSEMBLY_EXT: &str = "scasm";
+pub const ASSEMBLY_EXT: &str = "wcadasm";
 /// The design extensions of earlier releases, newest first. Compatibility shim
 /// (docs/compatibility.md): such files still open everywhere a design opens, and Save keeps
 /// writing an opened file under its own name; new designs are saved as [`DESIGN_EXT`].
-pub const LEGACY_DESIGN_EXTS: [&str; 1] = ["solidcraft"];
+pub const LEGACY_DESIGN_EXTS: [&str; 4] = ["sc", LEGACY_PART_EXT, LEGACY_ASSEMBLY_EXT, "solidcraft"];
+/// What [`PART_EXT`], [`ASSEMBLY_EXT`], [`DRAWING_EXT`] and [`TEMPLATE_EXT`] were before this program
+/// had file types of its own: such files open, and mean, what the current ones do.
+pub const LEGACY_PART_EXT: &str = "scprt";
+pub const LEGACY_ASSEMBLY_EXT: &str = "scasm";
+pub const LEGACY_DRAWING_EXT: &str = "scdwg";
+pub const LEGACY_TEMPLATE_EXT: &str = "scdwgt";
 /// The extensions a design is saved as today, the default first: what Save As offers.
 pub const SAVED_DESIGN_EXTS: [&str; 3] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT];
 /// Every extension a design file may have, current first.
-pub const DESIGN_EXTS: [&str; 4] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT, LEGACY_DESIGN_EXTS[0]];
+pub const DESIGN_EXTS: [&str; 7] = [
+    DESIGN_EXT,
+    PART_EXT,
+    ASSEMBLY_EXT,
+    LEGACY_DESIGN_EXTS[0],
+    LEGACY_DESIGN_EXTS[1],
+    LEGACY_DESIGN_EXTS[2],
+    LEGACY_DESIGN_EXTS[3],
+];
+
+/// Is this the extension (without the dot) of a design saved as a part, any case?
+pub fn is_part_ext(ext: &str) -> bool {
+    [PART_EXT, LEGACY_PART_EXT].iter().any(|x| ext.eq_ignore_ascii_case(x))
+}
+
+/// Is this the extension (without the dot) of a design saved as an assembly, any case?
+pub fn is_assembly_ext(ext: &str) -> bool {
+    [ASSEMBLY_EXT, LEGACY_ASSEMBLY_EXT].iter().any(|x| ext.eq_ignore_ascii_case(x))
+}
+
+/// Is this the extension (without the dot) of a drawing file, any case?
+pub fn is_drawing_ext(ext: &str) -> bool {
+    [DRAWING_EXT, LEGACY_DRAWING_EXT].iter().any(|x| ext.eq_ignore_ascii_case(x))
+}
 
 /// Is this extension (without the dot) one a design file may have (`sc` or a legacy one), any case?
 pub fn is_design_ext(ext: &str) -> bool {
@@ -390,20 +419,20 @@ pub fn is_design_container_path(path: &std::path::Path) -> bool {
 }
 /// Drawing file extension: a drawing is a file of its own beside the designs it draws. Short and
 /// plain, as the browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
-pub const DRAWING_EXT: &str = "scdwg";
+pub const DRAWING_EXT: &str = "wcaddwg";
 
 /// Is this a drawing file name (`.scdwg`, any case)?
 pub fn is_drawing_path(path: &str) -> bool {
-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(DRAWING_EXT))
+    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(is_drawing_ext)
 }
 
 /// Drawing template file extension (`drawing.template.save`): a drawing container holding the
 /// template's sheets. Short and plain for the browsers' file pickers, as [`DRAWING_EXT`].
-pub const TEMPLATE_EXT: &str = "scdwgt";
+pub const TEMPLATE_EXT: &str = "wcaddwgt";
 /// Every container extension a template is read from: [`TEMPLATE_EXT`], and [`DRAWING_EXT`], as a
 /// template is a drawing container without views (templates were saved as drawing files before).
 /// Templates are only written as [`TEMPLATE_EXT`].
-pub const TEMPLATE_EXTS: [&str; 2] = [TEMPLATE_EXT, DRAWING_EXT];
+pub const TEMPLATE_EXTS: [&str; 4] = [TEMPLATE_EXT, DRAWING_EXT, LEGACY_TEMPLATE_EXT, LEGACY_DRAWING_EXT];
 
 /// Is this a file name a template container is read from (`.scdwgt`, or a `.scdwg` drawing), any
 /// case? A plain `.json` template is not a container and is not one.
@@ -743,10 +772,10 @@ impl StepReader {
         self == Self::SolidCraft && is_step_path(file) && !is_iges_path(file) && !is_native_cad_path(file)
     }
 
-    /// `solidcraft` or `cadmpeg` (any case); `None` for anything else.
+    /// `witness-cad` (or `solidcraft`) or `cadmpeg` (any case); `None` for anything else.
     pub fn parse(s: &str) -> Option<StepReader> {
         match s.trim().to_ascii_lowercase().as_str() {
-            "solidcraft" => Some(StepReader::SolidCraft),
+            "witness-cad" | "solidcraft" => Some(StepReader::SolidCraft),
             "cadmpeg" => Some(StepReader::Cadmpeg),
             _ => None,
         }
@@ -774,7 +803,7 @@ pub fn step_import_feature_selection(
     body_index: Option<usize>,
 ) -> Result<StepFeature> {
     if body_index.is_some() && !reader.supports_body_selection(file) {
-        return Err(IoError::Invalid("`body_index` requires a STEP file and the SolidCraft reader".into()));
+        return Err(IoError::Invalid("`body_index` requires a STEP file and the Witness CAD reader".into()));
     }
     let _span = solidcraft_profile::span("import", "step_import_feature_named");
     limits::check(limits::Kind::Step, bytes.len() as u64).map_err(IoError::Invalid)?;
@@ -1602,7 +1631,7 @@ pub fn mass_properties(b: &solidcraft_kernel::Body) -> Result<Option<MassPropert
 pub fn stl_binary(meshes: &[Mesh], name: &str) -> Vec<u8> {
     let n: usize = meshes.iter().map(|m| m.triangles.len()).sum();
     let mut out = Vec::with_capacity(84 + n * 50);
-    let mut header = format!("SolidCraft STL {name}").into_bytes();
+    let mut header = format!("Witness CAD STL {name}").into_bytes();
     header.resize(80, b' ');
     out.extend_from_slice(&header);
     out.extend_from_slice(&0u32.to_le_bytes());
@@ -1769,11 +1798,11 @@ pub fn obj_files(bodies: &[ObjBody<'_>], mtl_name: &str) -> ObjFiles {
 /// [`obj_files`], using each body's optional topology check when known from its B-rep.
 fn obj_files_checked(bodies: &[ObjBody<'_>], checks: &[Option<bool>], mtl_name: &str) -> ObjFiles {
     let materials = material_names(bodies);
-    let mut obj = String::from("# SolidCraft OBJ export (mm)\n");
+    let mut obj = String::from("# Witness CAD OBJ export (mm)\n");
     let mut mtl = String::new();
     if materials.iter().any(|m| m.is_some()) {
         obj += &format!("mtllib {mtl_name}\n");
-        mtl = String::from("# SolidCraft material library\n");
+        mtl = String::from("# Witness CAD material library\n");
     }
     let mut warnings = Vec::new();
     let (mut vbase, mut nbase) = (1usize, 1usize);
@@ -2867,13 +2896,13 @@ pub fn read_design(bytes: &[u8]) -> Result<Document> {
     }
     if is_dwg(bytes) {
         return Err(IoError::Invalid(
-            "this is a DWG file, which SolidCraft can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
+            "this is a DWG file, which Witness CAD can't read: export the model as STEP and open that, or the drawing as DXF and use Insert DXF in a sketch".into(),
         ));
     }
     let s = std::str::from_utf8(bytes).map_err(|_| IoError::Invalid("design file is not UTF-8 JSON".into()))?;
     // Only a file that isn't a design pays for asking whether it is a drawing.
     Document::from_json(s).map_err(|e| match file_kind(bytes) {
-        Ok(FileKind::Drawing) => IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()),
+        Ok(FileKind::Drawing) => IoError::Invalid("this file is a Witness CAD drawing, not a design: open it as a drawing".into()),
         _ => e.into(),
     })
 }
@@ -3406,7 +3435,7 @@ mod tests {
         };
         let x = model_xml(export_with_metadata(&m.state(), &[], Format::ThreeMf, "t", &meta).unwrap());
         for want in [
-            "<metadata name=\"Application\">SolidCraft</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
+            "<metadata name=\"Application\">Witness CAD</metadata>\n <metadata name=\"Title\">ACME &lt;enclosures&gt;</metadata>",
             "<metadata name=\"Designer\">Jane O&apos;Brien</metadata>",
             "<metadata name=\"Description\">Vented Gehäuse\nfor a Pi</metadata>",
             "<metadata name=\"LicenseTerms\">CC-BY-4.0</metadata>",
@@ -3419,7 +3448,7 @@ mod tests {
         }
         // Without properties the files are as they always were.
         let plain = String::from_utf8(export(&m.state(), &[], Format::Step, "t").unwrap()).unwrap();
-        assert!(plain.contains("FILE_DESCRIPTION(('SolidCraft model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
+        assert!(plain.contains("FILE_DESCRIPTION(('Witness CAD model'),'2;1');\nFILE_NAME('t.step','',(''),(''),"));
         assert!(!model_xml(export(&m.state(), &[], Format::ThreeMf, "t").unwrap()).contains("Title"));
     }
 
@@ -3729,17 +3758,17 @@ mod tests {
         // Compatibility shim: the legacy design extensions are still designs.
         assert!(Format::from_name("old.solvecraft").is_err(), "the pre-rename extension is no longer a name we know; its files open by content");
         assert_eq!(Format::from_name("older.solidcraft").unwrap(), Format::Design);
-        assert_eq!(Format::from_name("new.sc").unwrap(), Format::Design);
+        assert_eq!(Format::from_name("new.wcad").unwrap(), Format::Design);
         assert_eq!(Format::from_name("NEW.SC").unwrap(), Format::Design);
-        assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.solidcraft") && is_design_path("new.sc") && !is_design_path("a.step"));
-        assert_eq!(DESIGN_EXT, "sc");
-        assert_eq!(DESIGN_EXTS, ["sc", "scprt", "scasm", "solidcraft"], "the extensions saved today first, then every older one");
+        assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.solidcraft") && is_design_path("new.wcad") && !is_design_path("a.step"));
+        assert_eq!(DESIGN_EXT, "wcad");
+        assert_eq!(DESIGN_EXTS, ["wcad", "wcadprt", "wcadasm", "sc", "scprt", "scasm", "solidcraft"], "the extensions saved today first, then every older one");
         // A part and an assembly file are design files under another name.
-        for name in ["bracket.scprt", "FRAME.SCASM"] {
+        for name in ["bracket.wcadprt", "FRAME.SCASM"] {
             assert!(is_design_path(name) && is_design_container_path(std::path::Path::new(name)), "{name}");
             assert_eq!(Format::from_name(name).unwrap(), Format::Design, "{name}");
         }
-        assert!(!is_design_path("bracket.scdwg") && is_drawing_path("bracket.scdwg"), "a drawing file is no design");
+        assert!(!is_design_path("bracket.wcaddwg") && is_drawing_path("bracket.wcaddwg"), "a drawing file is no design");
         assert!(read_stl(&[0u8; 10]).is_err());
         let mut fake = vec![0u8; 84];
         fake[80..84].copy_from_slice(&u32::MAX.to_le_bytes());

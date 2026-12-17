@@ -5,10 +5,11 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 Branding and artwork
 
-This fork is called Witness. It has its own name, mark, app icon, file icons and interface icons,
+This fork is called Witness CAD. It has its own name, mark, app icon, file icons and interface icons,
 which are original and under MIT OR Apache-2.0. SolidCraft's logo, app icon and interface icon
 artwork (LICENSE-BRAND) are not in it. The name SolidCraft is used only for the project this build
-is made from, and in file types, folders and ids that keep designs compatible. Third-party fonts
+is made from, for that project's own pages (its manual and Workshop), and in the code and the older
+file types, folders and ids it still reads. Third-party fonts
 keep their own licences.
 
 Third-party material

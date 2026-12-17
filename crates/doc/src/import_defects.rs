@@ -215,7 +215,7 @@ mod tests {
 
         let mut doc = Document::new("lump-attribution");
         let kind = crate::FeatureKind::Import {
-            file: "subasm.sc".into(),
+            file: "subasm.wcad".into(),
             step: Arc::from(""),
             components: Vec::new(),
             skip: Vec::new(),

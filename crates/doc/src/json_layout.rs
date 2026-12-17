@@ -252,7 +252,7 @@ mod tests {
     fn without_number_lists_the_text_is_serde_jsons_pretty_text() {
         let v = json!({
             "name": "Plate \"A\" {v2} [draft], 1:2",
-            "path": "C:\\designs\\plate.sc",
+            "path": "C:\\designs\\plate.wcad",
             "notes": ["a,b", "", "\u{2300}20 mm", "\u{1F527}"],
             "empty_list": [],
             "empty_object": {},

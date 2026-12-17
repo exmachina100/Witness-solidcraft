@@ -4475,13 +4475,13 @@ mod header_report_tests {
         h.settle();
         assert_eq!(
             offered.borrow().last().map(|(n, e)| (n.as_str(), e.clone())),
-            Some(("Bracket.sc", ["sc", "scprt", "scasm", "json"].map(String::from).to_vec()))
+            Some(("Bracket.wcad", ["wcad", "wcadprt", "wcadasm", "json"].map(String::from).to_vec()))
         );
-        assert!(h.dir.join("Bracket.sc").is_file(), "a new design is saved as .sc");
+        assert!(h.dir.join("Bracket.wcad").is_file(), "a new design is saved as .wcad");
 
         // A design from an earlier release.
         let old = h.dir.join("Old.solidcraft");
-        std::fs::rename(h.dir.join("Bracket.sc"), &old).unwrap();
+        std::fs::rename(h.dir.join("Bracket.wcad"), &old).unwrap();
         h.app.run("doc.open", json!({"path": old.to_string_lossy()})).unwrap();
         h.app.run("solid.box", json!({"length":1,"width":1,"height":1})).unwrap();
         let asked = offered.borrow().len();
@@ -4492,25 +4492,25 @@ mod header_report_tests {
         assert_eq!(h.app.session.path.as_deref(), Some(old.to_string_lossy().as_ref()));
         assert!(!h.app.session.is_dirty());
         assert_eq!(solidcraft_engine::io::read_design(&std::fs::read(&old).unwrap()).unwrap().features.len(), 2);
-        assert!(!h.dir.join("Old.sc").exists() && !h.dir.join("Bracket.sc").exists(), "nothing renamed");
+        assert!(!h.dir.join("Old.wcad").exists() && !h.dir.join("Bracket.wcad").exists(), "nothing renamed");
 
         FileAction::SaveAs.run(&mut h.app);
         h.frames(3);
         h.settle();
         let name = offered.borrow().last().map(|(n, _)| n.clone()).unwrap();
-        assert!(name.ends_with(".sc"), "Save As offers .sc: {name}");
+        assert!(name.ends_with(".wcad"), "Save As offers .wcad: {name}");
         assert!(h.dir.join(&name).is_file() && old.is_file(), "Save As leaves the .solidcraft file as it was");
 
         // A part file's Save As keeps its type: the same design, saved as a part again.
-        let part = h.dir.join("Part copy.scprt");
+        let part = h.dir.join("Part copy.wcadprt");
         std::fs::copy(h.dir.join(&name), &part).unwrap();
         h.app.run("doc.open", json!({"path": part.to_string_lossy()})).unwrap();
         FileAction::SaveAs.run(&mut h.app);
         h.frames(3);
         h.settle();
         let name = offered.borrow().last().map(|(n, _)| n.clone()).unwrap();
-        assert!(name.ends_with(".scprt"), "Save As offers the part's own type: {name}");
-        assert!(h.app.session.path.as_deref().is_some_and(|p| p.ends_with(".scprt")));
+        assert!(name.ends_with(".wcadprt"), "Save As offers the part's own type: {name}");
+        assert!(h.app.session.path.as_deref().is_some_and(|p| p.ends_with(".wcadprt")));
     }
 
     #[test]
@@ -4546,21 +4546,21 @@ mod header_report_tests {
         };
         h.app.run("solid.box", json!({"length":2,"width":3,"height":4})).unwrap();
         h.app.session.doc_mut().name = "Sample Plate".into();
-        assert_eq!(ask(&mut h, save_as), "Sample Plate.sc", "a new design is offered its own name");
+        assert_eq!(ask(&mut h, save_as), "Sample Plate.wcad", "a new design is offered its own name");
         // The same design under another file name, as copies of a file are (the report's
         // "Sample Plate-bug.solidcraft"): it is still named "Sample Plate" inside.
         let copy = h.dir.join("Sample Plate-bug.solidcraft");
-        std::fs::copy(h.dir.join("Sample Plate.sc"), &copy).unwrap();
+        std::fs::copy(h.dir.join("Sample Plate.wcad"), &copy).unwrap();
         h.app.run("doc.open", json!({"path": copy.to_string_lossy()})).unwrap();
         assert_eq!(h.app.session.doc.name, "Sample Plate");
-        assert_eq!(ask(&mut h, save_as), "Sample Plate-bug.sc");
+        assert_eq!(ask(&mut h, save_as), "Sample Plate-bug.wcad");
         // Saved under that name, the file is the one Save As offers next time.
-        assert_eq!(h.app.session.path.as_deref(), Some(h.dir.join("Sample Plate-bug.sc").to_string_lossy().as_ref()));
-        assert_eq!(ask(&mut h, save_copy), "Sample Plate-bug copy.sc");
+        assert_eq!(h.app.session.path.as_deref(), Some(h.dir.join("Sample Plate-bug.wcad").to_string_lossy().as_ref()));
+        assert_eq!(ask(&mut h, save_copy), "Sample Plate-bug copy.wcad");
         h.app.run("doc.open", json!({"path": copy.to_string_lossy()})).unwrap();
         // Renamed since it was opened: the new name.
         h.app.run("component.rename", json!({"component": 0, "name": "Plate Mk2"})).unwrap();
-        assert_eq!(ask(&mut h, save_as), "Plate Mk2.sc");
+        assert_eq!(ask(&mut h, save_as), "Plate Mk2.wcad");
     }
 
     #[test]
@@ -4773,16 +4773,16 @@ mod header_report_tests {
     #[test]
     fn open_recent_rows_lead_with_the_file_name_and_hover_the_whole_path() {
         let mut h = crate::scenario::Harness::new();
-        let path = "/work/a very long folder name/and another one/Long filename of a design.sc";
-        h.app.home.recent = vec![path.into(), "/opfs/plate.sc".into()];
+        let path = "/work/a very long folder name/and another one/Long filename of a design.wcad";
+        h.app.home.recent = vec![path.into(), "/opfs/plate.wcad".into()];
         let rows = file_rows(&h.app);
         let recent = &rows.iter().find(|row| row.id == "file.open_recent").unwrap().children;
-        assert!(recent[0].label.starts_with("Long filename of a design.sc"), "{}", recent[0].label);
+        assert!(recent[0].label.starts_with("Long filename of a design.wcad"), "{}", recent[0].label);
         // The folder reads as Home shows it, with the home folder as `~`, wherever that is.
         let folder = crate::home::friendly_path("/work/a very long folder name/and another one");
         assert!(recent[0].label.ends_with(&format!("— {folder}")), "{}", recent[0].label);
         assert_eq!(recent[0].tip.as_deref(), Some(path));
-        assert!(recent[1].label.starts_with("plate.sc") && !recent[1].label.contains('—'), "{}", recent[1].label);
+        assert!(recent[1].label.starts_with("plate.wcad") && !recent[1].label.contains('—'), "{}", recent[1].label);
     }
 
     #[test]
@@ -4922,7 +4922,7 @@ mod header_report_tests {
         h.step(&json!({"widget":"Download design"})).unwrap();
         let got = got.borrow();
         assert_eq!(got.len(), 1);
-        assert_eq!(got[0].0, "Plate.sc");
+        assert_eq!(got[0].0, "Plate.wcad");
         assert!(solidcraft_engine::io::is_design_container(&got[0].1));
         assert!(h.app.session.path.is_none(), "a download is no save: the design keeps no file");
     }
@@ -4941,7 +4941,7 @@ mod header_report_tests {
         h.step(&json!({"key":"S","cmd":true,"shift":true})).unwrap();
         h.frames(3);
         h.settle();
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.sc").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.wcad").to_str(), "Ctrl+Shift+S must open Save As, not save over the current file");
         assert_eq!(std::fs::read(&source).unwrap(), bytes, "Save As keeps the file the design came from");
         // The File menu shows the shortcut of the command it runs.
         let spec = solidcraft_engine_app::find_command("file.save_as").expect("file.save_as is a command");
@@ -5443,7 +5443,7 @@ mod header_report_tests {
         for (id, p) in crate::perf_big_tests::robot(scale) {
             s.execute(&id, &p).unwrap_or_else(|e| panic!("{id}: {e}"));
         }
-        let path = h.dir.join("robot.sc");
+        let path = h.dir.join("robot.wcad");
         s.execute("file.save", &json!({"path": path.to_string_lossy(), "cache": true})).unwrap();
         h.app.open_path_async(&path.to_string_lossy());
         h.settle();
@@ -7151,7 +7151,7 @@ mod app_bar_tests {
                 h.app.updater.release = Some(
                     crate::update::Release::parse(
                         &serde_json::to_vec(&json!({
-                            "tag_name": "v99.0.0", "name": "SolidCraft 99.0.0", "body": "", "assets": [],
+                            "tag_name": "v99.0.0", "name": "Witness CAD 99.0.0", "body": "", "assets": [],
                             "html_url": "https://github.com/tangency-labs/solidcraft/releases/tag/v99.0.0"
                         }))
                         .unwrap(),

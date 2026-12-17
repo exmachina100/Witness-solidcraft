@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use std::sync::Arc;
     let argv: Vec<_> = std::env::args_os().collect();
     if argv.len() != 5 {
-        return Err("usage: pair MOTION.sc FLUX_DIRECTORY NEW_OUTPUT_DIRECTORY STEP".into());
+        return Err("usage: pair MOTION.wcad FLUX_DIRECTORY NEW_OUTPUT_DIRECTORY STEP".into());
     }
     let step: u32 = argv[4].to_str().ok_or("step is not UTF-8")?.parse()?;
     let (inp, out) = (Path::new(&argv[2]), Path::new(&argv[3]));

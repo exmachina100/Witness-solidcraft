@@ -14720,7 +14720,7 @@ fn a_rules_bare_lengths_are_in_the_designs_unit() {
 #[test]
 fn a_saved_outward_return_opens_as_saved_and_says_it_rebuilds_differently() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("outward-return.sc");
+    let path = dir.path().join("outward-return.wcad");
     std::fs::write(&path, include_bytes!("../tests/fixtures/sheet-outward-return-0.62.0.sc")).unwrap();
     let mut s = Session::default();
     let opened = run(&mut s, "doc.open", json!({"path": path.to_string_lossy()}));
@@ -14807,7 +14807,7 @@ fn scaling_a_perforated_sheet_scales_its_holes() {
 #[test]
 fn a_saved_scale_of_a_perforated_sheet_opens_with_its_holes_scaled() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("perforation-scaled.sc");
+    let path = dir.path().join("perforation-scaled.wcad");
     std::fs::write(&path, include_bytes!("../tests/fixtures/sheet-perforation-scaled-0.62.0.sc")).unwrap();
     let mut s = Session::default();
     run(&mut s, "doc.open", json!({"path": path.to_string_lossy()}));

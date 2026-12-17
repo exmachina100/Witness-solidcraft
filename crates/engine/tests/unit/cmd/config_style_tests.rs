@@ -337,7 +337,7 @@ fn a_resized_part_or_an_edited_gear_stays_suppressed_where_a_configuration_suppr
 fn a_catalogue_of_hundreds_of_rows_inserts_any_row_and_the_limit_is_stated() {
     let dir = std::env::temp_dir().join(format!("solidcraft-config-rows-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("bar.sc");
+    let file = dir.join("bar.wcad");
     let mut part = crate::session();
     run(&mut part, "parameters.add", json!({"name": "w", "expression": "10 mm"}));
     run(&mut part, "solid.box", json!({"length": 10, "width": "w", "height": 5, "body_name": "Bar"}));

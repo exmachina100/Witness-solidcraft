@@ -35,7 +35,7 @@ fn refused(s: &mut Session, p: Value) -> String {
 #[test]
 fn an_svg_sheet_format_becomes_a_template() {
     let folder = Folder::new("drawing-template-import");
-    let (file, path) = (folder.path("acme-a4.svg"), folder.path("acme-a4.scdwg"));
+    let (file, path) = (folder.path("acme-a4.svg"), folder.path("acme-a4.wcaddwg"));
     let with_job = A4_FORMAT.replace("</svg>", "<text x=\"20\" y=\"196\" font-size=\"5\" data-field=\"Project\">J-17</text>\n<text x=\"20\" y=\"186\" font-size=\"5\" data-field=\"Customer\">ANY</text>\n<text x=\"20\" y=\"100\" font-size=\"5\" transform=\"rotate(-90 20 100)\">UP</text></svg>");
     std::fs::write(&file, with_job).unwrap();
     let mut s = Session::default();
@@ -57,11 +57,11 @@ fn an_svg_sheet_format_becomes_a_template() {
         ])
     );
     assert_eq!(reply["skipped"], json!([{"kind": "turned text", "count": 1}]));
-    assert!(reply.get("renamed_from").is_none() && std::fs::read(&path).unwrap().starts_with(b"PK"), "one .scdwg container: {reply}");
+    assert!(reply.get("renamed_from").is_none() && std::fs::read(&path).unwrap().starts_with(b"PK"), "one .wcaddwg container: {reply}");
     // A .json name, as templates had, gets the .scdwg file beside it (#19918), as drawing.template.save does.
     let old = folder.path("acme-old.json");
     let beside = run(&mut s, IMPORT, json!({"file": file, "path": old}));
-    assert_eq!((beside["path"].as_str(), beside["renamed_from"].as_str()), (Some(folder.path("acme-old.scdwg").as_str()), Some(old.as_str())));
+    assert_eq!((beside["path"].as_str(), beside["renamed_from"].as_str()), (Some(folder.path("acme-old.wcaddwg").as_str()), Some(old.as_str())));
     assert!(!std::path::Path::new(&old).exists(), "nothing at the .json name");
     // A drawing from the file: the page's top-left frame corner is 10 mm in from the sheet's top left.
     run(&mut s, "drawing.create", json!({"template": path}));
@@ -147,7 +147,7 @@ fn a_bad_import_is_refused() {
     let good = folder.path("good.svg");
     std::fs::write(&good, A4_FORMAT).unwrap();
     assert!(refused(&mut s, json!({"file": good})).contains("`path`"));
-    assert!(refused(&mut s, json!({"file": good, "path": folder.path("t.txt")})).contains(".scdwg"));
+    assert!(refused(&mut s, json!({"file": good, "path": folder.path("t.txt")})).contains(".wcaddwg"));
     let broken = folder.path("broken.svg");
     std::fs::write(&broken, r#"<svg xmlns="http://www.w3.org/2000/svg" width="1e400mm" height="10mm"><line x1="0" y1="0" x2="1" y2="1"/></svg>"#)
         .unwrap();
@@ -160,7 +160,7 @@ fn a_bad_import_is_refused() {
 #[test]
 fn a_templates_blanks_long_texts_and_lost_properties() {
     let folder = Folder::new("drawing-template-import-blanks");
-    let (file, path) = (folder.path("blanks.svg"), folder.path("blanks.scdwg"));
+    let (file, path) = (folder.path("blanks.svg"), folder.path("blanks.wcaddwg"));
     let extra = format!(
         r#"<text x="20" y="196" font-size="5" data-field="project">J-17</text><text x="60" y="196" font-size="5" data-field="date"/><text x="20" y="150" font-size="5">{}</text><text x="20" y="120" font-size="5">ACME <tspan>LTD</tspan></text></svg>"#,
         "W".repeat(5000)

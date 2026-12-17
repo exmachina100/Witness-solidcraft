@@ -234,7 +234,7 @@ impl JsonSchema for Translation {
 #[schemars(deny_unknown_fields, transform = path_or_document_required)]
 pub struct InsertDesignKeys {
     // Optional in the type and required in the schema (`path_or_document_required`).
-    /// The design (`.sc`) to link, by file path.
+    /// The design (`.wcad`) to link, by file path.
     #[serde(default, deserialize_with = "path_required", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "path_schema")]
     pub path: Option<String>,
@@ -561,7 +561,7 @@ pub struct RelinkParams {
     #[serde(default, deserialize_with = "component", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "ComponentRef")]
     pub component: Option<ComponentRef>,
-    /// The saved design to link instead, `.sc` or `.json`.
+    /// The saved design to link instead, `.wcad` or `.json`.
     #[serde(default, deserialize_with = "path_required", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "path_schema")]
     pub path: Option<String>,
@@ -956,7 +956,7 @@ pub struct ExtractParams {
     #[serde(default, deserialize_with = "component", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "ComponentRef")]
     pub component: Option<ComponentRef>,
-    /// The design file to write, a `.sc`.
+    /// The design file to write, a `.wcad`.
     #[serde(default, deserialize_with = "path_required", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "path_schema")]
     pub path: Option<String>,
@@ -1068,7 +1068,7 @@ pub struct ReplaceWithLinkKeys {
     #[serde(default, deserialize_with = "with", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "ComponentRef")]
     pub with: Option<ComponentRef>,
-    /// Without `with`: a design file (`.sc`). The component linked to it here, or else a new
+    /// Without `with`: a design file (`.wcad`). The component linked to it here, or else a new
     /// linked component.
     #[serde(default, deserialize_with = "with_or_path", skip_serializing_if = "Option::is_none")]
     #[schemars(schema_with = "path_schema")]

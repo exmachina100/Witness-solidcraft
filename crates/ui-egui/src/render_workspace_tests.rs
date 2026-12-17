@@ -16356,7 +16356,7 @@ fn texture_filtering_keeps_exact_cpu_gpu_saved_and_temporary_intent_after_reopen
             assert_eq!(runtime["metal_energy_compensation"], true);
         }
         setups::save(&mut h.app).unwrap();
-        let path = h.dir.join(format!("filtered-{method:?}.sc"));
+        let path = h.dir.join(format!("filtered-{method:?}.wcad"));
         h.app.run("file.save", json!({"path":path})).unwrap();
         h.app.run("doc.open", json!({"path":path})).unwrap();
         h.app.render_workspace.view.name = "Studio".into();

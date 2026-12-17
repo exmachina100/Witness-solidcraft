@@ -95,8 +95,8 @@ pub struct Family<'a, E> {
     pub noun: &'static str,
     /// The tag before the number in a file's `format`.
     pub prefix: &'static str,
-    /// The tag files saved under an older name carry: read, never written.
-    pub legacy_prefix: Option<&'static str>,
+    /// The tags files saved under older names carry: read, never written.
+    pub legacy_prefixes: &'static [&'static str],
     /// The format of a file that names none, if such files exist.
     pub untagged: Option<u32>,
     /// Other spellings of change names that files may carry.
@@ -162,7 +162,7 @@ impl<E> Family<'_, E> {
     /// The version in one of this family's format tags; `None` for any other tag, another
     /// family's included.
     pub fn version_of(&self, s: &str) -> Option<u32> {
-        s.strip_prefix(self.prefix).or_else(|| self.legacy_prefix.and_then(|p| s.strip_prefix(p)))?.parse().ok()
+        s.strip_prefix(self.prefix).or_else(|| self.legacy_prefixes.iter().find_map(|p| s.strip_prefix(p)))?.parse().ok()
     }
 
     /// The change a name a file of format `version` lists stands for: its alias's, or itself.

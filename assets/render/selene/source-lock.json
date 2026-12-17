@@ -108,10 +108,10 @@
     {
       "id": "SELENE-REF-001",
       "type": "pinned_document",
-      "url": "https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/solidcraft-mechanisms/reference.md",
+      "url": "https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/witness-cad-mechanisms/reference.md",
       "repository": "tangency-labs/solidcraft",
       "commit": "463cea0615a22be2f7d6c30512211f9eda97ff28",
-      "path": "skills/solidcraft-mechanisms/reference.md",
+      "path": "skills/witness-cad-mechanisms/reference.md",
       "scope": "Published SELENE actuator, anchoring, motion-link and visibility example; command units and limitations.",
       "evidence_level": "documentation"
     },
@@ -265,8 +265,8 @@
       "type": "pinned_document",
       "repository": "tangency-labs/solidcraft",
       "commit": "ac1768e08b83ed33212459951f5b50aa7a57cddc",
-      "path": "skills/solidcraft-mechanisms/reference.md",
-      "url": "https://github.com/tangency-labs/solidcraft/blob/ac1768e08b83ed33212459951f5b50aa7a57cddc/skills/solidcraft-mechanisms/reference.md",
+      "path": "skills/witness-cad-mechanisms/reference.md",
+      "url": "https://github.com/tangency-labs/solidcraft/blob/ac1768e08b83ed33212459951f5b50aa7a57cddc/skills/witness-cad-mechanisms/reference.md",
       "scope": "The exact reference supplied by the owner; command contracts and the earlier SELENE closed-loop example.",
       "evidence_level": "documentation"
     }

@@ -23,7 +23,7 @@ fn session(tag: &str) -> (Session, std::path::PathBuf) {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let dir = solidcraft_io::vfs::temp_dir().join(format!("solidcraft-markup-{tag}-{}-{nanos}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let s = Session { path: Some(dir.join("part.sc").to_string_lossy().to_string()), ..Default::default() };
+    let s = Session { path: Some(dir.join("part.wcad").to_string_lossy().to_string()), ..Default::default() };
     (s, dir)
 }
 
@@ -46,7 +46,7 @@ fn a_markup_is_added_replied_to_closed_reopened_and_deleted_without_touching_the
     assert_eq!(added["anchor"]["kind"], "face", "{added}");
     assert_eq!(added["anchor"]["body"], "Box");
     assert_eq!(added["found"]["state"], "anchored", "{added}");
-    assert!(dir.join("part.sc.markups.json").is_file());
+    assert!(dir.join("part.wcad.markups.json").is_file());
 
     run(&mut s, "markup.reply", json!({"markup": id, "text": "Which radius?"}));
     run(&mut s, "markup.reply", json!({"markup": id, "text": "Two millimetres.", "by": "Reviewer"}));
@@ -262,7 +262,7 @@ fn a_picture_is_attached_listed_and_taken_off() {
     let file = r["image"].as_str().unwrap().to_string();
     // The bytes are the design's own entry, never a file beside it, never text.
     assert_eq!(s.doc.markup_images[&file].as_bytes(), png);
-    assert!(!dir.join("part.sc.markups").join(&file).exists());
+    assert!(!dir.join("part.wcad.markups").join(&file).exists());
     let jpg = dir.join("photo.jpg");
     std::fs::write(&jpg, [0xFF, 0xD8, 0xFF, 0xE0, 1, 2]).unwrap();
     run(&mut s, "markup.image", json!({"markup": id, "file": jpg.to_string_lossy()}));
@@ -341,11 +341,11 @@ fn two_writers_at_once_lose_nothing() {
 #[test]
 fn a_set_from_a_newer_solidcraft_is_refused_and_kept() {
     let (mut s, dir) = session("newer");
-    let set = dir.join("part.sc.markups.json");
+    let set = dir.join("part.wcad.markups.json");
     let newer = r#"{"format":2,"next_id":1,"markups":[],"areas":[]}"#;
     std::fs::write(&set, newer).unwrap();
-    assert!(refusal(&mut s, "markup.list", json!({})).contains("newer SolidCraft"));
-    assert!(refusal(&mut s, "markup.add", json!({"at": [0.0, 0.0, 0.0], "text": "x"})).contains("newer SolidCraft"));
+    assert!(refusal(&mut s, "markup.list", json!({})).contains("newer Witness CAD"));
+    assert!(refusal(&mut s, "markup.add", json!({"at": [0.0, 0.0, 0.0], "text": "x"})).contains("newer Witness CAD"));
     assert_eq!(std::fs::read_to_string(&set).unwrap(), newer);
 }
 

@@ -51,7 +51,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let presentation = a.get(5).is_some_and(|x| x == "--presentation");
     if !(a.len() == 5 || a.len() == 6 && (full || presentation)) {
         return Err(
-            "usage: penumbra_opus_combined SUBSET.sc PROVENANCE.json REPO_ROOT NEW_OUT [--presentation|--full-authored|--full-authored-studio|--audit-full-authored]".into(),
+            "usage: penumbra_opus_combined SUBSET.wcad PROVENANCE.json REPO_ROOT NEW_OUT [--presentation|--full-authored|--full-authored-studio|--audit-full-authored]".into(),
         );
     }
     let bytes = fs::read(&a[1])?;

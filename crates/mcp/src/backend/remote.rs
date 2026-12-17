@@ -45,7 +45,7 @@ fn echoed(v: &Value) -> Option<ParamCheck> {
     v.get("param_check").and_then(Value::as_str).and_then(ParamCheck::parse)
 }
 
-/// A running SolidCraft app reached through its loopback control port
+/// A running Witness CAD app reached through its loopback control port
 /// (`solidcraft --control PORT`): the shared control client ([`Connection`]), with the agent's
 /// folders on every request and the calls checked against their commands' contracts.
 pub struct Remote {
@@ -73,7 +73,7 @@ struct OptionalCapabilities {
 
 /// Whether `method` with `params` is a lightweight metadata/status read-only query that may run on
 /// the same connection without waiting behind an earlier pending request. Matches
-/// `SolidCraft::is_read_only` on the control server; design-content inspections (`document.inspect`,
+/// `Witness CAD::is_read_only` on the control server; design-content inspections (`document.inspect`,
 /// `inspect.measure`, etc.) still wait for an earlier request on the same connection and only run
 /// concurrently when dispatched over a separate `server::side_call` connection.
 pub(crate) fn is_read_only_query(method: &str, params: &Value) -> bool {
@@ -91,7 +91,7 @@ pub(crate) fn is_read_only_query(method: &str, params: &Value) -> bool {
 
 /// A long wait for a request still running, on stderr.
 fn note(message: &str) {
-    solidcraft_engine::note!("solidcraft-mcp: {message}");
+    solidcraft_engine::note!("witness-cad-mcp: {message}");
 }
 
 impl Remote {
@@ -122,7 +122,7 @@ impl Remote {
     /// before the app keeps its tools, and they reach the app once it runs.
     pub fn new(addr: &str, token: Option<&str>) -> Self {
         Self {
-            conn: Connection::new(solidcraft_engine::control_auth::APP, addr, token).with_client_name("solidcraft-mcp").with_progress(note),
+            conn: Connection::new(solidcraft_engine::control_auth::APP, addr, token).with_client_name("witness-cad-mcp").with_progress(note),
             cancel_target_owner: None,
             param_check: ParamCheck::Off,
             app_checks: None,
@@ -471,11 +471,11 @@ impl Backend for Remote {
     }
     fn describe(&self) -> String {
         if self.conn.is_connected() {
-            format!("connected to the SolidCraft app at {} (the user watches the viewport)", self.conn.addr())
+            format!("connected to the Witness CAD app at {} (the user watches the viewport)", self.conn.addr())
         } else {
             // Still "connected to the SolidCraft app": the skills tell bridged from headless by it.
             format!(
-                "connected to the SolidCraft app at {} once it runs (the user watches the viewport). It was not running \
+                "connected to the Witness CAD app at {} once it runs (the user watches the viewport). It was not running \
                  when this server started; until it is (`solidcraft --control {}`), tool calls say so",
                 self.conn.addr(),
                 self.conn.port()
@@ -530,7 +530,7 @@ fn parse_subscription_event(msg: &Value) -> Option<ChangeEvent> {
 /// holding the current seats when the app reports them (#32652).
 fn format_too_many_connections(addr: &str, reply: &Value) -> String {
     let base = format!(
-        "the SolidCraft app at {addr} {}: it is serving as many connections as it takes (each \
+        "the Witness CAD app at {addr} {}: it is serving as many connections as it takes (each \
          MCP server, CLI run or script connected to it holds one)",
         super::REFUSED_UNRUN
     );
@@ -584,7 +584,7 @@ fn subscribe_control_stream(conn: &Connection, mut on_event: Box<dyn FnMut(Chang
         "id": 1,
         "method": "control.subscribe",
         "params": Remote::scoped(json!({})),
-        "client": {"pid": std::process::id(), "name": "solidcraft-mcp"},
+        "client": {"pid": std::process::id(), "name": "witness-cad-mcp"},
     });
     if let Some(t) = solidcraft_engine::control_auth::APP.client_token(conn.port(), conn.explicit_token()) {
         msg["token"] = json!(t.token);
@@ -675,8 +675,8 @@ impl Auto {
         if self.had_work || self.headless.as_ref().is_some_and(Self::headless_has_work) {
             "This session stays headless to keep the work started here. The user cannot see it in the app"
         } else {
-            "The user cannot see this headless session in the app. No SolidCraft control channel was found. \
-             To connect, ask the user to open SolidCraft if needed and enable Preferences > Assistant > Agents through MCP > Let AI agents connect. \
+            "The user cannot see this headless session in the app. No Witness CAD control channel was found. \
+             To connect, ask the user to open Witness CAD if needed and enable Preferences > Assistant > Agents through MCP > Let AI agents connect. \
              The next call can connect while no work has started here"
         }
     }
@@ -721,7 +721,7 @@ impl Auto {
             return;
         }
         if let Some(port) = (self.discover)() {
-            solidcraft_engine::note!("solidcraft mcp: the SolidCraft app is running now; bridged to 127.0.0.1:{port}");
+            solidcraft_engine::note!("solidcraft mcp: the Witness CAD app is running now; bridged to 127.0.0.1:{port}");
             if self.render_gpu {
                 solidcraft_engine::note!("solidcraft mcp: --render-gpu is ignored while bridged to the running app");
             }
@@ -745,7 +745,7 @@ impl Auto {
         let Some(old) = self.remote.as_ref().map(Remote::port) else { return false };
         match (self.discover)() {
             Some(port) if port != old => {
-                solidcraft_engine::note!("solidcraft mcp: the SolidCraft app moved from port {old} to {port}; bridged there");
+                solidcraft_engine::note!("solidcraft mcp: the Witness CAD app moved from port {old} to {port}; bridged there");
                 self.bridge(port);
                 true
             }

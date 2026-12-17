@@ -16,7 +16,7 @@ id = "metric-t-nut"
 name = "Metric T-nut"
 description = "A fixture generator"
 license = "CC0-1.0"
-model = "tnut.sc"
+model = "tnut.wcad"
 row_from = ["size"]
 
 [parameters]
@@ -88,7 +88,7 @@ fn write_model(path: &Path) {
 /// A package folder with the fixture design and `manifest` (the fixture's own when `None`).
 pub(crate) fn nut_package(manifest: Option<&str>) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    write_model(&dir.path().join("tnut.sc"));
+    write_model(&dir.path().join("tnut.wcad"));
     std::fs::write(dir.path().join("generator.toml"), manifest.unwrap_or(MANIFEST)).unwrap();
     dir
 }
@@ -167,9 +167,9 @@ fn a_package_with_a_script_resolves_through_rhai_and_tables() {
 fn hostile_packages_are_refused_in_words() {
     let bad_manifests = [
         MANIFEST.replace("license = \"CC0-1.0\"", "licence = \"CC0-1.0\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"../tnut.sc\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"/etc/passwd\""),
-        MANIFEST.replace("model = \"tnut.sc\"", "model = \"missing.sc\""),
+        MANIFEST.replace("model = \"tnut.wcad\"", "model = \"../tnut.wcad\""),
+        MANIFEST.replace("model = \"tnut.wcad\"", "model = \"/etc/passwd\""),
+        MANIFEST.replace("model = \"tnut.wcad\"", "model = \"missing.wcad\""),
         MANIFEST.replace("solidcraft-generator/2", "solidcraft-generator/1"),
         MANIFEST.replace("solidcraft-generator/2", "solidcraft-generator/9"),
         MANIFEST.replace("min = 20", "min = 200"),
@@ -202,9 +202,9 @@ fn hostile_packages_are_refused_in_words() {
 fn a_model_that_links_out_of_the_folder_is_refused() {
     let dir = nut_package(None);
     let outside = tempfile::tempdir().unwrap();
-    std::fs::copy(dir.path().join("tnut.sc"), outside.path().join("other.sc")).unwrap();
-    std::os::unix::fs::symlink(outside.path().join("other.sc"), dir.path().join("linked.sc")).unwrap();
-    let m = MANIFEST.replace("model = \"tnut.sc\"", "model = \"linked.sc\"");
+    std::fs::copy(dir.path().join("tnut.wcad"), outside.path().join("other.wcad")).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("other.wcad"), dir.path().join("linked.wcad")).unwrap();
+    let m = MANIFEST.replace("model = \"tnut.wcad\"", "model = \"linked.wcad\"");
     std::fs::write(dir.path().join("generator.toml"), m).unwrap();
     assert!(Package::load(dir.path()).is_err());
 }
@@ -214,7 +214,7 @@ fn installed_generators_are_listed_by_folder_and_a_broken_one_is_skipped() {
     let base = tempfile::tempdir().unwrap();
     let dir = nut_package(None);
     std::fs::create_dir(base.path().join("metric-t-nut")).unwrap();
-    for f in ["tnut.sc", "generator.toml"] {
+    for f in ["tnut.wcad", "generator.toml"] {
         std::fs::copy(dir.path().join(f), base.path().join("metric-t-nut").join(f)).unwrap();
     }
     std::fs::create_dir(base.path().join("broken")).unwrap();
@@ -296,7 +296,7 @@ fn printing_an_overlapping_later_template_is_refused() {
 format = "solidcraft-generator/2"
 id = "overlapping-series"
 name = "Overlapping series"
-model = "tnut.sc"
+model = "tnut.wcad"
 [[template]]
 pattern = "X{n: int 1..9}"
 fields = { series = "A" }
@@ -318,7 +318,7 @@ fn script_code_template_uses_the_template_that_matched() {
 format = "solidcraft-generator/2"
 id = "two-series"
 name = "Two series"
-model = "tnut.sc"
+model = "tnut.wcad"
 [[template]]
 pattern = "A{size: int 1..9}"
 [[template]]
@@ -338,7 +338,7 @@ fn decimal_key_provenance_can_refuse_the_selected_row() {
 format = "solidcraft-generator/2"
 id = "decimal-keys"
 name = "Decimal keys"
-model = "tnut.sc"
+model = "tnut.wcad"
 row_from = ["size"]
 [[template]]
 pattern = "X{size: 1.50}"

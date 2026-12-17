@@ -694,7 +694,7 @@ pub fn relaunch_with_version_compat() -> Result<bool, String> {
         return Ok(false);
     }
     log::info!("startup: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
-    solidcraft_engine::note!("SolidCraft: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
+    solidcraft_engine::note!("Witness CAD: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
     let exe = std::env::current_exe().map_err(|e| format!("could not find own executable: {e}"))?;
     let status = std::process::Command::new(&exe)
         .args(std::env::args_os().skip(1))
@@ -733,13 +733,13 @@ pub fn max_file_size(value: Option<&str>) -> Result<u64, String> {
 
 /// The message shown when no window could be opened at all.
 pub fn no_window_message(error: &str, settings: Option<&Path>) -> String {
-    let folder = settings.map(|d| d.display().to_string()).unwrap_or_else(|| "the SolidCraft settings folder".into());
+    let folder = settings.map(|d| d.display().to_string()).unwrap_or_else(|| "the Witness CAD settings folder".into());
     format!(
-        "SolidCraft could not open its window.\n\n{error}\n\n\
+        "Witness CAD could not open its window.\n\n{error}\n\n\
          The software renderer was tried too. Things to try:\n\
          - Install or update the graphics driver (on Windows, from the GPU maker's site rather than Windows Update).\n\
          - Over Remote Desktop or in a virtual machine, enable 3D acceleration or run it on the machine itself.\n\
-         - Start it once with `solidcraft --safe-mode`.\n\
+         - Start it once with `--safe-mode`.\n\
          - Rename the settings folder: {folder}\n\n\
          More: https://docs.solidcraft.io/guide/troubleshooting.html"
     )
@@ -799,23 +799,23 @@ mod tests {
     fn file_urls_name_local_paths() {
         use super::file_url_path;
         use std::path::Path;
-        assert_eq!(file_url_path("file:///home/me/My%20part.sc").as_deref(), Some(Path::new("/home/me/My part.sc")));
+        assert_eq!(file_url_path("file:///home/me/My%20part.wcad").as_deref(), Some(Path::new("/home/me/My part.wcad")));
         assert_eq!(file_url_path("file://localhost/tmp/a.step").as_deref(), Some(Path::new("/tmp/a.step")));
-        assert_eq!(file_url_path("file:///tmp/%C3%A9.sc").as_deref(), Some(Path::new("/tmp/é.sc")));
-        assert_eq!(file_url_path("file://server/share/a.sc"), None);
+        assert_eq!(file_url_path("file:///tmp/%C3%A9.wcad").as_deref(), Some(Path::new("/tmp/é.wcad")));
+        assert_eq!(file_url_path("file://server/share/a.wcad"), None);
         assert_eq!(file_url_path("file:///tmp/a%2"), None);
-        assert_eq!(file_url_path("file:///tmp/a%00.sc"), None);
-        assert_eq!(file_url_path("file:///tmp/a.sc?x"), None);
-        assert_eq!(file_url_path("https://example.com/a.sc"), None);
+        assert_eq!(file_url_path("file:///tmp/a%00.wcad"), None);
+        assert_eq!(file_url_path("file:///tmp/a.wcad?x"), None);
+        assert_eq!(file_url_path("https://example.com/a.wcad"), None);
         #[cfg(unix)]
         {
             // Latin-1 `é`: not UTF-8, still the file's name.
             use std::os::unix::ffi::OsStrExt;
-            let path = file_url_path("file:///tmp/caf%E9.sc").unwrap();
-            assert_eq!(path.as_os_str().as_bytes(), b"/tmp/caf\xe9.sc");
+            let path = file_url_path("file:///tmp/caf%E9.wcad").unwrap();
+            assert_eq!(path.as_os_str().as_bytes(), b"/tmp/caf\xe9.wcad");
         }
         #[cfg(windows)]
-        assert_eq!(file_url_path("file:///C:/designs/a.sc").as_deref(), Some(Path::new("C:/designs/a.sc")));
+        assert_eq!(file_url_path("file:///C:/designs/a.wcad").as_deref(), Some(Path::new("C:/designs/a.wcad")));
     }
 
     #[test]
@@ -835,7 +835,7 @@ mod tests {
         assert_eq!(open_url_argument(before), Some(Some("solidcraft://workshop/model/a/b".to_string())));
         assert_eq!(open_url_argument(args(&["--open-url"])), Some(None));
         // Not an open-url launch: the ordinary parser reads the arguments.
-        assert_eq!(open_url_argument(args(&["--control", "1234", "part.sc"])), None);
+        assert_eq!(open_url_argument(args(&["--control", "1234", "part.wcad"])), None);
         // The crafted text is refused by the link parser, so nothing is looked up.
         assert!(solidcraft_ui_egui::workshop::link::parse(crafted).is_none());
     }
@@ -1099,7 +1099,7 @@ mod tests {
     fn graphics_restart_applies_saved_choices_and_reopens_saved_designs() {
         use std::ffi::OsStr;
         let program = std::env::current_exe().unwrap();
-        let designs = vec!["/saved/first design.sc".to_string(), "/saved/second.sc".to_string()];
+        let designs = vec!["/saved/first design.wcad".to_string(), "/saved/second.wcad".to_string()];
         let command = crate::graphics_restart_command(&program, &[], &designs);
         assert_eq!(command.get_program(), program.as_os_str());
         assert_eq!(command.get_args().collect::<Vec<_>>(), designs.iter().map(OsStr::new).collect::<Vec<_>>());
@@ -1126,7 +1126,7 @@ mod tests {
         let root = std::env::temp_dir().join("solidcraft-graphics-restart-fixture");
         let appdir = root.join("mount");
         let mounted = appdir.join("usr").join("bin").join("solidcraft");
-        let image = root.join("SolidCraft.AppImage");
+        let image = root.join("Witness CAD.AppImage");
         let outside = root.join("source").join("solidcraft");
         let looks_similar = root.join("mount-other").join("solidcraft");
         let exists = |path: &std::path::Path| path == image;
@@ -1161,24 +1161,24 @@ mod tests {
             "--safe-mode",
             "--control",
             "7878",
-            "original design.sc",
+            "original design.wcad",
             "--theme-file",
             "a theme.json",
             "--sample",
             "--read-only",
             "--max-file-size",
             "2GB",
-            "other-original.sc",
+            "other-original.wcad",
             "--max-file-size=3GB",
         ];
         let args = crate::graphics_restart_args(original.into_iter().map(str::to_string));
         assert_eq!(args, ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB"]);
         let program = std::env::current_exe().unwrap();
-        let designs = ["current saved.sc".to_string()];
+        let designs = ["current saved.wcad".to_string()];
         let command = crate::graphics_restart_command(&program, &args, &designs);
         assert_eq!(
             command.get_args().map(|value| value.to_string_lossy().into_owned()).collect::<Vec<_>>(),
-            ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB", "current saved.sc"]
+            ["--control", "7878", "--theme-file", "a theme.json", "--max-file-size", "2GB", "--max-file-size=3GB", "current saved.wcad"]
         );
         for missing_value in ["--control", "--theme-file", "--max-file-size"] {
             assert!(crate::graphics_restart_args([missing_value.to_string()]).is_empty());
@@ -1260,7 +1260,7 @@ mod tests {
             assert!(recovered.attempt.is_none());
             assert_eq!(
                 recovered.note,
-                Some(format!("The previous start with Vulkan did not open the window. SolidCraft restored {label}.")),
+                Some(format!("The previous start with Vulkan did not open the window. Witness CAD restored {label}.")),
                 "recovery describes both APIs using their displayed names"
             );
             expected["backend"] = serde_json::json!(previous);
@@ -1516,7 +1516,7 @@ mod tests {
     fn only_opengl_on_windows_without_child_host_gets_the_system_title_bar() {
         use eframe::wgpu::Backends;
         assert!(system_title_bar(true, Backends::GL, false));
-        assert!(!system_title_bar(true, Backends::GL, true), "child surface host keeps SolidCraft's title bar");
+        assert!(!system_title_bar(true, Backends::GL, true), "child surface host keeps Witness CAD's title bar");
         for b in [Backends::DX12, Backends::VULKAN, Backends::DX12 | Backends::GL, Backends::VULKAN | Backends::GL, Backends::all()] {
             assert!(!system_title_bar(true, b, false), "{b:?}");
             assert!(!system_title_bar(true, b, true), "{b:?}");
@@ -1548,8 +1548,8 @@ mod tests {
 
     #[test]
     fn the_message_names_the_settings_folder_and_safe_mode() {
-        let m = no_window_message("no adapter", Some(Path::new("/x/SolidCraft")));
-        assert!(m.contains("no adapter") && m.contains("/x/SolidCraft") && m.contains("--safe-mode"));
+        let m = no_window_message("no adapter", Some(Path::new("/x/Witness CAD")));
+        assert!(m.contains("no adapter") && m.contains("/x/Witness CAD") && m.contains("--safe-mode"));
     }
 
     #[test]

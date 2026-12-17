@@ -1377,7 +1377,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("solidcraft-joint-handles-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
-        let (base_file, arm_file, hinge_file) = (folder.join("base.sc"), folder.join("arm.sc"), folder.join("hinge.sc"));
+        let (base_file, arm_file, hinge_file) = (folder.join("base.wcad"), folder.join("arm.wcad"), folder.join("hinge.wcad"));
         for (file, size, body) in [(&base_file, [40, 20, 5], "Base"), (&arm_file, [30, 4, 4], "Arm")] {
             let mut part = solidcraft_engine_app::session();
             part.execute("solid.box", &json!({"length": size[0], "width": size[1], "height": size[2], "body_name": body})).unwrap();

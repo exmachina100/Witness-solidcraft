@@ -47,7 +47,7 @@ Dev: `.agents/skills/` (`.claude/skills` symlink; Windows: Developer Mode, `git 
 | `.agents/skills/solidcraft-ui/SKILL.md` | a dialog, panel, camera, icon, colour |
 | `.agents/skills/solidcraft-shared-controls/SKILL.md` | selection, keys, tool options |
 | `.agents/skills/solidcraft-repro-first/SKILL.md` | behaviour, OS, graphics, updater |
-| `skills/solidcraft-sheetmetal/SKILL.md` | sheet metal |
+| `skills/witness-cad-sheetmetal/SKILL.md` | sheet metal |
 | `.agents/skills/solidcraft-ui-text/SKILL.md` | labels, messages, translations |
 | `.agents/skills/solidcraft-file-formats/SKILL.md` | design saving, import, export |
 | `.agents/skills/solidcraft-preferences/SKILL.md` | a changed default, a new option |
@@ -55,9 +55,9 @@ Dev: `.agents/skills/` (`.claude/skills` symlink; Windows: Developer Mode, `git 
 | `.agents/skills/solidcraft-performance/SKILL.md` | slow work, the window thread, wasm |
 | `.agents/skills/solidcraft-packaging/SKILL.md` | releases, installers, packages |
 | `.agents/skills/solidcraft-agent-tools/SKILL.md` | running the app, MCP |
-| `skills/solidcraft-modeling/SKILL.md` | building a part over MCP |
-| `skills/solidcraft-editing/SKILL.md` | changing an existing design |
-| `skills/solidcraft-plugins/SKILL.md` | plugins |
-| `skills/solidcraft-reporting/SKILL.md` | a bug report |
-| `skills/solidcraft-checking/SKILL.md` | checking, porting, designs in git |
-| `skills/solidcraft-mechanisms/SKILL.md` | assemblies, joints, motion |
+| `skills/witness-cad-modeling/SKILL.md` | building a part over MCP |
+| `skills/witness-cad-editing/SKILL.md` | changing an existing design |
+| `skills/witness-cad-plugins/SKILL.md` | plugins |
+| `skills/witness-cad-reporting/SKILL.md` | a bug report |
+| `skills/witness-cad-checking/SKILL.md` | checking, porting, designs in git |
+| `skills/witness-cad-mechanisms/SKILL.md` | assemblies, joints, motion |

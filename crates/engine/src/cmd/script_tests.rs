@@ -1034,7 +1034,7 @@ fn a_design_linked_twice_replays_each_links_configuration() {
     let dir = std::env::temp_dir().join(format!("solidcraft-script-link-rows-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("wheel.sc");
+    let source = dir.join("wheel.wcad");
     let mut u = Session::default();
     run(&mut u, "parameters.add", json!({"name": "diameter", "expression": "40 mm"}));
     run(&mut u, "solid.cylinder", json!({"diameter": "diameter", "height": 10, "operation": "new", "body_name": "Wheel"}));
@@ -1063,7 +1063,7 @@ fn a_link_with_more_than_64_parameters_replays_them_all() {
     let dir = std::env::temp_dir().join(format!("solidcraft-script-link-params-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("block.sc");
+    let source = dir.join("block.wcad");
     let mut u = Session::default();
     for i in 0..70 {
         run(&mut u, "parameters.add", json!({"name": format!("p{i}"), "expression": "10 mm"}));

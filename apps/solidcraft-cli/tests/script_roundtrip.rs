@@ -134,7 +134,7 @@ fn a_design_naming_a_sketch_and_its_extrude_alike_replays_from_its_script() {
 fn script_export_warns_about_omitted_print_faces_on_stderr() {
     let dir = std::env::temp_dir().join(format!("solidcraft-print-face-script-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let saved = dir.join("block.sc");
+    let saved = dir.join("block.wcad");
     let exported = dir.join("block.json");
     let mut s = solidcraft_engine_app::session();
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5, "body_name": "Block"})).unwrap();
@@ -174,13 +174,13 @@ fn script_export_warns_about_omitted_print_faces_on_stderr() {
 fn script_refuses_a_second_file_and_options_it_does_not_take() {
     let dir = std::env::temp_dir().join(format!("solidcraft-script-arguments-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let saved = dir.join("block.sc");
+    let saved = dir.join("block.wcad");
     let mut s = solidcraft_engine_app::session();
     s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5})).unwrap();
     s.execute("file.save", &json!({"path": saved})).unwrap();
     let written = dir.join("block.json");
     for (extra, says) in [
-        (&["second.sc"][..], "script takes one design or script, and `second.sc` is a second one"),
+        (&["second.wcad"][..], "script takes one design or script, and `second.wcad` is a second one"),
         (&["--oot", "block.json"][..], "script doesn't take --oot"),
         (&["--out"][..], "script: --out needs a value"),
     ] {

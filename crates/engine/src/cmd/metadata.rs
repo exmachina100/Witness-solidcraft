@@ -28,7 +28,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&READ_CONTRACT)
         .output(output_schema_for::<MetadataResult>)
         .params(
-            "→ metadata: the design's metadata object as saved (other tools' keys too); properties: each of SolidCraft's design \
+            "→ metadata: the design's metadata object as saved (other tools' keys too); properties: each of Witness CAD's design \
              properties (project, part number, revision…), its text or null (absent, or not text)",
         ),
     CommandSpec::new("document.metadata.set", "Change Design Properties", crate::checked!("document.metadata.set", set))
@@ -37,7 +37,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&SET_CONTRACT)
         .output(output_schema_for::<MetadataSetResult>)
         .params(
-            "key and value, or values: {key: value, …} (all or nothing, one undo step). SolidCraft's keys, the ones document.metadata's \
+            "key and value, or values: {key: value, …} (all or nothing, one undo step). Witness CAD's keys, the ones document.metadata's \
              properties lists, take text (\"\" or null removes); cache_level takes 1..9, how hard every save of this design \
              compresses its saved model (1 fastest, 9 smallest; null: the default); also_export takes a list of stl, 3mf and step, the \
              files every save of this design also writes beside it with the same name (Also save as, per design; [] or null: none); \
@@ -280,22 +280,22 @@ mod tests {
             let mut archive = zip::ZipArchive::new(file).unwrap();
             archive.by_name("cache/bodies.bin").unwrap().compressed_size()
         };
-        let default = saved(&mut s, "default.sc", json!({}));
-        assert_eq!(saved(&mut s, "six.sc", json!({"cache_level": 6})), default, "the default is level 6");
-        let fastest = saved(&mut s, "one.sc", json!({"cache_level": 1}));
+        let default = saved(&mut s, "default.wcad", json!({}));
+        assert_eq!(saved(&mut s, "six.wcad", json!({"cache_level": 6})), default, "the default is level 6");
+        let fastest = saved(&mut s, "one.wcad", json!({"cache_level": 1}));
         assert!(fastest > default, "{fastest} against {default}");
 
         let undo = s.undo.len();
         let r = run(&mut s, "document.metadata.set", json!({"key": "cache_level", "value": 1}));
         assert_eq!((&r["changed"], &r["metadata"]["cache_level"]), (&json!(["cache_level"]), &json!(1)), "{r}");
         assert_eq!((s.undo.len(), s.doc.metadata.cache_level()), (undo + 1, Some(1)), "one undo step");
-        assert_eq!(saved(&mut s, "own.sc", json!({})), fastest, "every save uses the design's level");
-        assert_eq!(saved(&mut s, "asked.sc", json!({"cache_level": 6})), default, "a level given to the save wins");
+        assert_eq!(saved(&mut s, "own.wcad", json!({})), fastest, "every save uses the design's level");
+        assert_eq!(saved(&mut s, "asked.wcad", json!({"cache_level": 6})), default, "a level given to the save wins");
         assert_eq!(s.doc.metadata.cache_level(), Some(1), "and is that save's alone");
         let mut back = Session::default();
-        run(&mut back, "doc.open", json!({"path": dir.join("own.sc")}));
+        run(&mut back, "doc.open", json!({"path": dir.join("own.wcad")}));
         assert_eq!(back.doc.metadata.cache_level(), Some(1), "the file carries it");
-        assert_eq!(saved(&mut back, "again.sc", json!({})), fastest, "and its later saves use it");
+        assert_eq!(saved(&mut back, "again.wcad", json!({})), fastest, "and its later saves use it");
 
         for hostile in [json!(0), json!(10), json!(-3), json!(1.5), json!("9"), json!("smallest"), json!(true), json!([1]), json!({})] {
             let refusal = s.execute("document.metadata.set", &json!({"key": "cache_level", "value": hostile})).unwrap_err().to_string();
@@ -304,7 +304,7 @@ mod tests {
         assert_eq!(s.doc.metadata.cache_level(), Some(1), "a refused level leaves the old one");
         run(&mut s, "document.metadata.set", json!({"key": "cache_level", "value": null}));
         assert_eq!(s.doc.metadata.cache_level(), None);
-        assert_eq!(saved(&mut s, "cleared.sc", json!({})), default, "without a level the design saves at the default");
+        assert_eq!(saved(&mut s, "cleared.wcad", json!({})), default, "without a level the design saves at the default");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -496,7 +496,7 @@ mod tests {
         assert_eq!(properties.as_object().map(Map::len), Some(keys.len() + 2), "{properties}");
         assert_eq!((&properties["material"], &properties["finish"]), (&Value::Null, &Value::Null));
         let refused = s.execute("document.metadata.set", &json!({"key": "colour", "value": "red"})).unwrap_err().to_string();
-        assert!(refused.contains("`colour` is not a design property: SolidCraft's are project, part_number,"), "{refused}");
+        assert!(refused.contains("`colour` is not a design property: Witness CAD's are project, part_number,"), "{refused}");
     }
 
     #[test]

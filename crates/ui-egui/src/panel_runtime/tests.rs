@@ -6480,7 +6480,7 @@ fn local_keyboard_drops_overlays_clipboard_and_picking_reject_wrong_scope() {
     let mut other = scope.clone();
     other.viewport = ViewportId::new("other").unwrap();
     let requests = [
-        LocalRequest::FileDrop { instance: id("one"), name: "part.sc".into(), bytes: vec![0; 10] },
+        LocalRequest::FileDrop { instance: id("one"), name: "part.wcad".into(), bytes: vec![0; 10] },
         LocalRequest::PointerDrop { instance: id("one"), at: Point { x: 1.0, y: 2.0 }, payload: "fixture".into() },
         LocalRequest::Overlay {
             instance: id("one"),

@@ -28,17 +28,17 @@ fn strict_keeps_todays_errors() {
         ("file.save_as", json!({"path": "  "})),
         ("file.save_as", json!({"path": 5})),
         ("file.save_as", json!({"path": null})),
-        ("file.save_as", json!({"path": ["a.sc"]})),
+        ("file.save_as", json!({"path": ["a.wcad"]})),
         ("file.save_as", json!({"path": "x".repeat(4096)})),
         // Words the handler refuses itself, in its own wording (which names `file.save`).
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "format": "xml"})),
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "compression": "max"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "format": "xml"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "compression": "max"})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "cache_level": 0})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "cache_level": 10})),
-        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "cache_level": 6.5})),
-        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.sc", "cache_level": "smallest"})),
+        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "format": "xml"})),
+        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "compression": "max"})),
+        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "format": "xml"})),
+        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "compression": "max"})),
+        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "cache_level": 0})),
+        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "cache_level": 10})),
+        ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "cache_level": 6.5})),
+        ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.wcad", "cache_level": "smallest"})),
         // A name that opens as another kind of file.
         ("file.save_as", json!({"path": "/tmp/solidcraft-save-schema-never.step"})),
         ("file.save", json!({"path": "/tmp/solidcraft-save-schema-never.stl"})),
@@ -60,9 +60,9 @@ fn the_types_read_each_key_as_the_handlers_do() {
     }
     assert!(parse::<SaveParams>(json!({})).is_ok());
     assert!(parse::<SaveParams>(json!({"path": ""})).is_ok());
-    assert!(parse::<SaveParams>(json!({"path": "a.sc"})).is_ok());
+    assert!(parse::<SaveParams>(json!({"path": "a.wcad"})).is_ok());
     let mut with_path = all.clone();
-    with_path["path"] = json!("a.sc");
+    with_path["path"] = json!("a.wcad");
     assert!(parse::<SaveParams>(with_path.clone()).is_ok());
     assert!(parse::<SaveAsParams>(with_path).is_ok());
     assert!(parse::<SaveParams>(json!({"path": 5})).is_err());
@@ -74,7 +74,7 @@ fn the_types_read_each_key_as_the_handlers_do() {
         assert_eq!(parse::<SaveAsParams>(json!({"path": bad})).err().as_deref().map(|e| e.ends_with("`path` is required")), Some(true), "{bad}");
     }
     // The words the handler checks are left to it, in both commands.
-    assert!(parse::<SaveAsParams>(json!({"path": "a.sc", "format": "xml", "compression": "max"})).is_ok());
+    assert!(parse::<SaveAsParams>(json!({"path": "a.wcad", "format": "xml", "compression": "max"})).is_ok());
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn the_schemas_take_what_the_handlers_read() {
         input_schema_for::<SaveParams>(),
         &[
             (json!({}), true),
-            (json!({"path": "a.sc", "format": "container", "compression": "fast", "cache": true, "preview": false, "overwrite": false}), true),
+            (json!({"path": "a.wcad", "format": "container", "compression": "fast", "cache": true, "preview": false, "overwrite": false}), true),
             (json!({"format": "json", "compression": "compact"}), true),
             (json!({"format": "xml"}), false),
             (json!({"compression": "max"}), false),
@@ -105,10 +105,10 @@ fn the_schemas_take_what_the_handlers_read() {
     takes(
         input_schema_for::<SaveAsParams>(),
         &[
-            (json!({"path": "a.sc"}), true),
+            (json!({"path": "a.wcad"}), true),
             (json!({"path": "a.json", "format": "json", "compression": "compact", "cache": false, "preview": true, "overwrite": true}), true),
             (json!({}), false),
-            (json!({"path": "a.sc", "format": "xml"}), false),
+            (json!({"path": "a.wcad", "format": "xml"}), false),
         ],
     );
 }
@@ -129,9 +129,9 @@ fn save_as_path_schema_is_pinned() {
 fn the_check_names_what_is_wrong() {
     let issues = |id: &str, p: Value| crate::schema::issues(id, &p).into_iter().map(|i| i.message).collect::<Vec<_>>();
     assert_eq!(issues("file.save", json!({"overwite": true})), ["unknown key `overwite`; did you mean `overwrite`?"]);
-    assert_eq!(issues("file.save_as", json!({"path": "a.sc", "cache": "no"})), ["`cache` must be true or false"]);
+    assert_eq!(issues("file.save_as", json!({"path": "a.wcad", "cache": "no"})), ["`cache` must be true or false"]);
     assert_eq!(issues("file.save_as", json!({"path": " "})), ["`path` is required"]);
-    assert_eq!(issues("file.save", json!({"path": "a.sc", "format": "container"})), Vec::<String>::new());
+    assert_eq!(issues("file.save", json!({"path": "a.wcad", "format": "container"})), Vec::<String>::new());
 }
 
 fn folder(name: &str) -> PathBuf {
@@ -156,7 +156,7 @@ fn save_replies_match_the_output_schema() {
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     let mut run = |id: &str, p: Value| s.execute(id, &p).unwrap_or_else(|e| panic!("{id} {p}: {e}"));
     run("solid.box", json!({"length": 10, "width": 20, "height": 5}));
-    let design = dir.join("part.sc");
+    let design = dir.join("part.wcad");
     let first = run("file.save_as", json!({"path": design}));
     assert_eq!(first["path"], json!(design), "{first}");
     assert!(first["bytes"].as_u64().is_some_and(|b| b > 0) && first["name"] == "part", "{first}");
@@ -170,11 +170,11 @@ fn save_replies_match_the_output_schema() {
     matches("file.save", &run("file.save", json!({"path": design, "compression": "compact", "cache": false, "preview": true, "overwrite": true})));
     matches("file.save", &run("file.save", json!({"path": design, "format": "container", "compression": "fast"})));
     matches("file.save", &run("file.save", json!({"path": design, "cache_level": 9})));
-    matches("file.save_as", &run("file.save_as", json!({"path": dir.join("fastest.sc"), "cache_level": 1})));
+    matches("file.save_as", &run("file.save_as", json!({"path": dir.join("fastest.wcad"), "cache_level": 1})));
     let json_file = dir.join("part.json");
     matches("file.save_as", &run("file.save_as", json!({"path": json_file})));
-    matches("file.save_as", &run("file.save_as", json!({"path": dir.join("other.sc"), "format": "json", "overwrite": false})));
-    matches("file.save", &run("file.save", json!({"path": dir.join("again.sc"), "preview": false, "cache": true})));
+    matches("file.save_as", &run("file.save_as", json!({"path": dir.join("other.wcad"), "format": "json", "overwrite": false})));
+    matches("file.save", &run("file.save", json!({"path": dir.join("again.wcad"), "preview": false, "cache": true})));
 
     // A misspelt key still runs in Warn, says so, and the reply still matches the schema.
     let warned = run("file.save", json!({"path": design, "overwite": true}));
@@ -214,12 +214,12 @@ fn a_newer_files_reply_matches_the_output_schema() {
     assert!(saved.get("warnings").is_none() && saved.get("not_kept").is_none(), "{saved}");
     matches("file.save", &saved);
     let lost = serde_json::to_value(SaveResult {
-        path: "a.sc".into(),
+        path: "a.wcad".into(),
         bytes: 3,
         name: "a".into(),
         kept_format: Some("solidcraft/99".into()),
         cache_not_saved: None,
-        warnings: Some(vec!["Not kept: x. The previous file is `a.sc.bak`.".into()]),
+        warnings: Some(vec!["Not kept: x. The previous file is `a.wcad.bak`.".into()]),
         link_warning: None,
         print_faces_left_out: Vec::new(),
         not_kept: Some(vec!["x".into()]),
@@ -230,7 +230,7 @@ fn a_newer_files_reply_matches_the_output_schema() {
     .unwrap_or_default();
     assert_eq!(
         lost,
-        json!({"path": "a.sc", "bytes": 3, "name": "a", "kept_format": "solidcraft/99", "warnings": ["Not kept: x. The previous file is `a.sc.bak`."], "print_faces_left_out": [], "not_kept": ["x"]})
+        json!({"path": "a.wcad", "bytes": 3, "name": "a", "kept_format": "solidcraft/99", "warnings": ["Not kept: x. The previous file is `a.wcad.bak`."], "print_faces_left_out": [], "not_kept": ["x"]})
     );
     matches("file.save", &lost);
     let _ = std::fs::remove_dir_all(&dir);
@@ -241,14 +241,14 @@ fn a_newer_files_reply_matches_the_output_schema() {
 #[test]
 fn an_incomplete_link_check_reply_matches_the_output_schema() {
     let dir = folder("save-link-limit-schema");
-    let source = dir.join("assembly.sc");
+    let source = dir.join("assembly.wcad");
     let mut assembly = solidcraft_doc::Document::new("Assembly");
     assembly.links =
-        (1..=65_537).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.sc".into(), feature: 1, ..Default::default() })).collect();
+        (1..=65_537).map(|id| (id, solidcraft_doc::DesignLink { path: "Missing.wcad".into(), feature: 1, ..Default::default() })).collect();
     std::fs::write(&source, solidcraft_io::write_design(&assembly).unwrap()).unwrap();
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     s.execute("doc.open", &json!({"path": source})).unwrap();
-    let saved = s.execute("file.save_as", &json!({"path": dir.join("copy.sc")})).unwrap();
+    let saved = s.execute("file.save_as", &json!({"path": dir.join("copy.wcad")})).unwrap();
     assert!(saved["link_warning"].is_string(), "{saved}");
     matches("file.save_as", &saved);
     let _ = std::fs::remove_dir_all(&dir);
@@ -260,7 +260,7 @@ fn an_incomplete_link_check_reply_matches_the_output_schema() {
 fn a_script_or_agent_cannot_sign_a_save() {
     let mut s = crate::session();
     s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
-    let path = std::env::temp_dir().join(format!("solidcraft-script-sign-{}.sc", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-script-sign-{}.wcad", std::process::id()));
     let saved = s.execute("file.save", &json!({"path": path, "sign": true})).expect("the save is written, unsigned");
     assert!(path.exists(), "the file is written");
     assert!(saved.get("signature").is_none_or(serde_json::Value::is_null), "no signature: {saved}");
@@ -294,7 +294,7 @@ fn cache_level_sets_how_hard_one_save_compresses_the_saved_model() {
     };
     let mut sizes = Vec::new();
     for level in [1, 6, 9] {
-        let path = dir.join(format!("level-{level}.sc"));
+        let path = dir.join(format!("level-{level}.wcad"));
         let reply = s.execute("file.save_as", &json!({"path": path, "cache_level": level})).unwrap_or_else(|e| panic!("{e}"));
         let mut keys: Vec<_> = reply.as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default();
         keys.sort();
@@ -302,10 +302,10 @@ fn cache_level_sets_how_hard_one_save_compresses_the_saved_model() {
         sizes.push(saved_model(&s, &path));
     }
     assert!(sizes[0] > sizes[1] && sizes[1] >= sizes[2], "{sizes:?}");
-    let plain = dir.join("plain.sc");
+    let plain = dir.join("plain.wcad");
     s.execute("file.save_as", &json!({"path": plain})).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(saved_model(&s, &plain), sizes[1], "a save without a level is at the default, 6");
-    let refused = dir.join("refused.sc");
+    let refused = dir.join("refused.wcad");
     for level in [json!(0), json!(10), json!(-1), json!(6.5), json!("9"), json!(true)] {
         for command in ["file.save", "file.save_as"] {
             let error = s.execute(command, &json!({"path": refused, "cache_level": level})).err().map(|e| e.to_string()).unwrap_or_default();

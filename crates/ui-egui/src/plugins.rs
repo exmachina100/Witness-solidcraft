@@ -2406,7 +2406,7 @@ mod tests {
 
     #[test]
     fn a_folder_with_plugin_json_is_listed_and_a_bad_one_is_skipped() {
-        let dir = std::env::temp_dir().join(format!("solidcraft-plugins-scan-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("witness-cad-plugins-scan-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         write(

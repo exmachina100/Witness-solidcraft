@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 pub const MAX_DEPTH: u32 = 256;
 /// The levels of parents looked at when `max_depth` is left out.
 pub const DEFAULT_DEPTH: u32 = 32;
-/// The most `.sc` designs one scan reads; a folder with more is read up to this many and the
+/// The most `.wcad` designs one scan reads; a folder with more is read up to this many and the
 /// reply says it was cut short.
 pub const MAX_DESIGNS: usize = 10_000;
 /// The deepest folder below `root` a scan enters.
@@ -23,12 +23,12 @@ pub const MAX_FOLDERS: usize = 20_000;
 pub const MAX_UNREADABLE: usize = 50;
 
 /// List the designs that link a design, directly or through other designs, by reading the link
-/// information of every `.sc` design under a folder (no geometry is opened or evaluated). Nothing
+/// information of every `.wcad` design under a folder (no geometry is opened or evaluated). Nothing
 /// is changed.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct WhereUsedParams {
-    /// The design to look for, as a path (`.sc`). A relative path is read from the app's working
+    /// The design to look for, as a path (`.wcad`). A relative path is read from the app's working
     /// folder.
     #[schemars(length(min = 1, max = 4095))]
     pub path: String,
@@ -106,7 +106,7 @@ pub struct WhereUsedResult {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct PropagateParams {
-    /// The design that changed, as a path (`.sc`). A relative path is read from the app's working
+    /// The design that changed, as a path (`.wcad`). A relative path is read from the app's working
     /// folder.
     #[schemars(length(min = 1, max = 4095))]
     pub path: String,

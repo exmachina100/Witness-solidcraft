@@ -452,7 +452,7 @@ fn interactions(h: &mut Harness, scope: &'static str, out: &mut Vec<Timing>) {
 fn designs(scale: f64) -> (std::path::PathBuf, std::path::PathBuf, f64, usize) {
     let dir = std::env::temp_dir().join(format!("solidcraft-perf-big-{}", (scale * 1000.0).round() as u64));
     let _ = std::fs::create_dir_all(&dir);
-    let (cached, plain) = (dir.join("robot.sc"), dir.join("robot-nocache.sc"));
+    let (cached, plain) = (dir.join("robot.wcad"), dir.join("robot-nocache.wcad"));
     let mut s = solidcraft_engine_app::session();
     let began = Instant::now();
     for (i, (id, p)) in robot(scale).iter().enumerate() {
@@ -506,7 +506,7 @@ fn perf_big() {
     assert_eq!(bodies(&h), count, "the opened robot has its bodies");
     if wanted("save") {
         let mut t = Timing { action: "save (cached)".into(), scope: "-", ..Default::default() };
-        let p = cached.with_file_name("robot-saved.sc");
+        let p = cached.with_file_name("robot-saved.wcad");
         timed_command(&mut h, &mut t, "file.save", json!({"path": p.to_string_lossy(), "cache": true}));
         out.push(t);
         let mut t = Timing { action: "save (no cache)".into(), scope: "-", ..Default::default() };

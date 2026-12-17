@@ -11,7 +11,7 @@ SolidCraft CAD, driven from Python with the `solidcraft` package. Units mm, Z up
 When a script ends it prints what changed: + new body, ~ changed body (volume before -> after, bbox), - removed. Check that instead of measuring again. A failed call raises an error with SolidCraft's message; calls before it stay done.
 
 - d.cmd.<area>.<name>(...): every SolidCraft command, with keyword arguments: solid.box, solid.cylinder, solid.hole, solid.fillet, solid.chamfer, solid.shell, solid.extrude, solid.revolve, solid.loft, solid.move, solid.combine, sketch.create, sketch.line, sketch.circle.center, component.create, ... help(d.cmd.solid.fillet) shows its arguments; print(sc.find('word')) lists matching command ids with their parameters.
-- d.measure(summary=True), d.body_topology(...), d.inspect_design(...): inspection. d.skill_reference(skill='solidcraft-modeling') returns the modelling guide (command shapes, plane axes, known traps).
+- d.measure(summary=True), d.body_topology(...), d.inspect_design(...): inspection. d.skill_reference(skill='witness-cad-modeling') returns the modelling guide (command shapes, plane axes, known traps).
 - Edges and faces are picked by a point on them: d.cmd.solid.fillet(edges=[[x, y, z]], radius=2).
 - Sketch: s = d.cmd.sketch.create(plane='XY')['sketch']; draw with sketch.* (sketch.line(points=[...], closed=True)); d.cmd.sketch.finish(); then d.cmd.solid.extrude(sketch=s, distance=10).
 - operation='cut' | 'join' | 'intersect' with targets=['Body'] combines a new feature with existing bodies.

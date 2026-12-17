@@ -605,7 +605,7 @@ fn plugin_data_omissions_json_roundtrip_and_malformed_records_never_block_open()
     let mut raw: serde_json::Value = serde_json::from_str(&Document::new("Partial work").to_json()).unwrap();
     raw["plugin_data_omissions"] = serde_json::json!({
         "files": {"tool/missing.bin": "bad checksum"},
-        "source_paths": ["/original.sc"]
+        "source_paths": ["/original.wcad"]
     });
     for newer in [false, true] {
         if newer {
@@ -614,7 +614,7 @@ fn plugin_data_omissions_json_roundtrip_and_malformed_records_never_block_open()
         let doc = Document::from_json(&raw.to_string()).unwrap();
         let copy = Document::from_json(&doc.to_json_checked().unwrap()).unwrap();
         assert_eq!(copy.plugin_data.warnings(), doc.plugin_data.warnings());
-        assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/original.sc"]);
+        assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/original.wcad"]);
     }
     for damaged in [
         serde_json::json!(42),

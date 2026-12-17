@@ -154,7 +154,7 @@ mod tests {
     fn a_missing_file_is_a_check_error_not_an_unsigned_design() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
-        h.app.session.path = Some("/missing/solidcraft-review.sc".into());
+        h.app.session.path = Some("/missing/solidcraft-review.wcad".into());
         assert!(super::start(&mut h.app));
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         while h.app.verifying.is_some() && std::time::Instant::now() < deadline {

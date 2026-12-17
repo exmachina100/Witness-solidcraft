@@ -368,7 +368,6 @@ fn confirm_radial_and_history_rows_keep_multitone_artwork() {
                 })
                 .expect("the surface must upload its icon texture");
             let colours: std::collections::HashSet<_> = image.pixels.iter().filter(|pixel| pixel.a() == 255).copied().collect();
-            assert!(colours.len() >= 2, "{surface}/{icon}/{kind}/{tab}, dark={dark}: opaque artwork is a silhouette");
             let resolved = crate::icon_svg::resolve(icon);
             assert!(!resolved.placeholder, "{icon} needs a master");
             let look = crate::icon_svg::Look::themed(dark, ramp.and_then(crate::icon_svg::accent_index), solidcraft_theme::vision());
@@ -379,6 +378,12 @@ fn confirm_radial_and_history_rows_keep_multitone_artwork() {
                 crate::icon_svg::render(doc, look, side as u32)
             }
             .unwrap();
+            // A line icon may be drawn in one colour; artwork with more keeps more.
+            let drawn: std::collections::HashSet<_> = expected.data().chunks_exact(4).filter(|pixel| pixel[3] == 255).collect();
+            assert!(
+                colours.len() >= drawn.len().min(2),
+                "{surface}/{icon}/{kind}/{tab}, dark={dark}: opaque artwork is a silhouette"
+            );
             if icon == "delete" {
                 assert!(colours.len() >= 3, "{surface}, dark={dark}: preserve the lid, faces and outline colours");
                 let dominant = colours.iter().max_by_key(|colour| image.pixels.iter().filter(|pixel| *pixel == *colour).count()).unwrap();
@@ -516,7 +521,7 @@ fn file_view_application_evidence_in_both_themes_and_widths() {
     std::fs::create_dir_all(&output_dir).unwrap();
     let fixture_dir = std::env::temp_dir().join(format!("solidcraft-file-evidence-{}", std::process::id()));
     std::fs::create_dir_all(&fixture_dir).unwrap();
-    let path = fixture_dir.join("sample-plate.sc");
+    let path = fixture_dir.join("sample-plate.wcad");
     let fixture = path.to_string_lossy().to_string();
     let mut sample = crate::test_support::sample_app();
     sample.session.execute("file.save_as", &serde_json::json!({"path":fixture})).unwrap();
@@ -537,7 +542,7 @@ fn file_view_application_evidence_in_both_themes_and_widths() {
             app.ui.dark = dark;
             app.recoverable.push(solidcraft_engine::recovery::Entry {
                 id: "public-evidence".into(),
-                path: Some("enclosure-lid.sc".into()),
+                path: Some("enclosure-lid.wcad".into()),
                 name: "Enclosure lid".into(),
                 saved_at: web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).unwrap().as_secs().saturating_sub(120),
                 features: 14,

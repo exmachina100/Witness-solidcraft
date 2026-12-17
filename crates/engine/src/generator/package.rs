@@ -355,7 +355,7 @@ impl Package {
         }
         let model = inside(dir, &m.model)?;
         if !solidcraft_io::is_design_path(&m.model) {
-            return pkg("`model` must be a design file (.sc or .json)");
+            return pkg("`model` must be a design file (.wcad or .json)");
         }
         let mut declared = Declared::new();
         let mut units = BTreeMap::new();

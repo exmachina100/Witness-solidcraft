@@ -92,7 +92,7 @@ fn main() -> R<()> {
         return wood(Path::new(&a[2]), Path::new(&a[3]));
     }
     if a.len() != 3 {
-        return Err("usage: penumbra_saved_material_setup INPUT.sc NEW_OUT".into());
+        return Err("usage: penumbra_saved_material_setup INPUT.wcad NEW_OUT".into());
     }
     let out = Path::new(&a[2]);
     fs::create_dir(out)?;
@@ -108,7 +108,7 @@ fn main() -> R<()> {
      "lighting":{"environment":[0,0,0],"directional_lights":[{"direction":[0.58,0.58,0.57],"color":[1.,1.,1.],"intensity":3.0}]}}}}}),
     )?;
     let bytes = solidcraft_io::write_design_container(&saved.doc)?;
-    fs::write(out.join("saved-material-shot.sc"), &bytes)?;
+    fs::write(out.join("saved-material-shot.wcad"), &bytes)?;
     let mut s = load(&bytes)?;
     let p = json!({"setup":SHOT,"experimental_executor":"wavefront_v2"});
     let legacy = json!({"setup":SHOT});

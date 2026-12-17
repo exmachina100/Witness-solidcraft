@@ -63,7 +63,7 @@ fn host(axis: [f64; 3], cross: f64) -> R<ImageHost> {
 }
 fn reopen(s: &Session, out: &Path, key: &str) -> R<Session> {
     let bytes = solidcraft_io::write_design_container(&s.doc)?;
-    fs::write(out.join(format!("{key}.sc")), &bytes)?;
+    fs::write(out.join(format!("{key}.wcad")), &bytes)?;
     Ok(Session::new(solidcraft_io::read_design(&bytes)?))
 }
 fn main() -> R<()> {

@@ -477,9 +477,9 @@ mod tests {
 
     #[test]
     fn request_needs_the_token_and_text_files() {
-        assert_eq!(parse_request(r#"{"token":"t","files":["/a.sc","/b.sc"]}"#, "t"), Ok(Handed::Files(vec!["/a.sc".into(), "/b.sc".into()], false)));
-        assert_eq!(parse_request(r#"{"token":"x","files":["/a.sc"]}"#, "t"), Err("wrong token"));
-        assert_eq!(parse_request(r#"{"files":["/a.sc"]}"#, "t"), Err("no token"));
+        assert_eq!(parse_request(r#"{"token":"t","files":["/a.wcad","/b.wcad"]}"#, "t"), Ok(Handed::Files(vec!["/a.wcad".into(), "/b.wcad".into()], false)));
+        assert_eq!(parse_request(r#"{"token":"x","files":["/a.wcad"]}"#, "t"), Err("wrong token"));
+        assert_eq!(parse_request(r#"{"files":["/a.wcad"]}"#, "t"), Err("no token"));
         assert_eq!(parse_request(r#"{"token":"t"}"#, "t"), Err("no files"));
         assert_eq!(parse_request(r#"{"token":"t","files":[1]}"#, "t"), Err("a file is not text"));
         assert_eq!(parse_request("open /etc/passwd", "t"), Err("not a request"));
@@ -490,14 +490,14 @@ mod tests {
     #[test]
     fn only_existing_absolute_files_pass() {
         let dir = temp("valid");
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let file = file.to_string_lossy().into_owned();
         let paths = vec![
             file.clone(),
             dir.to_string_lossy().into_owned(),
-            dir.join("missing.sc").to_string_lossy().into_owned(),
-            "part.sc".into(),
+            dir.join("missing.wcad").to_string_lossy().into_owned(),
+            "part.wcad".into(),
             String::new(),
             format!("{file}\0.txt"),
             "x".repeat(MAX_PATH + 1),
@@ -508,12 +508,12 @@ mod tests {
 
     #[test]
     fn relative_paths_become_absolute() {
-        let made = absolute("part.sc");
+        let made = absolute("part.wcad");
         assert!(Path::new(&made).is_absolute());
-        assert!(made.ends_with("part.sc"));
+        assert!(made.ends_with("part.wcad"));
         assert_eq!(
-            absolute(&std::env::current_dir().unwrap().join("a.sc").to_string_lossy()),
-            std::env::current_dir().unwrap().join("a.sc").to_string_lossy()
+            absolute(&std::env::current_dir().unwrap().join("a.wcad").to_string_lossy()),
+            std::env::current_dir().unwrap().join("a.wcad").to_string_lossy()
         );
     }
 
@@ -529,13 +529,13 @@ mod tests {
             use std::os::unix::fs::PermissionsExt;
             assert_eq!(std::fs::metadata(&endpoint.socket).unwrap().permissions().mode() & 0o777, 0o600);
         }
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let file = file.to_string_lossy().into_owned();
         assert!(forward(&endpoint, std::slice::from_ref(&file)));
         assert_eq!(wait_for(&got, 1), vec![file]);
         // Files that do not exist are dropped, though the request is answered.
-        assert!(forward(&endpoint, &[dir.join("none.sc").to_string_lossy().into_owned()]));
+        assert!(forward(&endpoint, &[dir.join("none.wcad").to_string_lossy().into_owned()]));
         assert_eq!(got.lock().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -548,7 +548,7 @@ mod tests {
         assert!(listen(&endpoint, first));
         let (second, other) = collecting();
         assert!(!listen(&endpoint, second));
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         assert!(forward(&endpoint, &[file.to_string_lossy().into_owned()]));
         assert_eq!(wait_for(&got, 1).len(), 1);
@@ -561,7 +561,7 @@ mod tests {
         let dir = temp("nobody");
         let endpoint = Endpoint::in_settings(&dir).unwrap();
         // No token file, no socket.
-        assert!(!forward(&endpoint, &["/a.sc".into()]));
+        assert!(!forward(&endpoint, &["/a.wcad".into()]));
         // A token file and a stale socket file left by a crash: refused at once, and a new
         // instance replaces the socket.
         std::fs::write(&endpoint.token, "old").unwrap();
@@ -571,11 +571,11 @@ mod tests {
             assert!(endpoint.socket.exists());
         }
         let started = std::time::Instant::now();
-        assert!(!forward(&endpoint, &["/a.sc".into()]));
+        assert!(!forward(&endpoint, &["/a.wcad".into()]));
         assert!(started.elapsed() < ANSWER_WITHIN);
         let (sink, got) = collecting();
         assert!(listen(&endpoint, sink));
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         assert!(forward(&endpoint, &[file.to_string_lossy().into_owned()]));
         assert_eq!(wait_for(&got, 1).len(), 1);
@@ -588,7 +588,7 @@ mod tests {
         let endpoint = Endpoint::in_settings(&dir).unwrap();
         let (sink, got) = collecting();
         assert!(listen(&endpoint, sink));
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let request = json!({ "token": "guess", "files": [file.to_string_lossy()] }).to_string();
         assert!(!ask(&endpoint, &request, OK));
@@ -601,7 +601,7 @@ mod tests {
     #[test]
     fn a_stopped_instance_takes_no_files() {
         let dir = temp("stopped");
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         start(Some(&dir), &egui::Context::default());
         let endpoint = Endpoint::in_settings(&dir).unwrap();
@@ -619,16 +619,16 @@ mod tests {
 
     #[test]
     fn a_read_only_request_names_its_files_apart() {
-        let files = vec!["/a.sc".to_string()];
-        assert_eq!(parse_request(r#"{"token":"t","read_only_files":["/a.sc"]}"#, "t"), Ok(Handed::Files(vec!["/a.sc".into()], true)));
-        assert_eq!(parse_request(r#"{"token":"t","files":["/a.sc"],"read_only_files":["/a.sc"]}"#, "t"), Err("files and read-only files together"));
+        let files = vec!["/a.wcad".to_string()];
+        assert_eq!(parse_request(r#"{"token":"t","read_only_files":["/a.wcad"]}"#, "t"), Ok(Handed::Files(vec!["/a.wcad".into()], true)));
+        assert_eq!(parse_request(r#"{"token":"t","files":["/a.wcad"],"read_only_files":["/a.wcad"]}"#, "t"), Err("files and read-only files together"));
         assert_eq!(parse_request(r#"{"token":"t","read_only_files":[1]}"#, "t"), Err("a file is not text"));
         let many = format!(r#"{{"token":"t","read_only_files":[{}]}}"#, vec!["\"/a\""; MAX_FILES + 1].join(","));
         assert_eq!(parse_request(&many, "t"), Err("too many files"));
         let plain: Value = serde_json::from_str(&request_line("t", &Handed::Files(files.clone(), false))).unwrap();
-        assert_eq!(plain, json!({"token": "t", "files": ["/a.sc"]}));
+        assert_eq!(plain, json!({"token": "t", "files": ["/a.wcad"]}));
         let read_only: Value = serde_json::from_str(&request_line("t", &Handed::Files(files.clone(), true))).unwrap();
-        assert_eq!(read_only, json!({"token": "t", "read_only_files": ["/a.sc"]}));
+        assert_eq!(read_only, json!({"token": "t", "read_only_files": ["/a.wcad"]}));
         assert!(read_only.get("files").is_none());
         assert_eq!(parse_request(&request_line("t", &Handed::Files(files.clone(), true)), "t"), Ok(Handed::Files(files, true)));
     }
@@ -661,7 +661,7 @@ mod tests {
                 }
             }
         });
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let file = file.to_string_lossy().into_owned();
         assert!(forward(&endpoint, std::slice::from_ref(&file)));
@@ -695,7 +695,7 @@ mod tests {
                 let _ = writeln!(reader.get_mut(), "{reply}");
             }
         });
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let file = file.to_string_lossy().into_owned();
         assert!(!forward_read_only(&endpoint, std::slice::from_ref(&file)));
@@ -717,7 +717,7 @@ mod tests {
             }
         });
         assert!(listen(&endpoint, sink));
-        let file = dir.join("part.sc");
+        let file = dir.join("part.wcad");
         std::fs::write(&file, b"x").unwrap();
         let file = file.to_string_lossy().into_owned();
         assert!(forward_read_only(&endpoint, std::slice::from_ref(&file)));
@@ -734,9 +734,9 @@ mod tests {
 
     #[test]
     fn held_files_keep_whether_they_open_read_only() {
-        hold(vec!["/a.sc".into()], false);
-        hold(vec!["/b.sc".into(), "/c.sc".into()], true);
-        assert_eq!(take(), vec![("/a.sc".to_string(), false), ("/b.sc".to_string(), true), ("/c.sc".to_string(), true)]);
+        hold(vec!["/a.wcad".into()], false);
+        hold(vec!["/b.wcad".into(), "/c.wcad".into()], true);
+        assert_eq!(take(), vec![("/a.wcad".to_string(), false), ("/b.wcad".to_string(), true), ("/c.wcad".to_string(), true)]);
         assert!(take().is_empty());
     }
 
@@ -759,7 +759,7 @@ mod tests {
             parse_request(r#"{"token":"t","links":["solidcraft://workshop/plugin/maker/gears"]}"#, "t"),
             Ok(Handed::Links(vec!["solidcraft://workshop/plugin/maker/gears".into()]))
         );
-        assert_eq!(parse_request(r#"{"token":"t","links":["a"],"files":["/a.sc"]}"#, "t"), Err("files and links together"));
+        assert_eq!(parse_request(r#"{"token":"t","links":["a"],"files":["/a.wcad"]}"#, "t"), Err("files and links together"));
         assert_eq!(valid_links(&[link.clone(), "https://workshop.solidcraft.io/model/a/b".into()]), vec![link]);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -787,7 +787,7 @@ mod tests {
     fn a_raise_request_names_no_files() {
         assert_eq!(parse_request(r#"{"token":"t","raise":true}"#, "t"), Ok(Handed::Raise));
         assert_eq!(parse_request(r#"{"token":"x","raise":true}"#, "t"), Err("wrong token"));
-        assert_eq!(parse_request(r#"{"token":"t","raise":true,"files":["/a.sc"]}"#, "t"), Err("a raise names no files"));
+        assert_eq!(parse_request(r#"{"token":"t","raise":true,"files":["/a.wcad"]}"#, "t"), Err("a raise names no files"));
         assert_eq!(parse_request(r#"{"token":"t","raise":"yes"}"#, "t"), Err("not a request"));
         assert_eq!(parse_request(&request_line("t", &Handed::Raise), "t"), Ok(Handed::Raise));
         let raised: Value = serde_json::from_str(&request_line("t", &Handed::Raise)).unwrap();
@@ -805,9 +805,9 @@ mod tests {
         assert!(!hands_over(&none, &none));
         // A bare launcher click asks for a raise; a file or a link is handed over.
         assert!(is_bare(false, &none, &none));
-        assert!(hands_over(&["a.sc".to_string()], &none));
+        assert!(hands_over(&["a.wcad".to_string()], &none));
         assert!(hands_over(&none, &["solidcraft://workshop/model/a/b@1.0.0".to_string()]));
-        assert!(!is_bare(false, &["a.sc".to_string()], &none));
+        assert!(!is_bare(false, &["a.wcad".to_string()], &none));
     }
 
     #[test]

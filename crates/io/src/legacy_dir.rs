@@ -86,13 +86,13 @@ mod tests {
         let old = d.join("old");
         std::fs::create_dir_all(old.join("recovery")).unwrap();
         std::fs::write(old.join("graphics.json"), "{\"msaa\":8}").unwrap();
-        std::fs::write(old.join("recovery").join("a.sc"), "x").unwrap();
+        std::fs::write(old.join("recovery").join("a.wcad"), "x").unwrap();
         let new = d.join("solidcraft");
         assert!(adopt_legacy_dir(&new, &old).unwrap());
         assert_eq!(std::fs::read_to_string(new.join("graphics.json")).unwrap(), "{\"msaa\":8}");
-        assert!(new.join("recovery").join("a.sc").is_file());
+        assert!(new.join("recovery").join("a.wcad").is_file());
         // The legacy folder is untouched.
-        assert!(old.join("graphics.json").is_file() && old.join("recovery").join("a.sc").is_file());
+        assert!(old.join("graphics.json").is_file() && old.join("recovery").join("a.wcad").is_file());
         // Once the current folder exists, nothing is copied again.
         std::fs::write(old.join("later.json"), "{}").unwrap();
         assert!(!adopt_legacy_dir(&new, &old).unwrap());

@@ -4720,7 +4720,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sc-10123-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let saved = dir.join("rename_repro.sc");
+        let saved = dir.join("rename_repro.wcad");
         let mut s = Session::default();
         run(&mut s, "document.units", json!({"units": "in"}));
         run(

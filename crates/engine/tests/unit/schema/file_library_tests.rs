@@ -22,16 +22,16 @@ fn schemas_and_the_key_check_agree() {
 #[test]
 fn paths_are_read_as_the_handler_reads_them() {
     let transfer = |p: Value| serde_json::from_value::<FileTransferParams>(p);
-    assert!(transfer(json!({"path": "Part.sc", "destination": "Folder/Copy.solidcraft"})).is_ok());
-    assert!(transfer(json!({"path": "x".repeat(4095), "destination": "Copy.sc"})).is_ok(), "4095 bytes is under the limit");
-    for bad in [json!(""), json!("   "), json!(5), json!(null), json!([]), json!("Part\0.sc"), json!("x".repeat(4096))] {
-        assert!(transfer(json!({"path": bad.clone(), "destination": "Copy.sc"})).is_err(), "{bad} as `path`");
-        assert!(transfer(json!({"path": "Part.sc", "destination": bad.clone()})).is_err(), "{bad} as `destination`");
+    assert!(transfer(json!({"path": "Part.wcad", "destination": "Folder/Copy.solidcraft"})).is_ok());
+    assert!(transfer(json!({"path": "x".repeat(4095), "destination": "Copy.wcad"})).is_ok(), "4095 bytes is under the limit");
+    for bad in [json!(""), json!("   "), json!(5), json!(null), json!([]), json!("Part\0.wcad"), json!("x".repeat(4096))] {
+        assert!(transfer(json!({"path": bad.clone(), "destination": "Copy.wcad"})).is_err(), "{bad} as `path`");
+        assert!(transfer(json!({"path": "Part.wcad", "destination": bad.clone()})).is_err(), "{bad} as `destination`");
         assert!(serde_json::from_value::<FileTrashParams>(json!({"path": bad})).is_err(), "{bad} as `path`");
     }
     // Left out, the type has no value and the handler refuses the call in its own words.
-    let half = transfer(json!({"path": "Part.sc"})).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!((half.path.as_deref(), half.destination.as_deref()), (Some("Part.sc"), None));
+    let half = transfer(json!({"path": "Part.wcad"})).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!((half.path.as_deref(), half.destination.as_deref()), (Some("Part.wcad"), None));
     let schema = input_schema_for::<FileTransferParams>();
     let path = &schema.as_value()["properties"]["path"];
     assert_eq!((&path["type"], &path["minLength"], &path["maxLength"]), (&json!("string"), &json!(1), &json!(4095)), "{path}");
@@ -46,13 +46,13 @@ fn a_misspelt_key_is_named_with_the_key_it_meant() {
         s.execute(id, &p).err().unwrap_or_else(|| panic!("{id} {p} should be refused")).to_string()
     };
     assert_eq!(
-        call("file.copy", json!({"path": "Part.sc", "destination": "Copy.sc", "destinaton": "Copy.sc"})),
+        call("file.copy", json!({"path": "Part.wcad", "destination": "Copy.wcad", "destinaton": "Copy.wcad"})),
         "invalid parameters for `file.copy`: unknown key `destinaton`; did you mean `destination`?"
     );
-    assert_eq!(call("file.trash", json!({"path": "Part.sc", "trase": true})), "invalid parameters for `file.trash`: unknown key `trase`");
+    assert_eq!(call("file.trash", json!({"path": "Part.wcad", "trase": true})), "invalid parameters for `file.trash`: unknown key `trase`");
     // With the check off the extra key is simply not one the handler reads.
     let mut s = crate::session();
-    let e = s.execute("file.copy", &json!({"path": "Part.txt", "destination": "Copy.sc", "destinaton": 1})).unwrap_err().to_string();
+    let e = s.execute("file.copy", &json!({"path": "Part.txt", "destination": "Copy.wcad", "destinaton": 1})).unwrap_err().to_string();
     assert!(e.contains("Keep a supported design extension"), "{e}");
 }
 
@@ -62,7 +62,7 @@ fn a_misspelt_key_is_named_with_the_key_it_meant() {
 fn replies_match_the_output_schema() {
     let dir = folder("replies");
     let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
-    let source = saved(&dir, "Part.sc");
+    let source = saved(&dir, "Part.wcad");
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     let run = |s: &mut Session, id: &str, p: Value| s.execute(id, &p).unwrap_or_else(|e| panic!("{id} {p}: {e}"));
     let transfer = output_schema_for::<FileTransferResult>();
@@ -72,31 +72,31 @@ fn replies_match_the_output_schema() {
         assert!(reply["path"].is_string() && reply["destination"].is_string(), "{reply}");
     };
 
-    let copied = run(&mut s, "file.copy", json!({"path": source, "destination": at("Copy.sc")}));
+    let copied = run(&mut s, "file.copy", json!({"path": source, "destination": at("Copy.wcad")}));
     matches(&copied);
-    assert_eq!((copied["path"].as_str(), copied["destination"].as_str()), (Some(source.as_str()), Some(at("Copy.sc").as_str())), "{copied}");
+    assert_eq!((copied["path"].as_str(), copied["destination"].as_str()), (Some(source.as_str()), Some(at("Copy.wcad").as_str())), "{copied}");
     assert!(copied.get("param_warnings").is_none(), "a call with nothing wrong warns about nothing: {copied}");
-    assert!(std::path::Path::new(&at("Copy.sc")).exists(), "the copy is there");
+    assert!(std::path::Path::new(&at("Copy.wcad")).exists(), "the copy is there");
 
-    let moved = run(&mut s, "file.move", json!({"path": at("Copy.sc"), "destination": at("Renamed.sc")}));
+    let moved = run(&mut s, "file.move", json!({"path": at("Copy.wcad"), "destination": at("Renamed.wcad")}));
     matches(&moved);
-    assert!(!std::path::Path::new(&at("Copy.sc")).exists() && std::path::Path::new(&at("Renamed.sc")).exists(), "{moved}");
+    assert!(!std::path::Path::new(&at("Copy.wcad")).exists() && std::path::Path::new(&at("Renamed.wcad")).exists(), "{moved}");
 
     // The same command with a key it does not take: the file is still copied, and the warning is
     // part of the reply the schema describes.
-    let warned = run(&mut s, "file.copy", json!({"path": at("Renamed.sc"), "destination": at("Second.sc"), "destinaton": at("Second.sc")}));
+    let warned = run(&mut s, "file.copy", json!({"path": at("Renamed.wcad"), "destination": at("Second.wcad"), "destinaton": at("Second.wcad")}));
     matches(&warned);
     assert!(warned["param_warnings"].as_array().is_some_and(|w| w.iter().any(|w| w.as_str().is_some_and(|w| w.contains("destinaton")))), "{warned}");
 
     // The Trash reply names the file and says it can be put back. A real Trash call needs the
     // desktop's trash backend, which no test run can count on; `cmd::file_library`'s own tests
     // cover one where it is available.
-    let trashed = FileTrashResult { path: at("Gone.sc"), trashed: true, param_warnings: Vec::new() };
+    let trashed = FileTrashResult { path: at("Gone.wcad"), trashed: true, param_warnings: Vec::new() };
     let reply = serde_json::to_value(trashed).unwrap_or_else(|e| panic!("{e}"));
     let schema = output_schema_for::<FileTrashResult>();
     let schema = schema.as_value();
     assert!(conforms(schema, schema, &reply), "{reply} doesn't match {schema}");
-    assert_eq!(reply, json!({"path": at("Gone.sc"), "trashed": true}));
+    assert_eq!(reply, json!({"path": at("Gone.wcad"), "trashed": true}));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -107,16 +107,16 @@ fn replies_match_the_output_schema() {
 fn strict_keeps_todays_errors() {
     assert_strict_keeps_todays_errors(&[
         ("file.copy", json!({})),
-        ("file.copy", json!({"path": "Part.sc"})),
-        ("file.copy", json!({"path": null, "destination": "Copy.sc"})),
-        ("file.copy", json!({"path": " ", "destination": "Copy.sc"})),
-        ("file.copy", json!({"path": 5, "destination": "Copy.sc"})),
-        ("file.copy", json!({"path": "Part.sc", "destination": ""})),
-        ("file.copy", json!({"path": "Part.sc", "destination": "x".repeat(4096)})),
-        ("file.copy", json!({"path": "Part\0.sc", "destination": "Copy.sc"})),
-        ("file.copy", json!({"path": "Part.txt", "destination": "Copy.sc"})),
-        ("file.copy", json!({"path": "Part.sc", "destination": "Copy.txt"})),
-        ("file.move", json!({"path": "Part.sc", "destination": 1})),
+        ("file.copy", json!({"path": "Part.wcad"})),
+        ("file.copy", json!({"path": null, "destination": "Copy.wcad"})),
+        ("file.copy", json!({"path": " ", "destination": "Copy.wcad"})),
+        ("file.copy", json!({"path": 5, "destination": "Copy.wcad"})),
+        ("file.copy", json!({"path": "Part.wcad", "destination": ""})),
+        ("file.copy", json!({"path": "Part.wcad", "destination": "x".repeat(4096)})),
+        ("file.copy", json!({"path": "Part\0.wcad", "destination": "Copy.wcad"})),
+        ("file.copy", json!({"path": "Part.txt", "destination": "Copy.wcad"})),
+        ("file.copy", json!({"path": "Part.wcad", "destination": "Copy.txt"})),
+        ("file.move", json!({"path": "Part.wcad", "destination": 1})),
         ("file.trash", json!({})),
         ("file.trash", json!({"path": ""})),
         ("file.trash", json!({"path": []})),

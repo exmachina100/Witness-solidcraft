@@ -33,7 +33,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_engine::doc::render_resources::HdrId;
     let a: Vec<_> = std::env::args_os().collect();
     if a.len() != 4 {
-        return Err("usage: penumbra_opus_coated_pair SUBSET.sc PROVENANCE.json NEW_OUT".into());
+        return Err("usage: penumbra_opus_coated_pair SUBSET.wcad PROVENANCE.json NEW_OUT".into());
     }
     let bytes = fs::read(&a[1])?;
     let info: Value = serde_json::from_slice(&fs::read(&a[2])?)?;

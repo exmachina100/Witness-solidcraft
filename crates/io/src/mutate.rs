@@ -279,7 +279,7 @@ fn designs_with_drawings_survive_mutation() {
         let id = drawing.allocate_id(&mut ids).unwrap();
         drawing.sources.push(Source { id, path: None });
         let id = drawing.allocate_id(&mut ids).unwrap();
-        drawing.sources.push(Source { id, path: Some("../parts/plate.sc".into()) });
+        drawing.sources.push(Source { id, path: Some("../parts/plate.wcad".into()) });
         drawing.sources.sort_by_key(|s| s.id);
         doc.drawings.push(drawing.into());
     }

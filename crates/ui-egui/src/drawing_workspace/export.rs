@@ -627,7 +627,7 @@ pub(super) mod tests {
                 let mut h = Harness::new();
                 let ids = synthetic_drawing(&mut h, 3);
                 let selected = HashSet::from([ids[1], ids[2]]);
-                h.app.session.execute("file.save_as", &json!({"path": h.dir.join("Synthetic.sc").to_string_lossy()})).unwrap();
+                h.app.session.execute("file.save_as", &json!({"path": h.dir.join("Synthetic.wcad").to_string_lossy()})).unwrap();
                 let output = h.dir.join("Selected stamps");
                 std::fs::create_dir(&output).unwrap();
                 let folder = output.clone();

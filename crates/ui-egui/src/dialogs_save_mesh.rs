@@ -80,7 +80,7 @@ pub struct SaveMesh {
 
 /// The formats an app can take, as shown and as `file.send_to_app` names them.
 static APP_FORMATS: [(&str, &str); 5] =
-    [("3MF", "3mf"), ("3MF with face tags", "3mf-tagged"), ("STEP", "step"), ("STL", "stl"), ("SolidCraft design (.sc)", "sc")];
+    [("3MF", "3mf"), ("3MF with face tags", "3mf-tagged"), ("STEP", "step"), ("STL", "stl"), ("Witness CAD design (.wcad)", "wcad")];
 /// How long the window looks for a started app's early exit.
 const EXIT_WINDOW: std::time::Duration = std::time::Duration::from_secs(5);
 
@@ -830,7 +830,7 @@ pub fn commands(k: &SaveMesh, inputs: &[SelInput]) -> Result<Vec<(String, Value)
     }
     let names = crate::selection::items(inputs, 0).body_names();
     // A copy of the design file takes the whole design, so it needs no bodies.
-    let design_copy = k.app.on && k.app.format == "sc";
+    let design_copy = k.app.on && k.app.format == "wcad";
     if names.is_empty() && !design_copy {
         return Err(tr!("ui.save_mesh_pick_bodies").into());
     }
@@ -895,7 +895,7 @@ pub fn ready_for(k: &SaveMesh, inputs: &[SelInput]) -> bool {
     if k.app.on && k.app.adding.is_some() {
         return false;
     }
-    (k.app.on && k.app.format == "sc") || ready(inputs)
+    (k.app.on && k.app.format == "wcad") || ready(inputs)
 }
 
 /// The command the dialog is for: its name is the dialog's title.
@@ -1088,7 +1088,7 @@ fn app_rows(app: &mut SolveApp, host: &mut impl ToolBody, k: &mut SaveMesh) {
     if let Some(f) = offered.get(at) {
         k.app.format = f.1.to_string();
     }
-    if k.app.format == "sc" {
+    if k.app.format == "wcad" {
         host.show([Field::hint("send_app_note", tr!("ui.send_app_sc_note"))]);
     }
     // A browser has no folder dialog.
@@ -1243,7 +1243,7 @@ fn report_app(app: &mut SolveApp, result: &Value) {
         .and_then(Value::as_array)
         .map(|a| apps::command_text(&a.iter().filter_map(|v| v.as_str().map(String::from)).collect::<Vec<_>>()))
         .unwrap_or_default();
-    let kept = result.get("copy").and_then(Value::as_bool) == Some(true) || result.get("format").and_then(Value::as_str) == Some("sc");
+    let kept = result.get("copy").and_then(Value::as_bool) == Some(true) || result.get("format").and_then(Value::as_str) == Some("wcad");
     let mut line = if kept {
         tr!("ui.sent_to_app_saved", app = name, path = path, command = &command)
     } else {
@@ -2303,14 +2303,14 @@ mod tests {
         let sent = commands(&k, std::slice::from_ref(&input)).unwrap();
         assert_eq!(sent, [("file.send_to_app".to_string(), json!({"target": "viewer", "format": "step", "bodies": ["Part"]}))]);
         assert_eq!(command_id(&k), "file.send_to_app");
-        k.app.format = "sc".into();
+        k.app.format = "wcad".into();
         let none = SelInput::new("Bodies", BODIES, true);
         assert!(ready_for(&k, std::slice::from_ref(&none)) && !ready(std::slice::from_ref(&none)));
-        assert_eq!(commands(&k, std::slice::from_ref(&none)).unwrap()[0].1, json!({"target": "viewer", "format": "sc"}));
+        assert_eq!(commands(&k, std::slice::from_ref(&none)).unwrap()[0].1, json!({"target": "viewer", "format": "wcad"}));
         k.slicer = String::new();
         assert!(commands(&k, std::slice::from_ref(&input)).is_err(), "an app has to be chosen");
         // While the Add app… form is open, Send is off and sends nothing.
-        let mut adding = app_dialog("viewer", "sc");
+        let mut adding = app_dialog("viewer", "wcad");
         adding.app.adding = Some(AddApp::default());
         assert!(!ready_for(&adding, std::slice::from_ref(&none)) && !ready_for(&adding, std::slice::from_ref(&input)));
         assert!(commands(&adding, std::slice::from_ref(&input)).is_err());
@@ -2362,7 +2362,7 @@ mod tests {
         let t = &app.preferences.app_targets[0];
         assert_eq!((t.id.as_str(), t.name.as_str(), t.default_format.as_str()), ("myviewer", "My Viewer", "step"));
         assert_eq!(t.args, ["--title={name}", "{file}"].map(String::from));
-        assert_eq!(t.formats, ["3mf", "step", "sc"].map(String::from));
+        assert_eq!(t.formats, ["3mf", "step", "wcad"].map(String::from));
         assert_eq!((k.slicer.as_str(), k.app.format.as_str()), ("myviewer", "step"));
         let _ = std::fs::remove_dir_all(dir);
     }

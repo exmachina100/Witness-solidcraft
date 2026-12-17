@@ -31,7 +31,7 @@ pub const DOWNLOADS: &str = disk::DOWNLOADS_PREFIX;
 pub const UPLOAD: &str = "/upload/";
 /// The autosave of unsaved work (in OPFS: `recovery.sc` and `recovery.json`), named with
 /// `solidcraft_engine::io::DESIGN_EXT`.
-const RECOVERY: &str = "recovery.sc";
+const RECOVERY: &str = "recovery.wcad";
 /// The autosaves earlier releases kept, newest first, one per entry of
 /// `solidcraft_engine::io::LEGACY_DESIGN_EXTS` (compatibility shim, docs/compatibility.md): the
 /// newest is recovered when there is no current one.
@@ -836,7 +836,7 @@ fn recovered_copy(path: String, original_path: Option<&str>) -> Result<Recovered
         let (mut document, draft) = io::read_recovery_container(&bytes).map_err(|error| error.to_string())?;
         solidcraft_engine::resolve_design_links(&mut document, original_path);
         let draft = draft.ok_or("Form recovery draft is missing")?;
-        let staged_path = format!("{path}.base.sc");
+        let staged_path = format!("{path}.base.wcad");
         vfs::insert(&staged_path, io::write_design_container(&document).map_err(|error| error.to_string())?);
         // Recovery restores the base exactly; ordinary Open may omit legacy
         // print-face metadata according to a preference after opening.

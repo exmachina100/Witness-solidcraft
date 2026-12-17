@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_kernel_api::Vec3;
     let a: Vec<_> = std::env::args_os().collect();
     if a.len() < 5 || a.len() > 6 {
-        return Err("usage: penumbra_opus_woods SUBSET.sc PROVENANCE.json REPO_ROOT NEW_OUT [--inventory|--mixed]".into());
+        return Err("usage: penumbra_opus_woods SUBSET.wcad PROVENANCE.json REPO_ROOT NEW_OUT [--inventory|--mixed]".into());
     }
     let mixed = a.get(5).is_some_and(|s| s == "--mixed");
     let (bodies, triangle_count, map_count) = if mixed { (26, 18008, 29) } else { (4, 9216, 13) };

@@ -165,11 +165,11 @@ fn replies_match_the_output_schema() {
 
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
     // A design, plain and read-only.
-    run(&mut s, "file.save_as", json!({"path": at("part.sc")}));
-    let design = run(&mut s, "doc.open", json!({"path": at("part.sc")}));
+    run(&mut s, "file.save_as", json!({"path": at("part.wcad")}));
+    let design = run(&mut s, "doc.open", json!({"path": at("part.wcad")}));
     assert_eq!((design["features"].as_u64(), design.get("read_only")), (Some(1), None), "{design}");
     opened(&design);
-    let read_only = run(&mut s, "doc.open", json!({"path": at("part.sc"), "read_only": true}));
+    let read_only = run(&mut s, "doc.open", json!({"path": at("part.wcad"), "read_only": true}));
     assert_eq!(read_only["read_only"], true, "{read_only}");
     opened(&read_only);
     // STEP, with its options, and meshes.
@@ -226,7 +226,7 @@ fn replies_match_the_output_schema() {
     opened(&cloud);
     // Another app's lock, and a misspelt key.
     let busy = OpenedDesign {
-        path: "a.sc".into(),
+        path: "a.wcad".into(),
         features: 0,
         errors: 0,
         name: "a".into(),
@@ -243,7 +243,7 @@ fn replies_match_the_output_schema() {
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(busy)).unwrap_or_default());
     // A design a newer SolidCraft saved: the notice and what wasn't read.
     let newer = OpenedDesign {
-        path: "a.sc".into(),
+        path: "a.wcad".into(),
         features: 0,
         errors: 0,
         name: "a".into(),
@@ -254,9 +254,9 @@ fn replies_match_the_output_schema() {
             reads_up_to: 50,
             unknown_changes: vec!["gyroid_lattice".into()],
             not_understood: vec!["feature 3".into()],
-            notice: "Saved by a newer SolidCraft".into(),
+            notice: "Saved by a newer Witness CAD".into(),
         }),
-        warnings: Some(vec!["Saved by a newer SolidCraft".into(), "Not read: feature 3. Saving keeps it.".into()]),
+        warnings: Some(vec!["Saved by a newer Witness CAD".into(), "Not read: feature 3. Saving keeps it.".into()]),
         link_warning: None,
         print_faces_left_out: Vec::new(),
         param_warnings: Vec::new(),
@@ -264,7 +264,7 @@ fn replies_match_the_output_schema() {
         drawing_file: None,
     };
     matches(output_schema_for::<OpenResult>(), "doc.open", &serde_json::to_value(OpenResult::Design(newer)).unwrap_or_default());
-    let warned = run(&mut s, "doc.open", json!({"path": at("part.sc"), "pathh": 1}));
+    let warned = run(&mut s, "doc.open", json!({"path": at("part.wcad"), "pathh": 1}));
     assert!(warned["param_warnings"].as_array().is_some_and(|w| !w.is_empty()), "{warned}");
     matches(output_schema_for::<OpenResult>(), "doc.open", &warned);
 
@@ -644,7 +644,7 @@ fn doc_open_describes_a_reused_tab() {
     let described = s.execute("engine.describe", &json!({"command": "doc.open"})).unwrap();
     let output = &described["output"];
     let mut reused = json!({
-        "path": "plate.sc", "name": "Plate", "features": 2, "errors": 0,
+        "path": "plate.wcad", "name": "Plate", "features": 2, "errors": 0,
         "already_open": true, "reloaded": false, "dirty": true
     });
     assert!(conforms(output, output, &reused), "{reused}");
@@ -664,7 +664,7 @@ fn doc_open_describes_a_reused_tab() {
 #[test]
 fn doc_open_describes_the_opened_behind_keys_the_engine_leaves_out() {
     let d = dir("behind");
-    let path = d.join("part.sc").to_string_lossy().to_string();
+    let path = d.join("part.wcad").to_string_lossy().to_string();
     let mut s = crate::schema::tests::session_at(ParamCheck::Warn);
     s.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap_or_else(|e| panic!("{e}"));
     s.execute("file.save_as", &json!({"path": path})).unwrap_or_else(|e| panic!("{e}"));

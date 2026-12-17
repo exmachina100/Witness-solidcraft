@@ -32,11 +32,11 @@ pub(crate) fn start_of(path: &str) -> Option<Start> {
 
 /// The starting point of the extension `ext` (no dot, any case).
 pub(crate) fn start_of_extension(ext: &str) -> Option<Start> {
-    if ext.eq_ignore_ascii_case(solidcraft_engine::io::PART_EXT) {
+    if solidcraft_engine::io::is_part_ext(ext) {
         Some(Start::Part)
-    } else if ext.eq_ignore_ascii_case(solidcraft_engine::io::ASSEMBLY_EXT) {
+    } else if solidcraft_engine::io::is_assembly_ext(ext) {
         Some(Start::Assembly)
-    } else if ext.eq_ignore_ascii_case(solidcraft_engine::io::DRAWING_EXT) {
+    } else if solidcraft_engine::io::is_drawing_ext(ext) {
         Some(Start::Drawing)
     } else {
         None

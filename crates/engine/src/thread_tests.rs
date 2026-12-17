@@ -4978,7 +4978,7 @@ fn a_plain_move_carries_the_bodys_thread_record() {
         expect(&mut s, "after redoing both", turned.0, turned.1);
 
         let folder = crate::tests::Folder::new(&format!("plain-move-thread-record-{modeled}"));
-        let path = folder.path("move.sc");
+        let path = folder.path("move.wcad");
         run(&mut s, "file.save_as", json!({"path":path,"format":"container","cache":true}));
         let mut reopened = Session::default();
         run(&mut reopened, "doc.open", json!({"path":path,"read_only":true}));
@@ -6243,7 +6243,7 @@ fn scale_threads_undo_redo_param_edit_and_cached_reopen() {
     let dir = std::env::temp_dir().join(format!("solidcraft-scale-threads-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("scaled.sc");
+    let path = dir.join("scaled.wcad");
     run(&mut ur, "file.save_as", json!({"path": path, "format": "container", "cache": true}));
     let mut reopened = Session::default();
     let open_res = reopened.execute("doc.open", &json!({"path": path, "read_only": true}));

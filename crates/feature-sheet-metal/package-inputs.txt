@@ -1,1 +1,1 @@
-skills/solidcraft-sheetmetal/reference.md
+skills/witness-cad-sheetmetal/reference.md

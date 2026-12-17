@@ -5881,36 +5881,36 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         let initial = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{initial} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{initial} — Witness CAD")]);
         assert!(title_commands(&mut a).is_empty(), "unchanged frames send no command");
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — Witness"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Witness CAD"]);
         let path = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-window-title-{}.solidcraft", std::process::id()));
         let path = path.to_string_lossy().into_owned();
         a.session.execute("file.save", &json!({"path": path})).unwrap();
         let saved = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness CAD")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Housing"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Housing * — Witness"]);
+        assert_eq!(title_commands(&mut a), ["Housing * — Witness CAD"]);
         a.session.execute("edit.undo", &json!({})).unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness CAD")]);
         new_tab(&mut a);
         let blank = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{blank} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{blank} — Witness CAD")]);
         switch(&mut a, 0);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness CAD")]);
         switch(&mut a, 1);
         title_commands(&mut a);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness CAD")]);
         a.session.execute("component.rename", &json!({"component": 0, "name": "Saved copy"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Saved copy * — Witness"]);
+        assert_eq!(title_commands(&mut a), ["Saved copy * — Witness CAD"]);
         let copy = format!("{path}.copy.solidcraft");
         a.session.execute("file.save_as", &json!({"path": copy})).unwrap();
         let copy_name = std::path::Path::new(&copy).file_stem().unwrap().to_str().unwrap();
-        assert_eq!(title_commands(&mut a), [format!("{copy_name} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{copy_name} — Witness CAD")]);
         a.open_path(&path);
-        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{saved} — Witness CAD")]);
         std::fs::remove_file(copy).unwrap();
         std::fs::remove_file(path).unwrap();
     }
@@ -5923,7 +5923,7 @@ mod tests {
         assert!(title_commands(&mut a).is_empty());
         a.home.open = false;
         let name = a.session.doc.name.clone();
-        assert_eq!(title_commands(&mut a), [format!("{name} — Witness")]);
+        assert_eq!(title_commands(&mut a), [format!("{name} — Witness CAD")]);
         for editor in [false, true] {
             let mut embedded = app();
             embedded.home.open = false;
@@ -5938,7 +5938,7 @@ mod tests {
         let mut a = app();
         a.home.open = false;
         a.session.execute("component.rename", &json!({"component": 0, "name": "Bracket"})).unwrap();
-        assert_eq!(title_commands(&mut a), ["Bracket * — Witness"]);
+        assert_eq!(title_commands(&mut a), ["Bracket * — Witness CAD"]);
         a.home.open = true;
         assert!(title_commands(&mut a).is_empty(), "opening the start page does not close the design");
         close(&mut a, 0, true);
@@ -5948,15 +5948,15 @@ mod tests {
     #[test]
     fn window_title_formats_dirty_state_and_suppresses_unchanged_titles() {
         let mut title = WindowTitle::default();
-        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness"));
+        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness CAD"));
         assert!(title.update(Some("Plate"), false, "en", None).is_none());
-        assert_eq!(title.update(Some("Plate"), true, "en", None).as_deref(), Some("Plate * — Witness"));
+        assert_eq!(title.update(Some("Plate"), true, "en", None).as_deref(), Some("Plate * — Witness CAD"));
         assert_eq!(title.update(None, true, "en", None).as_deref(), Some(solidcraft_look::brand::NAME));
         assert!(title.update(None, false, "fr", None).is_none());
         // The kernel the designs are built on, when it is not solidcore, and back.
         assert_eq!(title.update(Some("Plate"), false, "en", Some("other")).as_deref(), Some("Plate — Witness (other)"));
         assert!(title.update(Some("Plate"), false, "en", Some("other")).is_none());
-        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness"));
+        assert_eq!(title.update(Some("Plate"), false, "en", None).as_deref(), Some("Plate — Witness CAD"));
         assert_eq!(title.update(None, false, "en", Some("other")).as_deref(), Some("Witness (other)"));
     }
 
@@ -6977,12 +6977,12 @@ mod tests {
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
         switch(&mut h.app, 0);
-        let file = h.dir.join("Bracket.sc");
+        let file = h.dir.join("Bracket.wcad");
         h.app.run("file.save_as", json!({"path":file.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         switch(&mut h.app, 1);
         h.app.run("solid.box", json!({"length":8,"width":8,"height":8})).unwrap();
-        let second_file = h.dir.join("Housing.sc");
+        let second_file = h.dir.join("Housing.wcad");
         h.app.run("file.save_as", json!({"path":second_file.to_string_lossy()})).unwrap();
         h.app.run("solid.sphere", json!({"diameter":4})).unwrap();
         switch(&mut h.app, 3);
@@ -7123,7 +7123,7 @@ mod tests {
     fn files_dropped_on_the_tab_bar_open_in_new_tabs_there() {
         let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-tab-drop-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let plate = dir.join("plate.sc");
+        let plate = dir.join("plate.wcad");
         let mut saved = solidcraft_engine_app::session();
         saved.execute("solid.box", &json!({"length": 40, "width": 30, "height": 2})).unwrap();
         saved.execute("file.save_as", &json!({"path": plate})).unwrap();
@@ -7221,7 +7221,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let mut paths = Vec::new();
         for name in ["first", "last"] {
-            let path = dir.join(format!("{name}.sc"));
+            let path = dir.join(format!("{name}.wcad"));
             let mut s = solidcraft_engine_app::session();
             s.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
             s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -7256,7 +7256,7 @@ mod tests {
     fn doc_open_with_a_tab_place_and_new_tab_opens_at_the_place() {
         let dir = solidcraft_engine::io::vfs::temp_dir().join(format!("solidcraft-tab-and-new-tab-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("first.sc");
+        let path = dir.join("first.wcad");
         let mut s = solidcraft_engine_app::session();
         s.execute("solid.box", &json!({"length": 5, "width": 5, "height": 5})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
@@ -7320,7 +7320,7 @@ mod tests {
         h.app.custom_titlebar = true;
         h.call("ui.resize", json!({"width": 1400, "height": 720}));
         h.app.run("solid.box", json!({"length": 1, "width": 1, "height": 1})).unwrap();
-        let first = h.dir.join("first.sc");
+        let first = h.dir.join("first.wcad");
         h.app.run("file.save_as", json!({"path": first})).unwrap();
         h.app.run("solid.box", json!({"length": 2, "width": 2, "height": 2})).unwrap();
         assert!(h.app.session.is_dirty());
@@ -7352,7 +7352,7 @@ mod tests {
         h.frames(2);
         menu(&mut h, 0, "ui.saveTabAs");
         assert_eq!(h.app.docs.active, 0);
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Plate Mk2.sc").to_str(), "Save As offers the design's name");
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Plate Mk2.wcad").to_str(), "Save As offers the design's name");
         assert_eq!(std::fs::read(&first).unwrap(), on_disk, "the first file is kept as it was");
         switch(&mut h.app, 1);
         assert_eq!(h.app.session.path, before, "the other design keeps its own file");
@@ -8070,7 +8070,7 @@ mod tests {
                 h.app.docs.view_memory = crate::view_memory::Store::Folder(h.dir.join("view-memory"));
             }
             h.app.run("solid.box", json!({"length": 40, "width": 30, "height": 20})).unwrap();
-            let path = h.dir.join("closed.sc").to_string_lossy().into_owned();
+            let path = h.dir.join("closed.wcad").to_string_lossy().into_owned();
             h.app.run("file.save_as", json!({"path": path})).unwrap();
             h.settle();
             let camera = Camera { yaw: 2.3, pitch: 0.25, distance: 150.0, target: cad_values::Vec3::new(5.0, -3.0, 8.0), ..h.app.cam };
@@ -8125,7 +8125,7 @@ mod tests {
             h.app.preferences.design_reopen_views = true;
             h.app.preferences.workspace_follows_view = follows;
             h.app.ui.tab = "INSPECT".into();
-            let path = h.dir.join("plate.scprt").to_string_lossy().into_owned();
+            let path = h.dir.join("plate.wcadprt").to_string_lossy().into_owned();
             h.app.session.path = Some(path.clone());
             if let Some(kind) = remembered {
                 let mut saved = ViewSet::new();
@@ -8168,7 +8168,7 @@ mod tests {
             let mut h = crate::scenario::Harness::new();
             h.app.home.open = false;
             h.app.preferences.design_reopen_views = true;
-            let path = h.dir.join("frame.scasm").to_string_lossy().into_owned();
+            let path = h.dir.join("frame.wcadasm").to_string_lossy().into_owned();
             if remembered {
                 let mut saved = ViewSet::new();
                 saved.open(ViewKind::Model, None, false);

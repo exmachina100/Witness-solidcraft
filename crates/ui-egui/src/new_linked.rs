@@ -163,7 +163,7 @@ mod tests {
     /// them offers `.sc` again, even in the blank tab it keeps.
     #[test]
     fn new_part_and_assembly_offer_their_type_on_the_first_save() {
-        for (new, extension) in [(new_part as fn(&mut SolveApp), "scprt"), (new_assembly, "scasm")] {
+        for (new, extension) in [(new_part as fn(&mut SolveApp), "wcadprt"), (new_assembly, "wcadasm")] {
             let mut h = Harness::new();
             let offered = std::rc::Rc::new(std::cell::RefCell::new(Vec::<String>::new()));
             let seen = offered.clone();
@@ -226,10 +226,10 @@ mod tests {
     fn new_drawing_file_keeps_the_drawing_beside_the_part() {
         let mut h = Harness::new();
         h.app.home.open = false;
-        let part = saved_part(&mut h, "bracket.scprt");
+        let part = saved_part(&mut h, "bracket.wcadprt");
         make_drawing_file(&mut h.app, &part);
         h.frames(2);
-        let drawing = h.dir.join("bracket.scdwg");
+        let drawing = h.dir.join("bracket.wcaddwg");
         assert!(drawing.is_file(), "the drawing file is written");
         assert!(crate::drawing_workspace::active(&h.app) && h.app.session.open_drawing.is_some());
         assert!(!h.app.session.is_dirty(), "a new drawing kept in its own file leaves nothing to save");
@@ -239,6 +239,6 @@ mod tests {
         make_drawing_file(&mut h.app, &part);
         assert_eq!(h.app.existing_drawing, Some((part.clone(), drawing.to_string_lossy().into_owned())), "asks first");
         h.app.existing_drawing = None;
-        assert_eq!(drawing_file_for(&part, true), h.dir.join("bracket 2.scdwg").to_string_lossy());
+        assert_eq!(drawing_file_for(&part, true), h.dir.join("bracket 2.wcaddwg").to_string_lossy());
     }
 }

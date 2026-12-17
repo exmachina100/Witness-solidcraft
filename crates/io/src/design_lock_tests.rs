@@ -134,7 +134,7 @@ fn the_real_process_lookup_tells_a_running_process_from_a_missing_one() {
 
 #[test]
 fn program_names_compare_by_their_first_fifteen_characters_ignoring_case() {
-    assert!(same_exe("SolidCraft.exe", "solidcraft.EXE"));
+    assert!(same_exe("Witness CAD.exe", "witness cad.EXE"));
     assert!(same_exe("solidcraft-desktop", "solidcraft-desk"));
     assert!(!same_exe("solidcraft", "notepad"));
 }
@@ -142,7 +142,7 @@ fn program_names_compare_by_their_first_fifteen_characters_ignoring_case() {
 #[test]
 fn an_open_design_ignores_a_lock_whose_process_is_gone_or_replaced() {
     let dir = folder();
-    let design = dir.path().join("Bracket.sc");
+    let design = dir.path().join("Bracket.wcad");
     let now = now_secs();
     let held = Lock { pid: NO_SUCH_PID, ..theirs(now) };
     write(&design, &held).unwrap();
@@ -160,7 +160,7 @@ fn an_open_design_ignores_a_lock_whose_process_is_gone_or_replaced() {
 #[test]
 fn reclaiming_removes_only_a_stale_lock() {
     let dir = folder();
-    let design = dir.path().join("Bracket.sc");
+    let design = dir.path().join("Bracket.wcad");
     let file = lock_path(&design);
     let now = now_secs();
 
@@ -196,23 +196,23 @@ fn reclaiming_removes_only_a_stale_lock() {
 fn the_lock_files_of_a_folder_are_listed_by_name_without_its_subfolders() {
     let dir = folder();
     let now = now_secs();
-    let a = dir.path().join("A.sc");
+    let a = dir.path().join("A.wcad");
     let b = dir.path().join("B.solidcraft");
     write(&b, &Lock::mine(now)).unwrap();
     write(&a, &Lock { pid: NO_SUCH_PID, ..theirs(now) }).unwrap();
-    std::fs::write(dir.path().join(".~Broken.sc.lock"), b"{ nope").unwrap();
+    std::fs::write(dir.path().join(".~Broken.wcad.lock"), b"{ nope").unwrap();
     // Not locks: other files, a lock-named folder, a bare `.~.lock`, and a lock in a subfolder.
-    std::fs::write(dir.path().join("A.sc"), b"design").unwrap();
+    std::fs::write(dir.path().join("A.wcad"), b"design").unwrap();
     std::fs::write(dir.path().join("notes.lock"), b"x").unwrap();
     std::fs::write(dir.path().join(".~.lock"), b"x").unwrap();
-    std::fs::create_dir(dir.path().join(".~Folder.sc.lock")).unwrap();
+    std::fs::create_dir(dir.path().join(".~Folder.wcad.lock")).unwrap();
     std::fs::create_dir(dir.path().join("sub")).unwrap();
-    write(&dir.path().join("sub").join("C.sc"), &Lock::mine(now)).unwrap();
+    write(&dir.path().join("sub").join("C.wcad"), &Lock::mine(now)).unwrap();
 
     let (found, truncated) = lock_files_in(dir.path()).unwrap();
     assert!(!truncated);
     let names: Vec<&str> = found.iter().map(|f| f.design.as_str()).collect();
-    assert_eq!(names, ["A.sc", "B.solidcraft", "Broken.sc"]);
+    assert_eq!(names, ["A.wcad", "B.solidcraft", "Broken.wcad"]);
     assert_eq!(found[0].lock.as_ref().map(|l| l.pid), Some(NO_SUCH_PID));
     assert!(found[1].lock.as_ref().is_some_and(Lock::is_mine));
     assert!(found[2].lock.is_none(), "a file that is not a lock reads as none");
@@ -237,11 +237,11 @@ fn statuses_and_reasons_have_their_words() {
 #[test]
 fn a_design_with_a_very_long_name_is_locked() {
     let folder = folder();
-    let [a, b] = ["x", "y"].map(|end| folder.path().join(format!("{}{end}.sc", "l".repeat(251))));
+    let [a, b] = ["x", "y"].map(|end| folder.path().join(format!("{}{end}.wcad", "l".repeat(251))));
     let lock = Lock::mine(now_secs());
     write(&a, &lock).unwrap();
     assert_eq!(read(&a), Some(lock));
     assert_eq!(read(&b), None);
     assert!(lock_path(&a).file_name().unwrap().len() <= 255);
-    assert_eq!(lock_path(Path::new("plate.sc")), Path::new(".~plate.sc.lock"));
+    assert_eq!(lock_path(Path::new("plate.wcad")), Path::new(".~plate.wcad.lock"));
 }

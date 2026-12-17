@@ -652,7 +652,7 @@ mod tests {
         let slot: crate::picker_test_support::Slot = Default::default();
         crate::picker_test_support::save(&mut h.app, &slot);
         save(&mut h.app);
-        let path = h.dir.join("Stitch result `A` remains open (boundary edges: 2).sc").to_string_lossy().into_owned();
+        let path = h.dir.join("Stitch result `A` remains open (boundary edges: 2).wcad").to_string_lossy().into_owned();
         *slot.borrow_mut() = Some(Some(path.clone()));
         crate::file_picker::tick(&mut h.app, &h.ctx);
         let status = h.app.status.as_ref().map(|status| status.0.clone()).unwrap_or_default();

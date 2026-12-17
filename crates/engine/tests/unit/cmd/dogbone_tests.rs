@@ -303,7 +303,7 @@ fn undo_takes_the_reliefs_away_and_a_saved_design_keeps_them() {
     run(&mut s, "edit.redo", json!({}));
     assert!(rel(volume(&mut s), relieved) < 1e-12);
     let dir = TempFolder::new("solidcraft-dogbone");
-    let path = dir.0.join("bones.sc");
+    let path = dir.0.join("bones.wcad");
     run(&mut s, "file.save_as", json!({"path": path}));
     let mut back = crate::session();
     run(&mut back, "doc.open", json!({"path": path}));

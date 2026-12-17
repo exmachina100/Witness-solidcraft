@@ -4626,13 +4626,13 @@ fn opening_a_part_mirrored_at_the_millimetre_reading_says_it_moved() {
         (opened, said)
     };
     // As this version saves it, nothing moves and nothing is said.
-    let (_, said) = open(&mut s, "now.sc");
+    let (_, said) = open(&mut s, "now.wcad");
     assert!(!said.contains("mirrored elsewhere"), "{said}");
     // As saved before: the cube's middle mirrored across z -4.08, at -13.16.
     let shift = -13.16 - mirrored_middle(&s, mirrored);
     let o = s.doc_mut().occurrences.iter_mut().find(|o| o.id == mirrored).unwrap();
     o.transform[3][2] += shift;
-    let (opened, said) = open(&mut s, "before.sc");
+    let (opened, said) = open(&mut s, "before.wcad");
     assert!(said.contains(&format!("{name} is mirrored elsewhere")), "{said}");
     let z = mirrored_middle(&opened, mirrored);
     assert!((z - 35.64).abs() < 1e-9, "mirrored to z {z}");

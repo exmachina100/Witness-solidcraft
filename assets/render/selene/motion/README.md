@@ -33,7 +33,7 @@ Native evidence is `inspected_container_only`; source runtime evidence remains `
 | MCA-011 | Motion analysis and interference | What was sampled, which pairs were checked, and were results truncated? |
 | MCA-012 | Flexible-hose visibility | Which rigid hose approximations or sketches were hidden, and how will their treatment be disclosed? |
 
-The detailed checks cite the [mechanism reference](https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/solidcraft-mechanisms/reference.md), the [author's combined showcase](https://github.com/tangency-labs/solidcraft/pull/1540#issuecomment-6205857321), [motion export](https://github.com/tangency-labs/solidcraft/pull/1680), and [motion analysis](https://github.com/tangency-labs/solidcraft/pull/1712).
+The detailed checks cite the [mechanism reference](https://github.com/tangency-labs/solidcraft/blob/463cea0615a22be2f7d6c30512211f9eda97ff28/skills/witness-cad-mechanisms/reference.md), the [author's combined showcase](https://github.com/tangency-labs/solidcraft/pull/1540#issuecomment-6205857321), [motion export](https://github.com/tangency-labs/solidcraft/pull/1680), and [motion analysis](https://github.com/tangency-labs/solidcraft/pull/1712).
 
 ## Source bindings and deliberate derivative changes
 

@@ -236,11 +236,11 @@ pub fn save_type(name: &str) -> (&'static str, &'static str, String) {
     let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
     match ext.as_deref() {
         Some("json") => ("Plain JSON design", "application/json", ".json".into()),
-        Some("scprt") => ("SolidCraft Part", "application/octet-stream", ".scprt".into()),
-        Some("scasm") => ("SolidCraft Assembly", "application/octet-stream", ".scasm".into()),
-        Some("scdwg") => ("SolidCraft Drawing", "application/octet-stream", ".scdwg".into()),
-        Some(e) if solidcraft_engine::io::is_design_ext(e) => ("SolidCraft design", "application/octet-stream", format!(".{e}")),
-        _ => ("SolidCraft design", "application/octet-stream", format!(".{}", solidcraft_engine::io::DESIGN_EXT)),
+        Some("scprt") => ("Witness CAD Part", "application/octet-stream", ".wcadprt".into()),
+        Some("scasm") => ("Witness CAD Assembly", "application/octet-stream", ".wcadasm".into()),
+        Some("scdwg") => ("Witness CAD Drawing", "application/octet-stream", ".wcaddwg".into()),
+        Some(e) if solidcraft_engine::io::is_design_ext(e) => ("Witness CAD design", "application/octet-stream", format!(".{e}")),
+        _ => ("Witness CAD design", "application/octet-stream", format!(".{}", solidcraft_engine::io::DESIGN_EXT)),
     }
 }
 
@@ -260,7 +260,7 @@ pub fn stored_name_refusal(name: &str, reserved: &[&str]) -> Option<String> {
         return Some(format!("`{name}` is not a file name"));
     }
     if reserved.contains(&name) || crate::keep::parse_name(name).is_some() {
-        return Some(format!("`{name}` is a name SolidCraft keeps for its own files"));
+        return Some(format!("`{name}` is a name Witness CAD keeps for its own files"));
     }
     None
 }
@@ -711,13 +711,13 @@ mod tests {
     /// its own files, so the rename can't lose it.
     #[test]
     fn a_stored_design_is_refused_names_that_are_not_its_own() {
-        let reserved = ["recovery.sc", "recovery.json"];
+        let reserved = ["recovery.wcad", "recovery.json"];
         let (kept, kept_meta) = (crate::keep::design_file("p1-a1"), crate::keep::meta_file("p1-a1"));
-        for name in ["", "a/b.sc", "a\\b.sc", ".", "..", "recovery.sc", "recovery.json", &kept, &kept_meta] {
+        for name in ["", "a/b.wcad", "a\\b.wcad", ".", "..", "recovery.wcad", "recovery.json", &kept, &kept_meta] {
             assert!(stored_name_refusal(name, &reserved).is_some(), "`{name}` is refused");
         }
         assert!(stored_name_refusal(&"x".repeat(201), &reserved).is_some(), "a name past 200 bytes is refused");
-        for name in ["Bracket v2.sc", "..sc", ".hidden.sc", "recovery copy.sc", "keep-notes.sc"] {
+        for name in ["Bracket v2.wcad", "..wcad", ".hidden.wcad", "recovery copy.wcad", "keep-notes.wcad"] {
             assert_eq!(stored_name_refusal(name, &reserved), None, "`{name}` is a design's own name");
         }
     }
@@ -727,21 +727,21 @@ mod tests {
     /// originals, and a save to A.sc would bring it back after the rename removes it.
     #[test]
     fn a_rename_being_stored_holds_both_its_names() {
-        let pending = [("A.sc".to_string(), "C.sc".to_string())];
-        assert!(rename_waits(&pending, "B.sc", "C.sc").is_some(), "a second rename to the same name");
-        assert!(rename_waits(&pending, "C.sc", "D.sc").is_some(), "renaming the copy before it is stored");
-        assert!(rename_waits(&pending, "A.sc", "D.sc").is_some(), "renaming the original again");
-        assert!(rename_waits(&pending, "B.sc", "A.sc").is_some(), "taking the original's name");
-        assert_eq!(rename_waits(&pending, "B.sc", "D.sc"), None, "other designs rename freely");
-        assert!(save_waits(&pending, "A.sc").is_some() && save_waits(&pending, "C.sc").is_some());
-        assert_eq!(save_waits(&pending, "B.sc"), None);
-        assert_eq!((rename_waits(&[], "A.sc", "C.sc"), save_waits(&[], "A.sc")), (None, None), "nothing pending");
+        let pending = [("A.wcad".to_string(), "C.wcad".to_string())];
+        assert!(rename_waits(&pending, "B.wcad", "C.wcad").is_some(), "a second rename to the same name");
+        assert!(rename_waits(&pending, "C.wcad", "D.wcad").is_some(), "renaming the copy before it is stored");
+        assert!(rename_waits(&pending, "A.wcad", "D.wcad").is_some(), "renaming the original again");
+        assert!(rename_waits(&pending, "B.wcad", "A.wcad").is_some(), "taking the original's name");
+        assert_eq!(rename_waits(&pending, "B.wcad", "D.wcad"), None, "other designs rename freely");
+        assert!(save_waits(&pending, "A.wcad").is_some() && save_waits(&pending, "C.wcad").is_some());
+        assert_eq!(save_waits(&pending, "B.wcad"), None);
+        assert_eq!((rename_waits(&[], "A.wcad", "C.wcad"), save_waits(&[], "A.wcad")), (None, None), "nothing pending");
     }
 
     #[test]
     fn a_file_picked_twice_is_listed_once_under_its_newest_entry() {
         // #23033: the same file opened twice from the computer has two handles, so two paths.
-        let recent: Vec<String> = ["/disk/b/Flute key.sc", "/opfs/Flute key.sc", "/disk/a/Flute key.sc", "/disk/c/Other.sc", "/disk/d/Flute key.sc"]
+        let recent: Vec<String> = ["/disk/b/Flute key.wcad", "/opfs/Flute key.wcad", "/disk/a/Flute key.wcad", "/disk/c/Other.wcad", "/disk/d/Flute key.wcad"]
             .map(String::from)
             .into();
         assert_eq!(
@@ -751,7 +751,7 @@ mod tests {
         );
         // b and a are one file; d is another file of that name somewhere else.
         let same = |x: &str, y: &str| (x, y) == ("b", "a");
-        assert_eq!(same_file_repeats(&recent, same), [("/disk/b/Flute key.sc".to_string(), "/disk/a/Flute key.sc".to_string())]);
+        assert_eq!(same_file_repeats(&recent, same), [("/disk/b/Flute key.wcad".to_string(), "/disk/a/Flute key.wcad".to_string())]);
         // Nothing is one file when the handles say no.
         assert!(same_file_repeats(&recent, |_, _| false).is_empty());
     }
@@ -760,14 +760,14 @@ mod tests {
     /// new name says.
     #[test]
     fn a_renamed_design_or_drawing_keeps_its_kind() {
-        for to in ["part.step", "part.STL", "part.dxf", "part.scdwg", "part v2", "part v1.2"] {
-            assert!(rename_kind_refusal("part.sc", to).is_some(), "a design is not renamed to {to}");
+        for to in ["part.step", "part.STL", "part.dxf", "part.wcaddwg", "part v2", "part v1.2"] {
+            assert!(rename_kind_refusal("part.wcad", to).is_some(), "a design is not renamed to {to}");
         }
-        for to in ["other.sc", "OTHER.SC", "other.scprt", "other.scasm", "other.solidcraft", "other.json"] {
-            assert_eq!(rename_kind_refusal("part.sc", to), None, "{to} is a design's name");
+        for to in ["other.wcad", "OTHER.SC", "other.wcadprt", "other.wcadasm", "other.solidcraft", "other.json"] {
+            assert_eq!(rename_kind_refusal("part.wcad", to), None, "{to} is a design's name");
         }
-        assert!(rename_kind_refusal("plate.scdwg", "plate.sc").is_some(), "a drawing is not renamed to a design");
-        assert_eq!(rename_kind_refusal("plate.scdwg", "sheet.scdwg"), None);
+        assert!(rename_kind_refusal("plate.wcaddwg", "plate.wcad").is_some(), "a drawing is not renamed to a design");
+        assert_eq!(rename_kind_refusal("plate.wcaddwg", "sheet.wcaddwg"), None);
         assert_eq!(rename_kind_refusal("notes.txt", "notes"), None, "other files take any name");
     }
 
@@ -799,7 +799,7 @@ mod tests {
     /// names, whether or not the browser can write to the disk.
     #[test]
     fn writes_to_opfs_paths_still_go_to_opfs() {
-        for p in ["/opfs/Bracket.solidcraft", "/opfs/Bracket (2).solidcraft", "/opfs/recovery.solidcraft", "/opfs/recovery.json", "/opfs/old.sc"] {
+        for p in ["/opfs/Bracket.solidcraft", "/opfs/Bracket (2).solidcraft", "/opfs/recovery.solidcraft", "/opfs/recovery.json", "/opfs/old.wcad"] {
             assert_eq!(route(p), WriteTo::Opfs, "{p}");
         }
         // A design opened from OPFS saves to its own path; only a Save As can pick the disk.
@@ -814,16 +814,16 @@ mod tests {
 
     #[test]
     fn design_saves_require_persistent_routes() {
-        for path in ["/x/y.sc", "/upload/part.sc", "/tmp/script.sc", "/disk/", "/disk/id/folder/part.sc", "/opfs/folder/part.sc", "/opfs/"] {
+        for path in ["/x/y.wcad", "/upload/part.wcad", "/tmp/script.wcad", "/disk/", "/disk/id/folder/part.wcad", "/opfs/folder/part.wcad", "/opfs/"] {
             assert!(design_save_route(path).is_err(), "{path}");
         }
-        for (path, target) in [("/opfs/part.sc", WriteTo::Opfs), ("/downloads/part.sc", WriteTo::Download), ("/disk/18f-2a/part.sc", WriteTo::Disk)] {
+        for (path, target) in [("/opfs/part.wcad", WriteTo::Opfs), ("/downloads/part.wcad", WriteTo::Download), ("/disk/18f-2a/part.wcad", WriteTo::Disk)] {
             assert_eq!(design_save_route(path), Ok(target));
         }
         // The disk writer must still check whether a syntactically valid handle
         // is actually remembered. Do not reject handles just because they have
         // not yet been recalled from IndexedDB.
-        assert_eq!(design_save_route("/disk/unknown/part.sc"), Ok(WriteTo::Disk));
+        assert_eq!(design_save_route("/disk/unknown/part.wcad"), Ok(WriteTo::Disk));
     }
 
     #[test]
@@ -862,7 +862,7 @@ mod tests {
     #[test]
     fn only_design_opens_use_the_disk_dialog() {
         assert!(opens_design(&[]));
-        assert!(opens_design(&["sc"]));
+        assert!(opens_design(&["wcad"]));
         assert!(opens_design(&["solidcraft"]));
         assert!(!opens_design(&["step", "stp"]));
         assert!(!opens_design(&["json"]));
@@ -924,15 +924,15 @@ mod tests {
 
     #[test]
     fn the_save_dialog_offers_the_type_of_the_name() {
-        assert_eq!(save_type("Plate.sc").2, ".sc");
+        assert_eq!(save_type("Plate.wcad").2, ".wcad");
         assert_eq!(save_type("Plate.JSON").2, ".json");
-        assert_eq!(save_type("Plate").2, ".sc");
+        assert_eq!(save_type("Plate").2, ".wcad");
         // A design opened under an older extension keeps it.
         assert_eq!(save_type("Plate.solidcraft").2, ".solidcraft");
         // A linked design file keeps its extension and says what it holds.
-        assert_eq!(save_type("Plate.SCPRT"), ("SolidCraft Part", "application/octet-stream", ".scprt".to_string()));
-        assert_eq!(save_type("Frame.scasm"), ("SolidCraft Assembly", "application/octet-stream", ".scasm".to_string()));
-        assert_eq!(save_type("Frame.scdwg"), ("SolidCraft Drawing", "application/octet-stream", ".scdwg".to_string()));
+        assert_eq!(save_type("Plate.SCPRT"), ("Witness CAD Part", "application/octet-stream", ".wcadprt".to_string()));
+        assert_eq!(save_type("Frame.wcadasm"), ("Witness CAD Assembly", "application/octet-stream", ".wcadasm".to_string()));
+        assert_eq!(save_type("Frame.wcaddwg"), ("Witness CAD Drawing", "application/octet-stream", ".wcaddwg".to_string()));
     }
 
     #[test]

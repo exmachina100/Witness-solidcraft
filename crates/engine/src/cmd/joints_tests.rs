@@ -8051,7 +8051,7 @@ fn captured_drag_of_a_part_a_rigid_joint_holds_reopens_on_the_joint() {
         let at = box_b_min(&mut read);
         assert!(near(at, shown), "grounded A: {grounded}: read again at {at:?}, the session shows {shown:?}");
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("pair.sc");
+        let path = dir.path().join("pair.wcad");
         run(&mut s, "file.save", json!({"path": path, "cache": false}));
         let mut opened = Session::default();
         run(&mut opened, "doc.open", json!({"path": path, "reuse_import": false}));

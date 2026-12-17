@@ -2601,7 +2601,7 @@ mod tests {
     }
 
     fn step_roundtrip(body: &crate::Body) -> crate::Body {
-        let step = crate::step_export(&[body], "SolidCraft").unwrap();
+        let step = crate::step_export(&[body], "Witness CAD").unwrap();
         crate::step_import(&step).unwrap().bodies.remove(0).body
     }
 

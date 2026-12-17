@@ -344,7 +344,7 @@ fn refuse_non_regular(path: &Path) -> Result<()> {
 fn unique_path(folder: &Path, stem: &str, overwrite: bool, reserved: &HashSet<String>, disk_names: &HashMap<String, String>) -> Result<PathBuf> {
     let mut n = 0u32;
     loop {
-        let name = if n == 0 { format!("{stem}.sc") } else { format!("{stem}_{n}.sc") };
+        let name = if n == 0 { format!("{stem}.wcad") } else { format!("{stem}_{n}.wcad") };
         n = n.saturating_add(1);
         let key = name_key(&name);
         if reserved.contains(&key) {

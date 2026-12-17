@@ -91,7 +91,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&INSERT_DESIGN_CONTRACT)
         .output(output_schema_for::<InsertDesignResult>)
         .params(
-        "path: a .sc design, or a file an installed importer plugin reads (format?: its plugin.entry, default the importer that claims the extension; options?: its declared options) → a new component linked to it, holding its solid bodies as placed in that design, its canvases and decals where the design shows them, and a copy of its design properties; \
+        "path: a .wcad design, or a file an installed importer plugin reads (format?: its plugin.entry, default the importer that claims the extension; options?: its declared options) → a new component linked to it, holding its solid bodies as placed in that design, its canvases and decals where the design shows them, and a copy of its design properties; \
          document?: the design itself, as its JSON, for a design open in the session that has no file yet: its bodies come in as they are and the link names no file (not with path); \
          configuration?: a row name or id (null or omitted: the saved source state); configuration_identity?: expected row creation identity, an unsigned integer or null for a legacy row without one (requires an explicit non-null configuration; omitted: unchecked); \
          parameters?: {name: expression} values to build the design with on top of the row (kept with the link; refused outside the limits the design declares); \
@@ -127,14 +127,14 @@ pub static COMMANDS: &[CommandSpec] = &[
          features in warnings) — reads the linked design or STEP files again and replaces \
          their bodies where they changed, and their part properties (part number, revision…) where the design changed them and this \
          design did not, as one undo step; → updated, unchanged, failed ([{component, name, error}]), warnings (also \
-         features that newly fail and joints whose faces are gone or that no longer solve); a file an importer plugin read is read again by that plugin when its bytes changed, not when they did not, and not at all, with no plugin run, while it is outside the design's folder and its folder is not allowed (Preferences, General); a plugin that is gone, turned off or not the one named keeps the bodies and is named in failed; a KiCad board opened from a .kicad_pcb is read again by SolidCraft with the options it was opened with, replacing the component's bodies, under the same folder rule",
+         features that newly fail and joints whose faces are gone or that no longer solve); a file an importer plugin read is read again by that plugin when its bytes changed, not when they did not, and not at all, with no plugin run, while it is outside the design's folder and its folder is not allowed (Preferences, General); a plugin that is gone, turned off or not the one named keeps the bodies and is named in failed; a KiCad board opened from a .kicad_pcb is read again by Witness CAD with the options it was opened with, replacing the component's bodies, under the same folder rule",
     ),
     CommandSpec::new("component.relink", "Relink Source", crate::checked!("component.relink", relink))
         .icon("update")
         .contract(&RELINK_CONTRACT)
         .output(output_schema_for::<RelinkResult>)
         .params(
-        "component: id or name of a linked component; path: a saved design (.sc or .json); configuration?: row name or id, null to follow the saved source state (omitted: keep the selection for the same file, otherwise follow the new file); parameters?: {name: expression} (omitted: keep the link's for the same file; null clears them) — replaces the source and linked bodies for all its occurrences, preserving identities and placements; names?: \"keep\" (default) leaves the body names as relinking always did (replaced only when the new source has another number of bodies), \"sync\" takes the new source's body names, renames what other features, materials and appearances keep under the old names with them, and gives the linked feature the source design's name when it still has its component's (component and placement names stay yours; only for the whole component, a placement relinked on its own shows a component made from the new source); occurrence?: one of its placements — when it has others, only that placement comes to show the design, as a placement of the component already linked to it or of a new one under the same parent, keeping its position and joints (component is then the one it shows, previous_component the one it showed); structure?: bool (default: as the link is; true keeps the design's own components as components inside the linked one, as component.insert_design does, false puts every body into the linked component itself; with occurrence it is for a link made new, one that is there stays as it is); flexible?: bool (default: each occurrence as it is; see component.insert_design; with occurrence: that occurrence, which comes rigid without it, since its joints and its pose were its old design's; a joint of this design that is on an occurrence inside it stays where it is, as a frame on the occurrence, and is named in warnings); returns path, previous_path, warnings, joint_errors, joint_conflicts, joint_deviations, moved_occurrences, removed_joints and removed_motion_links (each joint and motion link the relink removed, with why)",
+        "component: id or name of a linked component; path: a saved design (.wcad or .json); configuration?: row name or id, null to follow the saved source state (omitted: keep the selection for the same file, otherwise follow the new file); parameters?: {name: expression} (omitted: keep the link's for the same file; null clears them) — replaces the source and linked bodies for all its occurrences, preserving identities and placements; names?: \"keep\" (default) leaves the body names as relinking always did (replaced only when the new source has another number of bodies), \"sync\" takes the new source's body names, renames what other features, materials and appearances keep under the old names with them, and gives the linked feature the source design's name when it still has its component's (component and placement names stay yours; only for the whole component, a placement relinked on its own shows a component made from the new source); occurrence?: one of its placements — when it has others, only that placement comes to show the design, as a placement of the component already linked to it or of a new one under the same parent, keeping its position and joints (component is then the one it shows, previous_component the one it showed); structure?: bool (default: as the link is; true keeps the design's own components as components inside the linked one, as component.insert_design does, false puts every body into the linked component itself; with occurrence it is for a link made new, one that is there stays as it is); flexible?: bool (default: each occurrence as it is; see component.insert_design; with occurrence: that occurrence, which comes rigid without it, since its joints and its pose were its old design's; a joint of this design that is on an occurrence inside it stays where it is, as a frame on the occurrence, and is named in warnings); returns path, previous_path, warnings, joint_errors, joint_conflicts, joint_deviations, moved_occurrences, removed_joints and removed_motion_links (each joint and motion link the relink removed, with why)",
     ),
     CommandSpec::new(
         "component.set_link_parameters",
@@ -183,7 +183,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&EXTRACT_CONTRACT)
         .output(output_schema_for::<ExtractResult>)
         .params(
-        "component: id or name of a component that is not linked; path: the .sc design to write → its history, subcomponents and their joints \
+        "component: id or name of a component that is not linked; path: the .wcad design to write → its history, subcomponents and their joints \
          move to that design, and the component becomes linked to it. A shared part linked to a file keeps its other placements here and \
          links to the same file in the new design. It must contain only the link's imported solids, with no local modeling history, mesh \
          bodies or subcomponents. Returns path, file, feature, bodies, notices, warnings and copies (see component.replace_with_link)",
@@ -201,7 +201,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&REPLACE_WITH_LINK_CONTRACT)
         .output(output_schema_for::<ReplaceWithLinkResult>)
         .params(
-        "component or components: [ids or names] of components that are not linked; with: a linked component, or path: a .sc design \
+        "component or components: [ids or names] of components that are not linked; with: a linked component, or path: a .wcad design \
          (its link here, one that holds the design in one component first, else a new linked component) → each component's history goes \
          and its placements become placements of the linked component; refused when its bodies are not the same as the link's; returns \
          component, name, replaced and warnings",
@@ -214,7 +214,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&LINKS_CONTRACT)
         .output(output_schema_for::<LinksResult>)
         .params(
-        "→ linked components: component, name, path, importer? ({format, plugin?, version?}: `step`, `kicad` (a board SolidCraft read, with no plugin) or the importer plugin that read the file; for a plugin also available (it is installed and on), installed_version (when it differs or it can't be used) and needs (which plugin and version the link needs and why it can't be used)), configuration (selected row id, omitted when following the saved source state), file (resolved), found (null when the file is on a network location not allowed, \
+        "→ linked components: component, name, path, importer? ({format, plugin?, version?}: `step`, `kicad` (a board Witness CAD read, with no plugin) or the importer plugin that read the file; for a plugin also available (it is installed and on), installed_version (when it differs or it can't be used) and needs (which plugin and version the link needs and why it can't be used)), configuration (selected row id, omitted when following the saved source state), file (resolved), found (null when the file is on a network location not allowed, \
          or names a device: it is not looked for), changed (whether the file is no longer what this design last read: Update Links \
          reads it again; null when not found or the link is older than this record), structure (whether the link keeps the linked \
          design's components as components inside the linked one), flexible (its flexible occurrences, by id), then host (the \
@@ -3018,7 +3018,7 @@ fn evaluate_parsed_design(
         match as_saved {
             Some(saved_part) => {
                 load_warnings.push(format!(
-                    "{design_name}: a feature fails when this version of SolidCraft rebuilds the design ({e}); its bodies are linked as the version that saved it built them"
+                    "{design_name}: a feature fails when this version of Witness CAD rebuilds the design ({e}); its bodies are linked as the version that saved it built them"
                 ));
                 part = saved_part;
             }
@@ -7152,7 +7152,7 @@ fn relink(s: &mut Session, p: &Value) -> Result<Value> {
     let file = absolute(Path::new(given));
     // Any design Insert Design takes: a .sc container (or a legacy one) or a plain JSON design.
     if !solidcraft_io::is_design_path(given) {
-        return Err(bad(cmd, "choose a saved design (.sc or .json)"));
+        return Err(bad(cmd, "choose a saved design (.wcad or .json)"));
     }
     // A network or device path is judged from its text before the disk is asked anything.
     link_refused(s.path.as_deref(), given).map_err(|e| bad(cmd, e.to_string()))?;
@@ -8650,7 +8650,7 @@ mod tests {
     fn inserted_design_keeps_the_bodies_it_saved_hidden() {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-hidden-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
         let mut source = Session::default();
         run(&mut source, "solid.box", json!({"length": 10, "width": 20, "height": 5, "body_name": "Plate"}));
         run(&mut source, "solid.box", json!({"length": 4, "width": 4, "height": 4, "x": 30, "body_name": "Helper"}));
@@ -8679,13 +8679,13 @@ mod tests {
     fn inserted_design_is_named_after_its_file_not_its_stored_name() {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-stem-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (a, b) = (dir.join("A.sc"), dir.join("B.sc"));
+        let (a, b) = (dir.join("A.wcad"), dir.join("B.wcad"));
         let mut source = Session::default();
         run(&mut source, "file.new", json!({"name": "A"}));
         run(&mut source, "solid.box", json!({"length": 10, "width": 20, "height": 5, "body_name": "Plate"}));
         run(&mut source, "file.save", json!({"path": a}));
         std::fs::copy(&a, &b).unwrap();
-        assert_eq!(solidcraft_io::read_design_with_model(&std::fs::read(&b).unwrap()).unwrap().0.name, "A", "B.sc stores the name A");
+        assert_eq!(solidcraft_io::read_design_with_model(&std::fs::read(&b).unwrap()).unwrap().0.name, "A", "B.wcad stores the name A");
 
         let mut s = Session::default();
         let name = |s: &Session, inserted: &Value| {
@@ -8726,7 +8726,7 @@ mod tests {
     fn three_cubes(tag: &str, edge: f64) -> (Session, std::path::PathBuf, std::path::PathBuf) {
         let dir = std::env::temp_dir().join(format!("solidcraft-join-reused-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let cube = dir.join("cube.sc");
+        let cube = dir.join("cube.wcad");
         let mut part = Session::default();
         run(&mut part, "solid.box", json!({"length": edge, "width": edge, "height": edge, "body_name": "Cube"}));
         run(&mut part, "file.save", json!({"path": cube}));
@@ -8819,7 +8819,7 @@ mod tests {
         run(&mut s, "edit.redo", json!({}));
         let redone = measure(&mut s);
         assert!((redone.0 - joined.0).abs() < 1e-9 && placed_at(&s) == vec![0.0, 60.0]);
-        let saved = dir.join("out.sc");
+        let saved = dir.join("out.wcad");
         run(&mut s, "file.save", json!({"path": saved}));
         run(&mut s, "doc.open", json!({"path": saved}));
         let reloaded = measure(&mut s);
@@ -8912,31 +8912,31 @@ mod tests {
             std::os::unix::fs::symlink(project.join("out"), &alias).unwrap();
             let source_alias = dir.join("source");
             std::os::unix::fs::symlink(&project, &source_alias).unwrap();
-            let part = project.join("part.sc");
-            let assembly = project.join("assembly.sc");
+            let part = project.join("part.wcad");
+            let assembly = project.join("assembly.wcad");
             save_box(&part, 30.0);
             let mut s = Session::default();
             run(&mut s, "component.insert_design", json!({"path": part}));
             run(&mut s, "file.save", json!({"path": assembly}));
             run(&mut s, "doc.open", json!({"path": assembly}));
-            let saved = alias.join("assembly.sc");
+            let saved = alias.join("assembly.wcad");
             run(&mut s, "file.save_as", json!({"path": saved, "format": format}));
             let disk = solidcraft_io::read_design(&std::fs::read(&saved).unwrap()).unwrap();
             assert_eq!(disk.links.len(), 1);
             let link = &disk.links.values().next().unwrap().path;
-            assert_eq!(link, "../part.sc");
+            assert_eq!(link, "../part.wcad");
             assert!(saved.parent().unwrap().join(link).is_file());
-            for reopened in [saved, project.join("out/assembly.sc")] {
+            for reopened in [saved, project.join("out/assembly.wcad")] {
                 run(&mut s, "doc.open", json!({"path": reopened}));
                 assert_eq!(run(&mut s, "component.links", json!({}))["links"][0]["found"], true);
                 let mut reused = s.scratch();
-                run(&mut reused, "component.insert_design", json!({"path": source_alias.join("part.sc"), "reuse": true}));
+                run(&mut reused, "component.insert_design", json!({"path": source_alias.join("part.wcad"), "reuse": true}));
                 assert_eq!(reused.doc.links.len(), 1);
             }
             let moved = dir.join("moved");
             std::fs::rename(&project, &moved).unwrap();
-            save_box(&moved.join("part.sc"), 40.0);
-            run(&mut s, "doc.open", json!({"path": moved.join("out/assembly.sc")}));
+            save_box(&moved.join("part.wcad"), 40.0);
+            run(&mut s, "doc.open", json!({"path": moved.join("out/assembly.wcad")}));
             assert_eq!(run(&mut s, "component.update_links", json!({}))["updated"], json!(["part"]));
             assert!((volume(&mut s) - 8000.0).abs() < 1e-6);
             let _ = std::fs::remove_dir_all(dir);
@@ -9073,8 +9073,8 @@ mod tests {
     fn linked_spline_repairs_are_reported_on_insert_and_unchanged_opens() {
         let dir = std::env::temp_dir().join(format!("solidcraft-linked-spline-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
-        let parent = dir.join("parent.sc");
+        let part = dir.join("part.wcad");
+        let parent = dir.join("parent.wcad");
         save_design_with_damaged_spline(&part);
         let expected = "Repaired part: Sketch3: spline s1 was missing 1 tangent line; it was restored";
         let assert_note = |reply: &Value| {
@@ -9097,9 +9097,9 @@ mod tests {
     fn nested_linked_spline_repairs_are_reported_on_insert_and_unchanged_opens() {
         let dir = std::env::temp_dir().join(format!("solidcraft-nested-linked-spline-repair-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let damaged = dir.join("damaged.sc");
-        let middle = dir.join("B.sc"); // file and document both named B: main names a linked design by either
-        let parent = dir.join("parent.sc");
+        let damaged = dir.join("damaged.wcad");
+        let middle = dir.join("B.wcad"); // file and document both named B: main names a linked design by either
+        let parent = dir.join("parent.wcad");
         save_design_with_damaged_spline(&damaged);
         let mut b = Session::default();
         b.doc_mut().name = "B".into();
@@ -9249,7 +9249,7 @@ mod tests {
     fn a_link_says_its_file_changed_while_the_design_was_closed() {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-changed-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (part, assembly) = (dir.join("p.sc"), dir.join("a.sc"));
+        let (part, assembly) = (dir.join("p.wcad"), dir.join("a.wcad"));
         save_box(&part, 10.0);
         let mut a = Session::default();
         run(&mut a, "component.insert_design", json!({"path": part}));
@@ -9627,7 +9627,7 @@ mod tests {
     fn step_links_keep_resolving_joint_faces_and_report_a_removed_hole() {
         let dir = std::env::temp_dir().join(format!("solidcraft-step-link-joints-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let mut part = plate(&dir.join("plate.sc"));
+        let mut part = plate(&dir.join("plate.wcad"));
         let path = dir.join("plate.step");
         run(&mut part, "file.export", json!({"path": path}));
         let mut s = Session::default();
@@ -9862,7 +9862,7 @@ mod tests {
             assert_eq!(feature.body_names.len(), 1, "{name}");
         }
         assert_eq!(step_label("/a/part.FCStd"), "/a/part.step");
-        assert_eq!(step_label("/a/part.sc"), "/a/part.sc");
+        assert_eq!(step_label("/a/part.wcad"), "/a/part.wcad");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -10039,7 +10039,7 @@ mod tests {
     #[test]
     fn linked_meshes_keep_their_indexed_vertices_and_placement() {
         let dir = tempfile::tempdir().unwrap();
-        let part = dir.path().join("part.sc");
+        let part = dir.path().join("part.wcad");
         let stl = dir.path().join("Chip.stl");
         std::fs::write(&stl, tetra_stl()).unwrap();
 
@@ -10070,7 +10070,7 @@ mod tests {
     #[test]
     fn update_links_keeps_a_mesh_the_user_moved_into_a_linked_component() {
         let dir = tempfile::tempdir().unwrap();
-        let (part, handle_stl, chip_stl) = (dir.path().join("door.sc"), dir.path().join("Handle.stl"), dir.path().join("Chip.stl"));
+        let (part, handle_stl, chip_stl) = (dir.path().join("door.wcad"), dir.path().join("Handle.stl"), dir.path().join("Chip.stl"));
         std::fs::write(&handle_stl, tetra_stl()).unwrap();
         std::fs::write(&chip_stl, tetra_stl().replace("10", "20")).unwrap();
         let save_door = |length: f64, with_mesh: bool| {
@@ -10121,7 +10121,7 @@ mod tests {
     fn relink_and_save_keep_user_mesh_and_follow_renamed_source_meshes() {
         let dir = tempfile::tempdir().unwrap();
         let (v1, v2, handle_stl, chip_stl) =
-            (dir.path().join("door_v1.sc"), dir.path().join("door_v2.sc"), dir.path().join("Handle.stl"), dir.path().join("Chip.stl"));
+            (dir.path().join("door_v1.wcad"), dir.path().join("door_v2.wcad"), dir.path().join("Handle.stl"), dir.path().join("Chip.stl"));
         std::fs::write(&handle_stl, tetra_stl()).unwrap();
         std::fs::write(&chip_stl, tetra_stl().replace("10", "20")).unwrap();
         let save_door = |path: &std::path::Path, length: f64, with_mesh: bool| {
@@ -10198,8 +10198,8 @@ mod tests {
     fn update_links_keeps_one_mesh_import_for_0_62_relinked_design() {
         let dir = tempfile::tempdir().unwrap();
         let (a_sc, b_sc, chip_stl, chip2_stl, handle_stl) = (
-            dir.path().join("a.sc"),
-            dir.path().join("b.sc"),
+            dir.path().join("a.wcad"),
+            dir.path().join("b.wcad"),
             dir.path().join("Chip.stl"),
             dir.path().join("Chip2.stl"),
             dir.path().join("Handle.stl"),
@@ -10240,7 +10240,7 @@ mod tests {
         run(&mut assembly, "component.update_links", json!({}));
         assert_eq!(comp_mesh_ids(&assembly, comp), vec![link_mesh_id]);
         let FeatureKind::MeshImport { file, .. } = &assembly.doc.feature(link_mesh_id).unwrap().kind else { panic!() };
-        assert_eq!(file_name_str(file), Some("b.sc"));
+        assert_eq!(file_name_str(file), Some("b.wcad"));
 
         // 2. Update with changed meshes replaces the same MeshImport without duplicating it.
         set_stale_file(&mut assembly);
@@ -10248,7 +10248,7 @@ mod tests {
         run(&mut assembly, "component.update_links", json!({}));
         assert_eq!(comp_mesh_ids(&assembly, comp), vec![link_mesh_id]);
         let FeatureKind::MeshImport { file, .. } = &assembly.doc.feature(link_mesh_id).unwrap().kind else { panic!() };
-        assert_eq!(file_name_str(file), Some("b.sc"));
+        assert_eq!(file_name_str(file), Some("b.wcad"));
 
         // 3. Update when `b.sc` drops its mesh deletes the legacy link MeshImport while keeping a user mesh.
         set_stale_file(&mut assembly);
@@ -10267,7 +10267,7 @@ mod tests {
     fn relink_unnamed_session_link_replaces_or_removes_own_mesh_and_keeps_user_mesh() {
         let dir = tempfile::tempdir().unwrap();
         let (b_sc, chip_stl, chip2_stl, handle_stl) =
-            (dir.path().join("b.sc"), dir.path().join("Chip.stl"), dir.path().join("Chip2.stl"), dir.path().join("Handle.stl"));
+            (dir.path().join("b.wcad"), dir.path().join("Chip.stl"), dir.path().join("Chip2.stl"), dir.path().join("Handle.stl"));
         std::fs::write(&chip_stl, tetra_stl().replace("10", "20")).unwrap();
         std::fs::write(&chip2_stl, tetra_stl().replace("10", "30")).unwrap();
         std::fs::write(&handle_stl, tetra_stl()).unwrap();
@@ -10299,7 +10299,7 @@ mod tests {
             host.doc.features.iter().filter(|f| f.component == comp && matches!(f.kind, FeatureKind::MeshImport { .. })).map(|f| f.id).collect();
         assert_eq!(comp_meshes, vec![session_mesh, handle]);
         let FeatureKind::MeshImport { file, .. } = &host.doc.feature(session_mesh).unwrap().kind else { panic!() };
-        assert_eq!(file_name_str(file), Some("b.sc"));
+        assert_eq!(file_name_str(file), Some("b.wcad"));
         assert_eq!(host.doc.feature(handle).map(|f| (f.component, serde_json::to_value(&f.kind).unwrap())), before_handle);
 
         // Case 2: relink unnamed session link to a file WITHOUT meshes.
@@ -10560,7 +10560,7 @@ mod tests {
             run(&mut part, "file.save", json!({"path": path}));
         };
         let (p_a, p_b, p_c, p_d, asm) =
-            (dir.join("PartA.sc"), dir.join("PartB.sc"), dir.join("PartC.sc"), dir.join("PartD.sc"), dir.join("Assembly.sc"));
+            (dir.join("PartA.wcad"), dir.join("PartB.wcad"), dir.join("PartC.wcad"), dir.join("PartD.wcad"), dir.join("Assembly.wcad"));
         save_part(&p_a, "BlockA", 10.0);
         save_part(&p_b, "BlockB", 10.0);
         save_part(&p_c, "BlockC", 10.0);
@@ -10628,7 +10628,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-rewrite-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         // Update Links: grow from 3 bodies to 5 with new names at early slots while keeping local overrides.
         save_material_boxes(&part, &[("Plate", 0.0, "Aluminum"), ("Block", 30.0, "Steel"), ("Pin", 60.0, "Brass")]);
@@ -10694,7 +10694,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-leftout-mat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let (part, assembly) = (dir.join("part.sc"), dir.join("assembly.sc"));
+        let (part, assembly) = (dir.join("part.wcad"), dir.join("assembly.wcad"));
 
         save_material_boxes(&part, &[("Plate", 0.0, "Aluminum"), ("Block", 30.0, "Steel")]);
         let mut s = Session::default();
@@ -10726,7 +10726,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-mat-only-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         for assign_default_locally in [false, true] {
             save_material_boxes(&part, &[("Block", 0.0, "Default")]);
@@ -10775,7 +10775,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-delete-reinsert-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         save_material_boxes(&part, &[("Block", 0.0, "Default")]);
         let mut s = Session::default();
@@ -10818,7 +10818,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-survivor-collision-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         save_material_boxes(&part, &[("Plate", 0.0, "Steel")]);
         let mut s = Session::default();
@@ -10862,8 +10862,8 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("solidcraft-link-batch-par-{with_sketch}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let plate_path = dir.join("plate.sc");
-            let block_path = dir.join("block.sc");
+            let plate_path = dir.join("plate.wcad");
+            let block_path = dir.join("block.wcad");
             let step_path = dir.join("bracket.step");
 
             let mut plate_part = plate(&plate_path);
@@ -11061,10 +11061,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-list-links-dedup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part_a = dir.join("part_a.sc");
-        let part_b = dir.join("part_b.sc");
+        let part_a = dir.join("part_a.wcad");
+        let part_b = dir.join("part_b.wcad");
         let step = dir.join("gear.step");
-        let gone = dir.join("gone.sc");
+        let gone = dir.join("gone.wcad");
 
         save_box(&part_a, 10.0);
         save_box(&part_b, 20.0);
@@ -11134,14 +11134,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let shared = dir.join("shared.sc");
+        let shared = dir.join("shared.wcad");
         save_box(&shared, 10.0);
 
         // Create 4 distinct sub-assemblies saved without linked bodies, each linking `shared.sc`
         // plus its own unique box, forming a 4-way diamond dependency tree.
         let mut subs = Vec::new();
         for k in 0..4 {
-            let sub_path = dir.join(format!("sub_{k}.sc"));
+            let sub_path = dir.join(format!("sub_{k}.wcad"));
             let mut sub = Session::default();
             run(&mut sub, "solid.box", json!({"length": 10 + k * 2, "width": 10, "height": 10, "body_name": format!("SubBox{k}")}));
             run(&mut sub, "component.insert_design", json!({"path": shared, "name": "Shared", "translate": [30, 0, 0]}));
@@ -11151,7 +11151,7 @@ mod tests {
 
         // Top-level assembly linking all 4 sub-assemblies (plus a duplicate link to sub_0), saved
         // with `linked_bodies: false`.
-        let top_path = dir.join("top.sc");
+        let top_path = dir.join("top.wcad");
         let mut top = Session::default();
         for (k, sub) in subs.iter().enumerate() {
             run(&mut top, "component.insert_design", json!({"path": sub, "name": format!("Sub{k}"), "translate": [0, k * 60, 0]}));
@@ -11186,7 +11186,7 @@ mod tests {
         // links, and reports failures in exact link order.
         let mut leaves = Vec::new();
         for k in 0..4 {
-            let p = dir.join(format!("leaf_{k}.sc"));
+            let p = dir.join(format!("leaf_{k}.wcad"));
             save_box(&p, 10.0 + k as f64 * 5.0);
             leaves.push(p);
         }
@@ -11226,14 +11226,14 @@ mod tests {
         std::fs::create_dir_all(dir.join("leaves")).unwrap();
         (0..2)
             .map(|k| {
-                let leaf = dir.join(format!("leaves/leaf_{k}.sc"));
+                let leaf = dir.join(format!("leaves/leaf_{k}.wcad"));
                 if !leaf.exists() {
                     save_box(&leaf, 10.0);
                 }
                 let mut sub = Session::default();
                 run(&mut sub, "solid.box", json!({"length": length, "width": 10, "height": 10, "body_name": format!("SubBox{k}")}));
                 run(&mut sub, "component.insert_design", json!({"path": leaf, "name": "Leaf", "translate": [30, 0, 0]}));
-                let path = dir.join(format!("subs/sub_{k}.sc"));
+                let path = dir.join(format!("subs/sub_{k}.wcad"));
                 run(&mut sub, "file.save", json!({"path": path, "linked_bodies": false}));
                 path
             })
@@ -11249,7 +11249,7 @@ mod tests {
         for (k, sub) in subs.iter().enumerate() {
             run(&mut top, "component.insert_design", json!({"path": sub, "name": format!("Sub{k}"), "translate": [0, k * 60, 0]}));
         }
-        let top_path = dir.join("top.sc");
+        let top_path = dir.join("top.wcad");
         run(&mut top, "file.save", json!({"path": top_path, "linked_bodies": false}));
         let bytes = std::fs::read(&top_path).unwrap();
         let path = top_path.to_string_lossy().into_owned();
@@ -11288,7 +11288,7 @@ mod tests {
         let scope = solidcraft_io::vfs::PathScope::new([dir.join("subs")]);
         let refused = solidcraft_io::vfs::scoped(Some(scope), || confined.execute("component.update_links", &json!({})));
         let err = refused.expect_err("the parts outside the scope must not be read").to_string();
-        assert!(err.contains("leaf_0.sc"), "{err}");
+        assert!(err.contains("leaf_0.wcad"), "{err}");
         assert_eq!(confined.model.state().bodies.len(), 4, "a refused update keeps what the design had");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -11299,12 +11299,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let p1 = dir.join("p1.sc");
-        let p2 = dir.join("p2.sc");
-        let sa1 = dir.join("sa1.sc");
-        let sa1_v2 = dir.join("sa1_v2.sc");
-        let sa0 = dir.join("sa0.sc");
-        let sa0_v2 = dir.join("sa0_v2.sc");
+        let p1 = dir.join("p1.wcad");
+        let p2 = dir.join("p2.wcad");
+        let sa1 = dir.join("sa1.wcad");
+        let sa1_v2 = dir.join("sa1_v2.wcad");
+        let sa0 = dir.join("sa0.wcad");
+        let sa0_v2 = dir.join("sa0_v2.wcad");
 
         save_material_boxes(&p1, &[("InnerPart", 0.0, "Aluminum")]);
         save_material_boxes(&p2, &[("InnerA", 0.0, "Steel"), ("InnerB", 20.0, "Copper")]);
@@ -11373,12 +11373,12 @@ mod tests {
         // Case 1: 2-level nested relink where a surviving body was disambiguated in Top ("Plate (2)")
         // because Top already owns "Plate", and the new grandchild introduces a body named "Plate (2)"
         // ahead of surviving "Plate".
-        let p1 = dir.join("p1.sc");
-        let p2 = dir.join("p2.sc");
-        let sa1 = dir.join("sa1.sc");
-        let sa1_v2 = dir.join("sa1_v2.sc");
-        let sa0 = dir.join("sa0.sc");
-        let sa0_v2 = dir.join("sa0_v2.sc");
+        let p1 = dir.join("p1.wcad");
+        let p2 = dir.join("p2.wcad");
+        let sa1 = dir.join("sa1.wcad");
+        let sa1_v2 = dir.join("sa1_v2.wcad");
+        let sa0 = dir.join("sa0.wcad");
+        let sa0_v2 = dir.join("sa0_v2.wcad");
 
         save_material_boxes(&p1, &[("Plate", 0.0, "Aluminum")]);
         save_material_boxes(&p2, &[("Plate (2)", 0.0, "Copper"), ("Plate", 20.0, "Aluminum")]);
@@ -11428,8 +11428,8 @@ mod tests {
 
         // Case 2: duplicate generic body names ("Body1", "Body2" -> "dup", "dup (2)") relinked to a
         // new revision of the same design name with 3 generic bodies in a new material.
-        let dup_v1 = dir.join("v1/dup.sc");
-        let dup_v2 = dir.join("v2/dup.sc");
+        let dup_v1 = dir.join("v1/dup.wcad");
+        let dup_v2 = dir.join("v2/dup.wcad");
         let mut d1 = Session::default();
         run(&mut d1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0, 0, 0]}));
         run(&mut d1, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [20, 0, 0]}));
@@ -11468,8 +11468,8 @@ mod tests {
         std::fs::create_dir_all(dir.join("inside")).unwrap();
         std::fs::create_dir_all(dir.join("outside")).unwrap();
 
-        let part = dir.join("outside/part.sc");
-        let part_v2 = dir.join("outside/part_v2.sc");
+        let part = dir.join("outside/part.wcad");
+        let part_v2 = dir.join("outside/part_v2.wcad");
         let assembly = dir.join("inside/assembly.json");
 
         save_material_boxes(&part, &[("Plate", 0.0, "Aluminum"), ("Block", 30.0, "Steel")]);
@@ -11535,8 +11535,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("base.step");
-        let part_file = dir.join("part.sc");
-        let asm_file = dir.join("assembly.sc");
+        let part_file = dir.join("part.wcad");
+        let asm_file = dir.join("assembly.wcad");
 
         // Build a multi-body STEP source, import it into a part, add a parametric hole cut,
         // assign material + appearance, and save with a trusted model cache.
@@ -11637,9 +11637,9 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-native-agreement-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part_file = dir.join("part.sc");
-        let native_sc = dir.join("disagree_native.sc");
-        let plain_sc = dir.join("disagree_plain.sc");
+        let part_file = dir.join("part.wcad");
+        let native_sc = dir.join("disagree_native.wcad");
+        let plain_sc = dir.join("disagree_plain.wcad");
 
         save_box(&part_file, 10.0);
         let mut asm = Session::default();
@@ -11678,11 +11678,11 @@ mod tests {
 
         assert!(
             matches!(&opened_native.doc.feature(feat_id).unwrap().kind, FeatureKind::Import { records: Some(r), .. } if r.native),
-            "reopened .sc must carry native: true from disk"
+            "reopened .wcad must carry native: true from disk"
         );
         assert!(
             matches!(&opened_plain.doc.feature(feat_id).unwrap().kind, FeatureKind::Import { records: Some(r), .. } if !r.native),
-            "reopened .sc must carry native: false from disk"
+            "reopened .wcad must carry native: false from disk"
         );
         assert!(opened_native.model.state().bodies.is_empty(), "native: true must refuse disagreeing geometry");
         assert!(opened_plain.model.state().bodies.is_empty(), "native: false must refuse disagreeing geometry");
@@ -11714,7 +11714,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-broken-ref-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let (part_a, part_c, assembly) = (dir.join("part_a.sc"), dir.join("part_c.sc"), dir.join("assembly.sc"));
+        let (part_a, part_c, assembly) = (dir.join("part_a.wcad"), dir.join("part_c.wcad"), dir.join("assembly.wcad"));
 
         let mut a = Session::default();
         run(&mut a, "parameters.add", json!({"name": "step_d", "expression": "12 mm"}));
@@ -11802,7 +11802,7 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("solidcraft-nested-measure-{linked_bodies}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let (a, b) = (dir.join("A.sc"), dir.join("B.sc"));
+            let (a, b) = (dir.join("A.wcad"), dir.join("B.wcad"));
             save_box(&a, 10.0);
             let mut middle = Session::default();
             run(&mut middle, "solid.box", json!({"length": 10, "width": 10, "height": 10, "corner": [0, 0, 0], "body_name": "Base"}));
@@ -11869,7 +11869,7 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("solidcraft-link-same-count-replace-{clear_source_names}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let part = dir.join("part.sc");
+            let part = dir.join("part.wcad");
 
             let initial = [
                 ("PartA", [10.0, 10.0, 10.0], [0.0, 0.0, 0.0], "Steel", [10, 20, 30]),
@@ -11943,7 +11943,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-pure-reorder-dup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         // Generic box names ("Body1", "Body2") become duplicate source name "part" on import.
         save_spec_boxes(
@@ -12015,8 +12015,8 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("solidcraft-link-open-same-count-{clear_source_names}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let part = dir.join("part.sc");
-            let assembly = dir.join("assembly.sc");
+            let part = dir.join("part.wcad");
+            let assembly = dir.join("assembly.wcad");
 
             save_spec_boxes(
                 &part,
@@ -12098,8 +12098,8 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("solidcraft-link-unchanged-rename-{mode}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let part = dir.join("part.sc");
-            let assembly = dir.join("assembly.sc");
+            let part = dir.join("part.wcad");
+            let assembly = dir.join("assembly.wcad");
 
             save_spec_boxes(
                 &part,
@@ -12381,7 +12381,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-reserve-removed-name-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
+        let part = dir.join("part.wcad");
 
         save_spec_boxes(
             &part,
@@ -12461,7 +12461,7 @@ mod tests {
         assert_eq!(s.doc.feature(feature).unwrap().body_names, vec!["U1", "U1 (2)"]);
         assert_eq!(s.doc.links[&comp].source_names, vec!["U1", "U1"]);
 
-        let assembly = dir.join("assembly.sc");
+        let assembly = dir.join("assembly.wcad");
         run(&mut s, "file.save", json!({"path": assembly, "linked_bodies": false}));
         let mut opened = Session::default();
         run(&mut opened, "doc.open", json!({"path": assembly}));
@@ -12476,8 +12476,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-open-remap-threads-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("part.sc");
-        let assembly = dir.join("assembly.sc");
+        let part = dir.join("part.wcad");
+        let assembly = dir.join("assembly.wcad");
 
         {
             let mut p = Session::default();
@@ -12567,7 +12567,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-mode-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let sub_path = dir.join("sub.sc");
+        let sub_path = dir.join("sub.wcad");
         let save_subassembly = |path: &Path, arm_len: f64| {
             let mut sub = Session::default();
             run(&mut sub, "component.create", json!({"name": "Base", "grounded": true}));
@@ -12632,7 +12632,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-nested-saved-between-runs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let (leaf, sub) = (dir.join("leaf.sc"), dir.join("sub.sc"));
+        let (leaf, sub) = (dir.join("leaf.wcad"), dir.join("sub.wcad"));
         save_box(&leaf, 10.0); // 2000
         {
             let mut part = Session::default();
@@ -12643,7 +12643,7 @@ mod tests {
         }
         let sub_bytes = std::fs::read(&sub).unwrap();
 
-        let placeholder = dir.join("placeholder.sc");
+        let placeholder = dir.join("placeholder.wcad");
         save_box(&placeholder, 5.0); // 1000
         let mut s = Session::default();
         let inserted = run(&mut s, "component.insert_design", json!({"path": &placeholder, "name": "Sub", "structure": false}));
@@ -12671,10 +12671,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let leaf_path = dir.join("leaf.sc");
-        let leaf_v2 = dir.join("leaf_v2.sc");
-        let leaf_v3 = dir.join("leaf_v3.sc");
-        let sub_path = dir.join("sub.sc");
+        let leaf_path = dir.join("leaf.wcad");
+        let leaf_v2 = dir.join("leaf_v2.wcad");
+        let leaf_v3 = dir.join("leaf_v3.wcad");
+        let sub_path = dir.join("sub.wcad");
 
         // Pre-build three versions of leaf design C (10x20xH => volume 200*H).
         save_box(&leaf_path, 10.0); // 2000
@@ -12831,7 +12831,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-fast-fail-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part_path = dir.join("part.sc");
+        let part_path = dir.join("part.wcad");
 
         save_part_with_optional_error(&part_path, 10.0, false, true);
         let mut top = Session::default();
@@ -12892,8 +12892,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-nested-link-failed-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let b_path = dir.join("b.sc");
-        let a_path = dir.join("a.sc");
+        let b_path = dir.join("b.wcad");
+        let a_path = dir.join("a.wcad");
 
         save_part_with_optional_error(&b_path, 10.0, false, true);
         let mut a_session = Session::default();
@@ -12926,7 +12926,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-error-cache-invalidation-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let part_path = dir.join("part.sc");
+        let part_path = dir.join("part.wcad");
 
         save_part_with_optional_error(&part_path, 10.0, false, true);
         let mut top = Session::default();
@@ -12978,8 +12978,8 @@ mod tests {
 
         // Nested-link safety: a sub-assembly saved with `linked_bodies: false` must never be cached
         // in `FAILED_DESIGN_READS`, so fixing its nested leaf on disk immediately succeeds.
-        let leaf_path = dir.join("leaf.sc");
-        let sub_path = dir.join("sub.sc");
+        let leaf_path = dir.join("leaf.wcad");
+        let sub_path = dir.join("sub.wcad");
         save_part_with_optional_error(&leaf_path, 10.0, false, true);
         {
             let mut sub = Session::default();
@@ -13065,8 +13065,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-bench-errored-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let cached_path = dir.join("multi_cached.sc");
-        let uncached_path = dir.join("multi_uncached.sc");
+        let cached_path = dir.join("multi_cached.wcad");
+        let uncached_path = dir.join("multi_uncached.wcad");
 
         // Build a synthetic multi-feature part with 20 valid features + 1 failing fillet.
         let mut part = Session::default();
@@ -13150,14 +13150,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let kept_part = dir.join("kept.sc");
-        let changed_part = dir.join("changed.sc");
-        let missing_part = dir.join("missing.sc");
+        let kept_part = dir.join("kept.wcad");
+        let changed_part = dir.join("changed.wcad");
+        let missing_part = dir.join("missing.wcad");
         save_box(&kept_part, 10.0);
         save_box(&changed_part, 15.0);
         save_box(&missing_part, 20.0);
 
-        let assembly = dir.join("assembly.sc");
+        let assembly = dir.join("assembly.wcad");
         let mut s = Session::default();
         run(&mut s, "solid.box", json!({"length": 5, "width": 5, "height": 5, "body_name": "Own"}));
         run(&mut s, "component.insert_design", json!({"path": &kept_part, "name": "Kept"}));
@@ -13173,7 +13173,7 @@ mod tests {
         save_box(&changed_part, 25.0);
         std::fs::remove_file(&missing_part).unwrap();
         let net_feature = s.doc.links[&net_comp].feature;
-        s.doc_mut().links.insert(net_comp, DesignLink { path: r"\\server.example\share\part.sc".into(), feature: net_feature, ..Default::default() });
+        s.doc_mut().links.insert(net_comp, DesignLink { path: r"\\server.example\share\part.wcad".into(), feature: net_feature, ..Default::default() });
         assert!(s.doc.links.contains_key(&gone_comp));
         assert!(!s.model.results.is_empty(), "source session holds evaluated bodies");
 
@@ -13197,9 +13197,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let part_a = dir.join("part_a.sc");
-        let part_b = dir.join("part_b.sc");
-        let part_gone = dir.join("part_gone.sc");
+        let part_a = dir.join("part_a.wcad");
+        let part_b = dir.join("part_b.wcad");
+        let part_gone = dir.join("part_gone.wcad");
         save_box(&part_a, 10.0);
         save_box(&part_b, 20.0);
         save_box(&part_gone, 30.0);
@@ -13225,7 +13225,7 @@ mod tests {
         // `doc.open` with `linked_bodies: "folder"` keeps both links left out.
         let asm_dir = dir.join("asm");
         std::fs::create_dir_all(&asm_dir).unwrap();
-        let assembly = asm_dir.join("left_out_asm.sc");
+        let assembly = asm_dir.join("left_out_asm.wcad");
         let mut saved = Session::default();
         run(&mut saved, "component.insert_design", json!({"path": &part_a, "name": "LeftA"}));
         run(&mut saved, "component.insert_design", json!({"path": &part_gone, "name": "LeftGone", "translate": [40, 0, 0]}));
@@ -13273,7 +13273,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
 
         const K: usize = 6;
-        let paths: Vec<PathBuf> = (0..K).map(|i| dir.join(format!("sub_{i}.sc"))).collect();
+        let paths: Vec<PathBuf> = (0..K).map(|i| dir.join(format!("sub_{i}.wcad"))).collect();
         for (i, path) in paths.iter().enumerate() {
             let mut sub = Session::default();
             run(&mut sub, "component.create", json!({"name": "Base", "grounded": true}));
@@ -13464,7 +13464,7 @@ mod tests {
         let mut trees_v2 = Vec::with_capacity(K);
 
         for i in 0..K {
-            let path = dir.join(format!("sub_{i}.sc"));
+            let path = dir.join(format!("sub_{i}.wcad"));
             let is_flexible = i < 2;
             let mut sub = Session::default();
             run(&mut sub, "component.create", json!({"name": "Base", "grounded": true}));
@@ -13673,7 +13673,7 @@ mod tests {
         let step_digest = import_source_digest("ISO-10303-21;\nEND-ISO-10303-21;", None);
         let empty_faces = digest::<[Vec<String>]>(&[]);
         for i in 0..entry_count {
-            let p = dir.join(format!("read_{i}.sc"));
+            let p = dir.join(format!("read_{i}.wcad"));
             remember_read_parts(
                 &p,
                 None,
@@ -13691,8 +13691,8 @@ mod tests {
             );
         }
         // Entry 0 (oldest of 320 > READS_SIZE) must be evicted; newest entry must hit READS.
-        let first_read = dir.join("read_0.sc");
-        let last_read = dir.join(format!("read_{}.sc", entry_count - 1));
+        let first_read = dir.join("read_0.wcad");
+        let last_read = dir.join(format!("read_{}.wcad", entry_count - 1));
         assert!(!read_was_remembered(&first_read, None, None, StepImportMode::default(), 1), "entry 0 must be evicted beyond READS_SIZE=256");
         assert!(read_was_remembered(&last_read, None, None, StepImportMode::default(), entry_count as u64));
         assert!(
@@ -13701,7 +13701,7 @@ mod tests {
         );
 
         // Exercise DIGESTS >256 entries + lazy whole-file SHA-256 + Phase 2A population.
-        let sample = dir.join("sample.sc");
+        let sample = dir.join("sample.wcad");
         save_box(&sample, 10.0);
         let sample_bytes = std::fs::read(&sample).unwrap();
         let lazy = FileDigests::of(&sample_bytes, false);
@@ -13716,7 +13716,7 @@ mod tests {
         let generation = digests_cache().lock().unwrap().generation;
         let fake_stamp = (std::time::UNIX_EPOCH, 1234u64);
         for i in 0..entry_count {
-            let p = absolute(&dir.join(format!("digest_{i}.sc")));
+            let p = absolute(&dir.join(format!("digest_{i}.wcad")));
             store_cached_entry(
                 p,
                 false,
@@ -13727,7 +13727,7 @@ mod tests {
         {
             let mut cache = digests_cache().lock().unwrap();
             assert!(cache.entries.len() >= entry_count);
-            let first_key = (absolute(&dir.join("digest_0.sc")), false);
+            let first_key = (absolute(&dir.join("digest_0.wcad")), false);
             assert!(cache.entries.get(&first_key).is_some(), "entry 0 must remain cached in DIGESTS beyond 256 entries");
         }
 
@@ -13757,7 +13757,7 @@ mod tests {
         clear_file_digests();
 
         // 1. A corrupt `.sc` file whose inspection fails must NOT be cached as known-empty `link_paths`.
-        let corrupt = dir.join("corrupt.sc");
+        let corrupt = dir.join("corrupt.wcad");
         std::fs::write(&corrupt, b"{not a valid design").unwrap();
         let cycle_cache = CycleWalkCache::default();
         let _ = read_and_inspect_native_link(&corrupt, None, false, &cycle_cache).unwrap();
@@ -13770,13 +13770,13 @@ mod tests {
         // 2. When DIGESTS holds an entry with `link_paths: None` (e.g. from `file_digests` or a
         // prior failed inspection), `read_and_inspect_native_link` must re-parse link paths and
         // still catch a cycle back to `root.sc`.
-        let root = dir.join("root.sc");
-        let part = dir.join("part.sc");
+        let root = dir.join("root.wcad");
+        let part = dir.join("part.wcad");
         let mut root_doc = Document::new("Root");
-        root_doc.links.insert(1, DesignLink { path: "part.sc".into(), ..Default::default() });
+        root_doc.links.insert(1, DesignLink { path: "part.wcad".into(), ..Default::default() });
         std::fs::write(&root, solidcraft_io::write_design_container(&root_doc).unwrap()).unwrap();
         let mut part_doc = Document::new("Part");
-        part_doc.links.insert(1, DesignLink { path: "root.sc".into(), ..Default::default() });
+        part_doc.links.insert(1, DesignLink { path: "root.wcad".into(), ..Default::default() });
         std::fs::write(&part, solidcraft_io::write_design_container(&part_doc).unwrap()).unwrap();
 
         let root_str = root.to_string_lossy().into_owned();
@@ -13795,7 +13795,7 @@ mod tests {
         {
             let cache = digests_cache().lock().unwrap();
             let entry = cache.entries.peek(&(part_abs.clone(), false)).unwrap();
-            assert_eq!(entry.link_paths.as_deref(), Some(&["root.sc".to_string()][..]));
+            assert_eq!(entry.link_paths.as_deref(), Some(&["root.wcad".to_string()][..]));
         }
 
         // 3. Mismatched pre-read generation or stamp must prevent publishing to DIGESTS.
@@ -13823,8 +13823,8 @@ mod tests {
         // The real path: the digest cache is keyed by it, and macOS's temporary folder is a link.
         let dir = dir.canonicalize().unwrap();
 
-        let part = dir.join("part.sc");
-        let asm = dir.join("asm.sc");
+        let part = dir.join("part.wcad");
+        let asm = dir.join("asm.wcad");
         save_box(&part, 10.0);
         let part_bytes = std::fs::read(&part).unwrap();
         let legacy_digest = DesignLink::file_digest(&part_bytes);
@@ -13885,28 +13885,28 @@ mod tests {
         };
 
         // 1. Acyclic diamond DAG: top -> sub_0..sub_7 -> mid -> (leaf_0, leaf_1, missing.sc).
-        let top = dir.join("top.sc");
-        let leaf0 = dir.join("leaf_0.sc");
-        let leaf1 = dir.join("leaf_1.sc");
-        let mid = dir.join("mid.sc");
+        let top = dir.join("top.wcad");
+        let leaf0 = dir.join("leaf_0.wcad");
+        let leaf1 = dir.join("leaf_1.wcad");
+        let mid = dir.join("mid.wcad");
         write_links_doc(&leaf0, &[]);
         write_links_doc(&leaf1, &[]);
-        write_links_doc(&mid, &["leaf_0.sc", "leaf_1.sc", "missing.sc"]);
+        write_links_doc(&mid, &["leaf_0.wcad", "leaf_1.wcad", "missing.wcad"]);
         let subs: Vec<PathBuf> = (0..8usize)
             .map(|i| {
-                let p = dir.join(format!("sub_{i}.sc"));
-                write_links_doc(&p, &["mid.sc"]);
+                let p = dir.join(format!("sub_{i}.wcad"));
+                write_links_doc(&p, &["mid.wcad"]);
                 p
             })
             .collect();
-        let sub_names: Vec<String> = (0..8usize).map(|i| format!("sub_{i}.sc")).collect();
+        let sub_names: Vec<String> = (0..8usize).map(|i| format!("sub_{i}.wcad")).collect();
         let sub_refs: Vec<&str> = sub_names.iter().map(String::as_str).collect();
         write_links_doc(&top, &sub_refs);
         let root = top.to_string_lossy().into_owned();
 
         let cache = CycleWalkCache::default();
         for sub in &subs {
-            let paths = vec!["mid.sc".to_string()];
+            let paths = vec!["mid.wcad".to_string()];
             let expected = check_component_cycles(Some(&root), sub, paths.clone()).unwrap();
             let actual = check_component_cycles_cached(Some(&root), sub, paths, &cache).unwrap();
             assert_eq!(actual, expected);
@@ -13916,10 +13916,10 @@ mod tests {
         assert!(cache.disk_reads() <= 4, "expected diamond descendants to be read once, got {} disk reads", cache.disk_reads());
 
         // 2. Cyclic diamond: mid.sc links back to top.sc -> every sub_k must report the exact same cycle.
-        write_links_doc(&mid, &["leaf_0.sc", "top.sc"]);
+        write_links_doc(&mid, &["leaf_0.wcad", "top.wcad"]);
         let cyclic_cache = CycleWalkCache::default();
         for sub in &subs {
-            let paths = vec!["mid.sc".to_string()];
+            let paths = vec!["mid.wcad".to_string()];
             let expected = check_component_cycles(Some(&root), sub, paths.clone()).unwrap_err();
             let actual = check_component_cycles_cached(Some(&root), sub, paths, &cyclic_cache).unwrap_err();
             assert_eq!(actual.to_string(), expected.to_string());
@@ -13934,17 +13934,17 @@ mod tests {
         // 3. Internal cycle with escape to root: a -> (b, top), b -> a.
         // Walking sub_a -> a -> b must NOT poison `b` as safe before `a` discovers `top`, so a
         // sibling walk `sub_b -> b` must still catch the cycle `top -> sub_b -> b -> a -> top`.
-        let node_a = dir.join("node_a.sc");
-        let node_b = dir.join("node_b.sc");
-        let sub_a = dir.join("sub_a.sc");
-        let sub_b = dir.join("sub_b.sc");
-        write_links_doc(&node_a, &["node_b.sc", "top.sc"]);
-        write_links_doc(&node_b, &["node_a.sc"]);
-        write_links_doc(&sub_a, &["node_a.sc"]);
-        write_links_doc(&sub_b, &["node_b.sc"]);
+        let node_a = dir.join("node_a.wcad");
+        let node_b = dir.join("node_b.wcad");
+        let sub_a = dir.join("sub_a.wcad");
+        let sub_b = dir.join("sub_b.wcad");
+        write_links_doc(&node_a, &["node_b.wcad", "top.wcad"]);
+        write_links_doc(&node_b, &["node_a.wcad"]);
+        write_links_doc(&sub_a, &["node_a.wcad"]);
+        write_links_doc(&sub_b, &["node_b.wcad"]);
 
         let escape_cache = CycleWalkCache::default();
-        for (sub, first) in [(&sub_a, "node_a.sc"), (&sub_b, "node_b.sc")] {
+        for (sub, first) in [(&sub_a, "node_a.wcad"), (&sub_b, "node_b.wcad")] {
             let paths = vec![first.to_string()];
             let expected = check_component_cycles(Some(&root), sub, paths.clone()).unwrap_err();
             let actual = check_component_cycles_cached(Some(&root), sub, paths, &escape_cache).unwrap_err();
@@ -13989,23 +13989,23 @@ mod tests {
 
         let mut leaf_names = Vec::new();
         for i in 0..12usize {
-            let name = format!("lib_leaf_{i}.sc");
+            let name = format!("lib_leaf_{i}.wcad");
             write_payload_doc(&dir.join(&name), &format!("LibLeaf{i}"), &[]);
             leaf_names.push(name);
         }
-        let lib_mid = dir.join("lib_mid.sc");
+        let lib_mid = dir.join("lib_mid.wcad");
         write_payload_doc(&lib_mid, "LibMid", &leaf_names);
 
         let mut subs = Vec::new();
         let mut sub_names = Vec::new();
         for i in 0..16usize {
-            let name = format!("sub_{i}.sc");
+            let name = format!("sub_{i}.wcad");
             let path = dir.join(&name);
-            write_payload_doc(&path, &format!("Sub{i}"), &["lib_mid.sc".to_string()]);
+            write_payload_doc(&path, &format!("Sub{i}"), &["lib_mid.wcad".to_string()]);
             subs.push(path);
             sub_names.push(name);
         }
-        let top = dir.join("top.sc");
+        let top = dir.join("top.wcad");
         write_payload_doc(&top, "Top", &sub_names);
         let root = top.to_string_lossy().into_owned();
 
@@ -14084,9 +14084,9 @@ mod tests {
         // The hit assertions below read back the entry this test inserted into READS (#29786).
         let _reads_guard = READS_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("solidcraft-link-mesh-digest-{}", std::process::id()));
-        let file = dir.join("mesh_part.sc");
+        let file = dir.join("mesh_part.wcad");
         let kind = FeatureKind::Import {
-            file: "mesh_part.sc".into(),
+            file: "mesh_part.wcad".into(),
             step: "".into(),
             components: Vec::new(),
             skip: Vec::new(),
@@ -14184,8 +14184,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("defective.step");
-        let part_file = dir.join("part.sc");
-        let asm_file = dir.join("assembly.sc");
+        let part_file = dir.join("part.wcad");
+        let asm_file = dir.join("assembly.wcad");
         let step = include_str!("../../../../tests/step-regressions/block_edge_off_its_face.step")
             .replace("LENGTH_MEASURE(1.E-6)", "LENGTH_MEASURE(1.E-5)")
             .replace(
@@ -14285,7 +14285,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let step_file = dir.join("open.step");
-        let part_file = dir.join("part.sc");
+        let part_file = dir.join("part.wcad");
 
         // Build a STEP file whose shell is missing a face (`imported_as_surfaces` / `open_body`).
         {
@@ -14350,9 +14350,9 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let partial_step_file = dir.join("two_gaps.step");
         let clean_step_file = dir.join("one_gap.step");
-        let part_file = dir.join("part.sc");
-        let asm_file = dir.join("assembly.sc");
-        let asm_left_out_file = dir.join("assembly_left_out.sc");
+        let part_file = dir.join("part.wcad");
+        let asm_file = dir.join("assembly.wcad");
+        let asm_left_out_file = dir.join("assembly_left_out.wcad");
 
         // Two-gap defective solid: 4e-4 mm vertex gap + 8e-3 mm corner gap.
         let two_gaps_step = include_str!("../../../../tests/step-regressions/block_edge_off_its_face.step")
@@ -14499,7 +14499,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let bad_step_file = dir.join("defective.step");
         let open_step_file = dir.join("open.step");
-        let part_file = dir.join("part.sc");
+        let part_file = dir.join("part.wcad");
 
         let bad_step = include_str!("../../../../tests/step-regressions/block_edge_off_its_face.step")
             .replace("LENGTH_MEASURE(1.E-6)", "LENGTH_MEASURE(1.E-5)")
@@ -14578,7 +14578,7 @@ mod tests {
             let measured = run(s, "inspect.measure", json!({"names_only": true}));
             measured["bodies"].as_array().unwrap().iter().map(|b| b["name"].as_str().unwrap().to_string()).collect()
         };
-        let (sub, part) = (dir.join("sub.sc"), dir.join("part.sc"));
+        let (sub, part) = (dir.join("sub.wcad"), dir.join("part.wcad"));
         let mut source = Session::default();
         run(&mut source, "solid.box", json!({"length": 40, "width": 4, "height": 4, "body_name": "Tube"}));
         run(&mut source, "component.create", json!({"name": "Pin"}));
@@ -14615,7 +14615,7 @@ mod tests {
             let measured = run(s, "inspect.measure", json!({"names_only": true}));
             measured["bodies"].as_array().unwrap().iter().map(|b| b["name"].as_str().unwrap().to_string()).collect()
         };
-        let sub = dir.join("sub.sc");
+        let sub = dir.join("sub.wcad");
         let save_sub = |tube: f64| {
             let mut source = Session::default();
             run(&mut source, "solid.box", json!({"length": tube, "width": 4, "height": 4, "body_name": "Tube"}));
@@ -14644,7 +14644,7 @@ mod tests {
             let saved = names(&mut s);
             let copies = if structure { ["sub (SUB:1/Pin:2)", "sub (SUB:1/Pin:3)"] } else { ["Body1 (Pin:2)", "Body1 (Pin:3)"] };
             assert_eq!(saved, ["Tube", "sub", copies[0], copies[1]], "structure={structure}");
-            let left_out = dir.join(format!("left-out-{structure}.sc"));
+            let left_out = dir.join(format!("left-out-{structure}.wcad"));
             run(&mut s, "file.save", json!({"path": &left_out, "linked_bodies": false}));
 
             let mut opened = Session::default();
@@ -14670,7 +14670,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-reuse-spelling-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let dir = dir.canonicalize().unwrap();
-        for (made, typed) in [("bracket.sc", "Bracket.sc"), ("caf\u{e9}.sc", "cafe\u{301}.sc"), ("\u{e9}tag\u{e8}re.sc", "\u{c9}TAG\u{c8}RE.sc")] {
+        for (made, typed) in [("bracket.wcad", "Bracket.wcad"), ("caf\u{e9}.wcad", "cafe\u{301}.wcad"), ("\u{e9}tag\u{e8}re.wcad", "\u{c9}TAG\u{c8}RE.wcad")] {
             save_box(&dir.join(made), 5.0);
             if !dir.join(typed).exists() {
                 continue;
@@ -14689,11 +14689,11 @@ mod tests {
     fn link_targets_with_unlike_names_are_not_one_target() {
         let dir = std::env::temp_dir().join(format!("solidcraft-link-targets-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        save_box(&dir.join("a.sc"), 5.0);
-        save_box(&dir.join("b.sc"), 6.0);
-        assert!(super::super::design_link::same_link_target(&dir.join("a.sc"), &dir.join("a.sc")));
-        assert!(!super::super::design_link::same_link_target(&dir.join("a.sc"), &dir.join("b.sc")));
-        assert!(!super::super::design_link::same_link_target(&dir.join("a.sc"), &dir.join("sub").join("a.sc")));
+        save_box(&dir.join("a.wcad"), 5.0);
+        save_box(&dir.join("b.wcad"), 6.0);
+        assert!(super::super::design_link::same_link_target(&dir.join("a.wcad"), &dir.join("a.wcad")));
+        assert!(!super::super::design_link::same_link_target(&dir.join("a.wcad"), &dir.join("b.wcad")));
+        assert!(!super::super::design_link::same_link_target(&dir.join("a.wcad"), &dir.join("sub").join("a.wcad")));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

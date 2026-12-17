@@ -1,4 +1,4 @@
-# SolidCraft mechanism reference for agents
+# Witness CAD mechanism reference for agents
 
 These are the shapes of the commands an assembly needs, so an agent rarely has to call `find_commands`. All of them run through the `call_command` tool or a `batch`. The lines below are `batch` steps (`command`, `params`); for a direct `call_command`, send the same object as `id` and `params`. The worked example below runs in CI (`mechanisms_skill_example_moves_as_documented` in `crates/mcp/src/tests.rs`).
 
@@ -59,7 +59,7 @@ A slider's value grows as b moves along +z of its origin. Give its two origins t
 {"command":"motion.play","params":{"study":"Open","step":5}}
 {"command":"motion.export","params":{"study":"Open","samples":3}}
 {"command":"occurrence.properties","params":{"occurrence":"Wing:1"}}
-{"command":"component.insert_design","params":{"path":"parts/hinge.sc","translate":[0,0,50]}}
+{"command":"component.insert_design","params":{"path":"parts/hinge.wcad","translate":[0,0,50]}}
 {"command":"component.link_mode","params":{"component":"hinge","occurrence":"hinge:2","flexible":true}}
 ```
 
@@ -144,19 +144,19 @@ A base and an arm, each a design of its own, make a hinge design; a machine plac
  {"command":"file.new","params":{"name":"base"}},
  {"command":"solid.box","params":{"length":40,"width":20,"height":5,"body_name":"Base"}},
  {"command":"document.metadata.set","params":{"values":{"part_number":"BS-1"}}},
- {"command":"file.save","params":{"path":"DIR/base.sc"}},
+ {"command":"file.save","params":{"path":"DIR/base.wcad"}},
  {"command":"file.new","params":{"name":"arm"}},
  {"command":"solid.box","params":{"length":30,"width":4,"height":4,"body_name":"Arm"}},
  {"command":"document.metadata.set","params":{"values":{"part_number":"AR-1"}}},
- {"command":"file.save","params":{"path":"DIR/arm.sc"}},
+ {"command":"file.save","params":{"path":"DIR/arm.wcad"}},
  {"command":"file.new","params":{"name":"hinge"}},
- {"command":"component.insert_design","params":{"path":"DIR/base.sc"}},
- {"command":"component.insert_design","params":{"path":"DIR/arm.sc","translate":[0,8,5]}},
+ {"command":"component.insert_design","params":{"path":"DIR/base.wcad"}},
+ {"command":"component.insert_design","params":{"path":"DIR/arm.wcad","translate":[0,8,5]}},
  {"command":"joint.create","params":{"type":"revolute","name":"Hinge","flip":true,"limits":[[-90,90]],"a":{"occurrence":"base","point":[0,10,7],"z":[0,0,1]},"b":{"occurrence":"arm","point":[0,10,7],"z":[0,0,1]}}},
- {"command":"file.save","params":{"path":"DIR/hinge.sc"}},
+ {"command":"file.save","params":{"path":"DIR/hinge.wcad"}},
  {"command":"file.new","params":{"name":"machine"}},
- {"command":"component.insert_design","params":{"path":"DIR/hinge.sc","translate":[0,0,50],"structure":true}},
- {"command":"component.insert_design","params":{"path":"DIR/hinge.sc","reuse":true,"translate":[0,100,50]}}
+ {"command":"component.insert_design","params":{"path":"DIR/hinge.wcad","translate":[0,0,50],"structure":true}},
+ {"command":"component.insert_design","params":{"path":"DIR/hinge.wcad","reuse":true,"translate":[0,100,50]}}
 ]}
 ```
 

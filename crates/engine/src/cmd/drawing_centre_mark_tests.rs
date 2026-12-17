@@ -432,7 +432,7 @@ fn centre_annotations_do_not_read_or_reuse_host_geometry_for_another_design() {
     // The linked design is a real, readable file with different geometry. Reading it as a
     // drawing source is a later upstream feature; never substitute the host's references.
     let folder = crate::tests::Folder::new("centre-another-design");
-    let path = folder.path("foreign.sc");
+    let path = folder.path("foreign.wcad");
     let mut foreign = Session::default();
     run(&mut foreign, "solid.box", json!({"length": 24, "width": 12, "height": 8, "body_name": "Foreign"}));
     run(&mut foreign, "file.save", json!({"path": path}));

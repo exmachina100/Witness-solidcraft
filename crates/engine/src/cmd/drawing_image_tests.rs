@@ -292,7 +292,7 @@ fn a_logo_goes_with_its_block() {
 fn a_logo_travels_in_a_template_file() {
     let bytes = png(16, 16);
     let (dir, file) = on_disk("logo-template", &bytes);
-    let template = dir.join("mine.scdwgt").to_string_lossy().into_owned();
+    let template = dir.join("mine.wcaddwgt").to_string_lossy().into_owned();
     let (mut s, _) = titled();
     s.execute(LOGO, &json!({"cell": "legal_owner", "file": file})).unwrap();
     // A template is one .scdwgt file, its logo a part of it. Asked for as .json, as templates were,

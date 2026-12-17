@@ -389,7 +389,7 @@ fn update_links_keeps_the_holes_a_board_was_opened_with() {
 fn received_project_link(dir: &std::path::Path, board: &std::path::Path) -> Session {
     let mut opener = Session::default();
     run(&mut opener, "doc.open", json!({"path": board.to_string_lossy()}));
-    let mut s = Session { doc: opener.doc.clone(), path: Some(dir.join("design.sc").to_string_lossy().into_owned()), ..Default::default() };
+    let mut s = Session { doc: opener.doc.clone(), path: Some(dir.join("design.wcad").to_string_lossy().into_owned()), ..Default::default() };
     std::fs::write(dir.join("x.kicad_pro"), "{}").unwrap();
     let component = *s.doc.links.keys().next().expect("the board is linked");
     let link = s.doc_mut().links.get_mut(&component).unwrap();

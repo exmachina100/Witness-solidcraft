@@ -1,5 +1,6 @@
 {
   "en": {
+    "help.project_manual": "SolidCraft manual",
     "ui.layout_witness": "Witness",
     "witness.all_tools": "All tools",
     "witness.all_tools_tip": "Open the full toolbar over the view",

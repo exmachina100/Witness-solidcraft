@@ -22,8 +22,8 @@ pub struct DrawingCreateParams {
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "String")]
     pub name: Option<String>,
-    /// A built-in's name (`drawing.template.list`) or a .scdwgt template file (`drawing.template.save`;
-    /// a .scdwg drawing file or a .json template file is read too): the design's kind's built-in when
+    /// A built-in's name (`drawing.template.list`) or a .wcaddwgt template file (`drawing.template.save`;
+    /// a .wcaddwg drawing file or a .json template file is read too): the design's kind's built-in when
     /// not given.
     #[serde(default, deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     #[schemars(with = "String")]
@@ -287,8 +287,8 @@ fn revision_numbering_schema(_: &mut SchemaGenerator) -> Schema {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct TemplateApplyParams {
-    /// A built-in's name, as `drawing.template.list` lists it, or a .scdwgt template file
-    /// (`drawing.template.save`; a .scdwg drawing file or a .json template file is read too). Its sheet in each sheet's place is applied, its last for the
+    /// A built-in's name, as `drawing.template.list` lists it, or a .wcaddwgt template file
+    /// (`drawing.template.save`; a .wcaddwg drawing file or a .json template file is read too). Its sheet in each sheet's place is applied, its last for the
     /// sheets past its own.
     pub template: String,
     /// True to answer what would change without changing anything. Default: false.
@@ -335,19 +335,19 @@ pub struct TemplateApplyResult {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct TemplateSaveParams {
-    /// The file to write: a .scdwgt path, at most 4096 bytes long. A .json or .scdwg path gets the
-    /// .scdwgt file beside it with the same stem.
+    /// The file to write: a .wcaddwgt path, at most 4096 bytes long. A .json or .wcaddwg path gets the
+    /// .wcaddwgt file beside it with the same stem.
     pub path: String,
 }
 
 /// What `drawing.template.save` returns.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct TemplateSaveResult {
-    /// The file written: always a .scdwgt container.
+    /// The file written: always a .wcaddwgt container.
     pub path: String,
     /// How many bytes it holds.
     pub bytes: usize,
-    /// The .json or .scdwg path asked for, when the template went beside it as .scdwgt.
+    /// The .json or .wcaddwg path asked for, when the template went beside it as .wcaddwgt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub renamed_from: Option<String>,
     /// In the warn parameter-check mode: what the call's parameters got wrong.

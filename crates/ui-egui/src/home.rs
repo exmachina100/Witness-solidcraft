@@ -239,7 +239,7 @@ thread_local! {
 fn pictures_dir() -> Option<std::path::PathBuf> {
     // Tests never touch the user's real folder.
     #[cfg(test)]
-    let own = TEST_PICTURES.with(|d| d.borrow().clone()).unwrap_or_else(|| std::env::temp_dir().join("SolidCraft").join("thumbnails"));
+    let own = TEST_PICTURES.with(|d| d.borrow().clone()).unwrap_or_else(|| std::env::temp_dir().join("Witness CAD").join("thumbnails"));
     #[cfg(test)]
     let dir = Some(own);
     #[cfg(not(test))]
@@ -963,7 +963,7 @@ fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
         ("home:settings", tr!(app, "home.settings").into(), format!("{primary},"), None, true, FileAction::Settings),
         ("home:shortcuts", tr!(app, "home.shortcuts").into(), String::new(), None, true, FileAction::Shortcuts),
         ("home:crashes", tr!(app, "home.crashes").into(), String::new(), None, true, FileAction::Crashes),
-        ("home:about", app.tr_label("About SolidCraft").replace("SolidCraft", solidcraft_look::brand::NAME).into(), String::new(), None, true, FileAction::About),
+        ("home:about", app.tr_label("About Witness CAD").into(), String::new(), None, true, FileAction::About),
     ];
     let mut rail = Vec::with_capacity(nav.len() + 2 + crate::links::LINKS.len() + 1);
     for (index, (id, label, shortcut, section, enabled, chosen)) in nav.into_iter().enumerate() {
@@ -980,7 +980,9 @@ fn rail(app: &SolveApp) -> Vec<start_page::RailItem<'_, FileAction>> {
         }));
     }
     // Support and community links, always listed; the status bar's buttons are optional.
-    rail.push(start_page::RailItem::Separator);
+    if !crate::links::LINKS.is_empty() {
+        rail.push(start_page::RailItem::Separator);
+    }
     for link in crate::links::LINKS {
         rail.push(start_page::RailItem::Entry(start_page::RailEntry {
             id: format!("home:{}", link.id).into(),
@@ -1165,13 +1167,13 @@ fn abbreviated_path(path: &str, home: Option<&std::path::Path>) -> String {
 fn recent_kind(app: &SolveApp, path: &str) -> String {
     let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("");
     // The Linked design file types say which they are; each is a design all the same.
-    if ext.eq_ignore_ascii_case(solidcraft_engine::io::PART_EXT) {
+    if solidcraft_engine::io::is_part_ext(ext) {
         return tr!(app, "home.kind_part").to_string();
     }
-    if ext.eq_ignore_ascii_case(solidcraft_engine::io::ASSEMBLY_EXT) {
+    if solidcraft_engine::io::is_assembly_ext(ext) {
         return tr!(app, "home.kind_assembly").to_string();
     }
-    if ext.eq_ignore_ascii_case(solidcraft_engine::io::DRAWING_EXT) {
+    if solidcraft_engine::io::is_drawing_ext(ext) {
         return tr!(app, "home.kind_drawing").to_string();
     }
     if solidcraft_engine::io::is_design_ext(ext) || ext.eq_ignore_ascii_case("json") {
@@ -1431,8 +1433,8 @@ mod tests {
         use std::os::unix::fs::MetadataExt;
 
         let h = crate::scenario::Harness::new();
-        let path = h.dir.join("replaced.sc");
-        let replacement = h.dir.join("replacement.sc");
+        let path = h.dir.join("replaced.wcad");
+        let replacement = h.dir.join("replacement.wcad");
         std::fs::write(&path, b"old").unwrap();
         let original = std::fs::metadata(&path).unwrap();
         let before = cache_path(path.to_str().unwrap()).unwrap();
@@ -1465,9 +1467,9 @@ mod tests {
     fn a_recent_design_says_who_signed_it_without_opening_it() {
         let mut app = crate::test_support::sample_app();
         let index = app.home.recent.len();
-        app.home.recent.push("/disk/Plate.sc".into());
+        app.home.recent.push("/disk/Plate.wcad".into());
         app.home.signed.insert(
-            "/disk/Plate.sc".into(),
+            "/disk/Plate.wcad".into(),
             Some(solidcraft_engine::io::ProvenanceSummary {
                 records: 1,
                 signer: Some("Ada Lovelace".into()),
@@ -1475,7 +1477,7 @@ mod tests {
             }),
         );
         app.preferences.trusted_signing_keys = "0123456789ABCDEF".into();
-        let entry = recent_entry(&app, index, "/disk/Plate.sc");
+        let entry = recent_entry(&app, index, "/disk/Plate.wcad");
         assert!(entry.kind.contains("signed"), "{}", entry.kind);
         assert!(entry.security.as_deref().is_some_and(|security| security.contains("Ada Lovelace")), "{:?}", entry.security);
     }
@@ -1483,7 +1485,7 @@ mod tests {
     #[test]
     fn recent_kind_names_imports_by_extension() {
         let app = crate::test_support::sample_app();
-        assert_eq!(recent_kind(&app, "/tmp/plate.sc"), "Design");
+        assert_eq!(recent_kind(&app, "/tmp/plate.wcad"), "Design");
         assert_eq!(recent_kind(&app, "/tmp/plate.solidcraft"), "Design");
         assert_eq!(recent_kind(&app, "/tmp/plate.step"), "STEP");
         assert_eq!(recent_kind(&app, "/tmp/plate.STL"), "STL");
@@ -1690,7 +1692,7 @@ mod tests {
                 Some(embedded),
             )
             .unwrap();
-            let path = own.join(format!("{name}.sc"));
+            let path = own.join(format!("{name}.wcad"));
             std::fs::write(&path, &bytes).unwrap();
             let key = path.to_string_lossy().into_owned();
             let cache = cache_path(&key).unwrap();
@@ -1720,7 +1722,7 @@ mod tests {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let own = std::env::temp_dir().join(format!("solidcraft-kept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-kept-thumb-{}-{nonce}.sc", std::process::id()));
+        let design = std::env::temp_dir().join(format!("solidcraft-kept-thumb-{}-{nonce}.wcad", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1755,7 +1757,7 @@ mod tests {
         let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
         let own = std::env::temp_dir().join(format!("solidcraft-swept-pictures-{}-{nonce}", std::process::id()));
         TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
-        let design = std::env::temp_dir().join(format!("solidcraft-swept-thumb-{}-{nonce}.sc", std::process::id()));
+        let design = std::env::temp_dir().join(format!("solidcraft-swept-thumb-{}-{nonce}.wcad", std::process::id()));
         std::fs::write(&design, b"design").unwrap();
         let key = design.to_string_lossy().into_owned();
         let png = cache_path(&key).unwrap();
@@ -1786,7 +1788,7 @@ mod tests {
         session.execute("solid.box", &serde_json::json!({"length":10,"width":20,"height":30})).unwrap();
         let keys: Vec<String> = (0..3)
             .map(|i| {
-                let path = std::env::temp_dir().join(format!("solidcraft-each-thumb-{}-{nonce}-{i}.sc", std::process::id()));
+                let path = std::env::temp_dir().join(format!("solidcraft-each-thumb-{}-{nonce}-{i}.wcad", std::process::id()));
                 std::fs::write(&path, b"identity only").unwrap();
                 path.to_string_lossy().into_owned()
             })
@@ -2036,10 +2038,10 @@ mod tests {
     #[test]
     fn saved_preferences_that_list_a_design_twice_show_it_once() {
         let mut app = crate::SolveApp::new(solidcraft_engine::Session::default(), crate::Services::default());
-        let mut listed: Vec<String> = vec!["/d/a.sc".into(), "/d/b.sc".into(), "/d/a.sc".into()];
-        listed.extend((0..20).map(|i| format!("/d/{i}.sc")));
+        let mut listed: Vec<String> = vec!["/d/a.wcad".into(), "/d/b.wcad".into(), "/d/a.wcad".into()];
+        listed.extend((0..20).map(|i| format!("/d/{i}.wcad")));
         app.load_prefs(&serde_json::json!({ "recent": listed }).to_string());
-        assert_eq!(app.home.recent[..3], ["/d/a.sc", "/d/b.sc", "/d/0.sc"]);
+        assert_eq!(app.home.recent[..3], ["/d/a.wcad", "/d/b.wcad", "/d/0.wcad"]);
         assert_eq!(app.home.recent.len(), MAX_RECENT);
     }
 
@@ -2050,30 +2052,30 @@ mod tests {
     #[test]
     fn one_design_spelt_two_ways_is_listed_once() {
         let spellings: Vec<(&str, &str)> = if cfg!(windows) {
-            vec![(r"D:\d\a.sc", "D:/d/a.sc"), (r"D:\d\a.sc", r"d:\d\a.sc"), (r"D:\d\a.sc", r"D:\d\.\a.sc")]
+            vec![(r"D:\d\a.wcad", "D:/d/a.wcad"), (r"D:\d\a.wcad", r"d:\d\a.wcad"), (r"D:\d\a.wcad", r"D:\d\.\a.wcad")]
         } else {
-            vec![("/d/a.sc", "/d/./a.sc"), ("/d/a.sc", "/d//a.sc")]
+            vec![("/d/a.wcad", "/d/./a.wcad"), ("/d/a.wcad", "/d//a.wcad")]
         };
         for (one, other) in spellings {
             let mut h = HomeState::default();
             h.add_recent(one);
-            h.add_recent("/d/b.sc");
+            h.add_recent("/d/b.wcad");
             h.add_recent(other);
-            assert_eq!(h.recent, [other, "/d/b.sc"], "{one} and {other}");
+            assert_eq!(h.recent, [other, "/d/b.wcad"], "{one} and {other}");
             assert_eq!(h.opened_at.len(), 2, "{one} and {other}");
             h.forget(one);
-            assert_eq!(h.recent, ["/d/b.sc"], "{one} and {other}");
-            assert!(h.opened_at.keys().all(|p| p == "/d/b.sc"), "{one} and {other}");
+            assert_eq!(h.recent, ["/d/b.wcad"], "{one} and {other}");
+            assert!(h.opened_at.keys().all(|p| p == "/d/b.wcad"), "{one} and {other}");
 
             let mut app = crate::SolveApp::new(solidcraft_engine::Session::default(), crate::Services::default());
-            app.load_prefs(&serde_json::json!({ "recent": [one, "/d/b.sc", other] }).to_string());
-            assert_eq!(app.home.recent, [one, "/d/b.sc"], "{one} and {other}");
+            app.load_prefs(&serde_json::json!({ "recent": [one, "/d/b.wcad", other] }).to_string());
+            assert_eq!(app.home.recent, [one, "/d/b.wcad"], "{one} and {other}");
         }
         // Different files stay apart, and case beyond the drive letter is never folded.
-        assert!(!same_path_text("/d/a.sc", "/d/b.sc"));
-        assert!(!same_path_text("/d/A.sc", "/d/a.sc"));
+        assert!(!same_path_text("/d/a.wcad", "/d/b.wcad"));
+        assert!(!same_path_text("/d/A.wcad", "/d/a.wcad"));
         #[cfg(not(windows))]
-        assert!(!same_path_text("/d/a\\b.sc", "/d/a/b.sc"), "a backslash is part of a Unix file name");
+        assert!(!same_path_text("/d/a\\b.wcad", "/d/a/b.wcad"), "a backslash is part of a Unix file name");
     }
 
     /// Samples build in the background and make a picture; picking one opens its design.
@@ -2409,7 +2411,7 @@ mod tests {
         h.frames(3);
         h.settle();
         assert!(!h.app.home.open);
-        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.sc").to_str());
+        assert_eq!(h.app.session.path.as_deref(), h.dir.join("Copy.wcad").to_str());
         assert_eq!(std::fs::read(source).unwrap(), bytes);
     }
 
@@ -2438,7 +2440,7 @@ mod tests {
         assert_ne!(stitch, sentence, "the sample is a known engine sentence");
         let mut app = crate::SolveApp::new(Default::default(), Default::default());
         app.preferences.language = "de".into();
-        let path = std::env::temp_dir().join(format!("{sentence}-gone-{}.sc", std::process::id())).to_string_lossy().into_owned();
+        let path = std::env::temp_dir().join(format!("{sentence}-gone-{}.wcad", std::process::id())).to_string_lossy().into_owned();
         super::open_recent(&mut app, &path);
         let status = app.status.clone().map(|s| s.0).unwrap_or_default();
         assert_eq!(status, format!("{} is no longer there", crate::display_user_path(&path)));

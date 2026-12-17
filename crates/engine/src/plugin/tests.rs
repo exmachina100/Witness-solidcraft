@@ -417,7 +417,7 @@ fn manifest_checks_the_host_version_before_unknown_fields_and_capabilities() {
     let refused = parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err();
     assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
     let text = refused.to_string();
-    assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+    assert!(text.contains("Witness CAD") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
 }
 
 #[test]
@@ -579,7 +579,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     let mut bytes = serde_json::to_vec(&panel["layout"]).unwrap();
     bytes.resize(craft_plugin::ui::MAX_LAYOUT_FILE_BYTES, b' ');
     let parse = |m: &Value| {
-        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| {
+        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "Witness CAD", env!("CARGO_PKG_VERSION"), |_| {
             Ok(bytes.clone())
         })
     };
@@ -608,7 +608,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     assert!(parse(&m).is_ok());
     let mut oversized = serde_json::to_vec(&m).unwrap();
     oversized.resize(MAX_MANIFEST_BYTES + 1, b' ');
-    assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
+    assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "Witness CAD", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
 }
 
 fn design_host(session: Session) -> SolidCraftHost {
@@ -975,8 +975,8 @@ fn capability_refusals_are_plain_and_name_solidcraft() {
         m["capabilities"] = capabilities;
         parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err().to_string()
     };
-    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update SolidCraft or the plugin");
-    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of SolidCraft does not have"));
+    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update Witness CAD or the plugin");
+    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of Witness CAD does not have"));
     let mut old = manifest();
     old["runtime"]["api"] = json!("solidcraft:plugin@1.0.0");
     let old = parse_manifest(&serde_json::to_vec(&old).unwrap(), "sample").unwrap_err().to_string();
@@ -1181,7 +1181,7 @@ fn read_only_folder_allows_step_insert_but_refuses_file_writes() {
     host.begin_transaction().unwrap();
     let inserted = host.run_command("file.insert_step", &json!({"path":source_path}));
     assert!(inserted.is_ok(), "read-only insert should work: {inserted:?}");
-    let output = read.join("forbidden.sc");
+    let output = read.join("forbidden.wcad");
     let write = host.run_command("file.save_as", &json!({"path":output}));
     assert!(matches!(&write, Err(HostError::CommandFailed { .. })), "the same grant cannot save files: {write:?}");
     assert!(!output.exists(), "no file was written under a read-only grant");
@@ -1250,7 +1250,7 @@ fn read_only_grant_refuses_step_split_to_files() {
     // With a folder granted for writing the split works as before.
     let split = host.run_command("file.insert_step", &json!({"path":"grant:input/source.step","split_to_files":true,"split_folder":"grant:outbox"}));
     assert!(split.is_ok(), "a write grant still splits: {split:?}");
-    assert!(outbox.join("source.sc").is_file(), "{:?}", std::fs::read_dir(&outbox).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>());
+    assert!(outbox.join("source.wcad").is_file(), "{:?}", std::fs::read_dir(&outbox).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>());
     // A plain insert from the read-only folder still works.
     assert!(host.run_command("file.insert_step", &json!({"path":"grant:input/source.step"})).is_ok());
     host.rollback_transaction().unwrap();
@@ -1326,10 +1326,10 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
         design.execute("solid.box", &json!({"length":10,"width":10,"height":height})).unwrap();
         design.execute("file.save_as", &json!({"path":path})).unwrap();
     };
-    save_box(&lib.join("part.sc"), 10);
-    save_box(&lib.join("other.sc"), 15);
-    save_box(&lib.join("plate.sc"), 5);
-    save_box(&root.join("outside.sc"), 30);
+    save_box(&lib.join("part.wcad"), 10);
+    save_box(&lib.join("other.wcad"), 15);
+    save_box(&lib.join("plate.wcad"), 5);
+    save_box(&root.join("outside.wcad"), 30);
     let mut host = SolidCraftHost {
         session: Session::default(),
         transaction: None,
@@ -1348,30 +1348,30 @@ fn link_commands_read_designs_in_granted_folders_by_the_grants_name() {
     };
     host.session.plugin_state.file_grants = vec![FileGrant { name: "lib".into(), folder: lib.clone(), read: true, write: false }];
     host.begin_transaction().unwrap();
-    host.run_command("component.insert_design", &json!({"path":"grant:lib/part.sc","name":"Part"})).unwrap();
-    save_box(&lib.join("part.sc"), 20);
+    host.run_command("component.insert_design", &json!({"path":"grant:lib/part.wcad","name":"Part"})).unwrap();
+    save_box(&lib.join("part.wcad"), 20);
 
     let links = host.run_command("component.links", &json!({})).unwrap();
     assert_eq!((&links["links"][0]["found"], &links["links"][0]["changed"]), (&json!(true), &json!(true)), "{links}");
     let updated = host.run_command("component.update_links", &json!({})).unwrap();
     assert_eq!(updated["updated"], json!(["Part"]), "{updated}");
-    let relinked = host.run_command("component.relink", &json!({"component":"Part","path":"grant:lib/other.sc"})).unwrap();
-    assert_eq!(relinked["path"], json!(lib.join("other.sc").to_string_lossy()), "{relinked}");
+    let relinked = host.run_command("component.relink", &json!({"component":"Part","path":"grant:lib/other.wcad"})).unwrap();
+    assert_eq!(relinked["path"], json!(lib.join("other.wcad").to_string_lossy()), "{relinked}");
 
-    let outside = host.run_command("component.relink", &json!({"component":"Part","path":root.join("outside.sc")}));
+    let outside = host.run_command("component.relink", &json!({"component":"Part","path":root.join("outside.wcad")}));
     assert!(matches!(&outside, Err(HostError::CommandFailed { .. })), "a design outside the folders is refused: {outside:?}");
     let links = host.run_command("component.links", &json!({})).unwrap();
-    assert_eq!(links["links"][0]["file"], json!(lib.join("other.sc").to_string_lossy()), "the refused relink changed nothing: {links}");
+    assert_eq!(links["links"][0]["file"], json!(lib.join("other.wcad").to_string_lossy()), "the refused relink changed nothing: {links}");
 
     host.run_command("component.activate", &json!({"component":0})).unwrap();
     host.run_command("component.create", &json!({"name":"Plate"})).unwrap();
     host.run_command("solid.box", &json!({"length":10,"width":10,"height":5})).unwrap();
-    let replaced = host.run_command("component.replace_with_link", &json!({"component":"Plate","path":"grant:lib/plate.sc"}));
+    let replaced = host.run_command("component.replace_with_link", &json!({"component":"Plate","path":"grant:lib/plate.wcad"}));
     assert!(replaced.is_ok(), "a copy is replaced by a link to a granted design: {replaced:?}");
 
     host.groups.clear();
     for id in ["component.links", "component.update_links", "component.relink", "component.replace_with_link"] {
-        let refused = host.run_command(id, &json!({"component":"Part","path":"grant:lib/part.sc"}));
+        let refused = host.run_command(id, &json!({"component":"Part","path":"grant:lib/part.wcad"}));
         assert!(matches!(&refused, Err(HostError::PermissionDenied { permission }) if permission.contains("`file` permission")), "{id}: {refused:?}");
     }
     host.rollback_transaction().unwrap();
@@ -1408,7 +1408,7 @@ fn native_file_commands_preserve_caller_scope_and_default_hidden_restrictions() 
             "explicit" => Some(PathScope::new([granted.clone()])),
             _ => None,
         };
-        let hidden = granted.join(".hidden/export.sc");
+        let hidden = granted.join(".hidden/export.wcad");
         if let Some(scope) = &caller {
             assert!(scope.check(&granted.to_string_lossy()).is_ok(), "{mode}: root is admitted");
             assert_eq!(scope.check(&hidden.to_string_lossy()).is_ok(), mode == "explicit", "{mode}: caller policy");
@@ -1434,7 +1434,7 @@ fn native_file_commands_preserve_caller_scope_and_default_hidden_restrictions() 
         host.begin_transaction().unwrap();
         vfs::scoped(caller, || {
             assert_eq!(host.granted_folders().len(), 1, "{mode}: filtering the root cannot protect its descendants");
-            let public = granted.join("public.sc");
+            let public = granted.join("public.wcad");
             host.run_command("file.save_as", &json!({"path":public.to_string_lossy(), "format":"json"})).unwrap();
             assert!(public.is_file(), "{mode}: an empty design can be saved inside the grant");
             let reply = host.run_command("file.save_as", &json!({"path":hidden.to_string_lossy(), "format":"json"}));
@@ -1474,24 +1474,24 @@ fn a_sensitive_command_is_refused_unless_granted_and_a_granted_file_command_sees
     host.begin_transaction().unwrap();
     s_box(&mut host);
     let save = |host: &mut SolidCraftHost, path: &std::path::Path| host.run_command("file.save_as", &json!({"path": path.to_string_lossy()}));
-    let refused = save(&mut host, &granted.join("a.sc")).unwrap_err();
+    let refused = save(&mut host, &granted.join("a.wcad")).unwrap_err();
     assert!(matches!(&refused, HostError::PermissionDenied { permission } if permission.contains("`file` permission")), "{refused}");
     for id in ["doc.open", "plugin.list"] {
         assert!(matches!(host.run_command(id, &json!({})), Err(HostError::PermissionDenied { .. })), "{id}");
     }
     host.groups.insert("file".into());
     host.file_folders = vec![granted.clone()];
-    save(&mut host, &granted.join("a.sc")).unwrap();
-    assert!(granted.join("a.sc").is_file());
-    let outside = save(&mut host, &root.join("outside.sc")).unwrap_err();
+    save(&mut host, &granted.join("a.wcad")).unwrap();
+    assert!(granted.join("a.wcad").is_file());
+    let outside = save(&mut host, &root.join("outside.wcad")).unwrap_err();
     assert!(matches!(outside, HostError::CommandFailed { .. }), "{outside}");
-    assert!(!root.join("outside.sc").exists());
+    assert!(!root.join("outside.wcad").exists());
     std::fs::remove_dir_all(&root).unwrap();
 }
 #[test]
 fn nested_plugin_edits_save_their_current_token_without_retagging_at_acceptance() {
     let folder = crate::tests::Folder::new("nested-plugin-save-token");
-    let path = folder.path("edited.sc");
+    let path = folder.path("edited.wcad");
     let mut host = SolidCraftHost {
         forms: Vec::new(),
         form_source: None,
@@ -1570,7 +1570,7 @@ fn a_command_in_another_spelling_is_never_granted() {
         .into_iter()
         .filter(|spelled| spelled != id)
         {
-            let refused = host.run_command(&spelled, &json!({"path": "x.sc", "length": 1, "width": 1, "height": 1}));
+            let refused = host.run_command(&spelled, &json!({"path": "x.wcad", "length": 1, "width": 1, "height": 1}));
             assert!(
                 matches!(&refused, Err(HostError::PermissionDenied { permission }) if permission.contains("is not granted")),
                 "{spelled:?}: {refused:?}"
@@ -3411,7 +3411,7 @@ mod native {
         m["runtime"]["entries"] = json!([{"name":"make","effect":"read","input_schema":{"type":"object"}}]);
         m["runtime"]["listeners"] = json!([{"entry":"make","on":["design.links_changed"]}]);
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let source = f.0.join("part.sc");
+        let source = f.0.join("part.wcad");
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":source})).unwrap();
@@ -3457,10 +3457,10 @@ mod native {
         let observations = s.plugin_state.link_changes.clone();
         s.execute("edit.redo", &json!({})).unwrap();
         assert!(std::sync::Arc::ptr_eq(&observations, &s.plugin_state.link_changes), "redo does not read a source file");
-        let missing = f.0.join("missing.sc");
+        let missing = f.0.join("missing.wcad");
         assert!(s.execute("component.relink", &json!({"component":component,"path":missing})).is_err());
         assert!(std::sync::Arc::ptr_eq(&observations, &s.plugin_state.link_changes), "failed reads publish nothing");
-        let replacement = f.0.join("replacement.sc");
+        let replacement = f.0.join("replacement.wcad");
         part.execute("file.save", &json!({"path":replacement})).unwrap();
         s.execute("component.relink", &json!({"component":component,"path":replacement})).unwrap();
         let links: Vec<_> = s.plugin_state.link_changes.values().cloned().collect();
@@ -3490,7 +3490,7 @@ mod native {
         let outside = f.0.join("allowed-other");
         std::fs::create_dir_all(&inside).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
-        let sources = [inside.join("part.sc"), outside.join("part.sc")];
+        let sources = [inside.join("part.wcad"), outside.join("part.wcad")];
         let mut m = manifest();
         m["capabilities"] = json!(["commands@0.2", "design@0.1"]);
         m["runtime"]["commands"] = json!([]);
@@ -3533,7 +3533,7 @@ mod native {
         assert!(s.plugin_state.listener_data.is_empty(), "a granted folder outside the session's scope reveals nothing unread");
         #[cfg(unix)]
         {
-            let alias = inside.join("outside.sc");
+            let alias = inside.join("outside.wcad");
             std::os::unix::fs::symlink(&sources[1], &alias).unwrap();
             let mut escaped = hidden[0].clone();
             escaped.path = alias.to_string_lossy().into_owned();
@@ -3597,7 +3597,7 @@ mod native {
     #[test]
     fn prepared_link_checks_preserve_newer_live_observations() {
         let f = Fixture::new("");
-        let source = f.0.join("part.sc");
+        let source = f.0.join("part.wcad");
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":source})).unwrap();
@@ -3646,7 +3646,7 @@ mod native {
     #[test]
     fn unchanged_link_reads_supersede_stale_observations_only_for_successful_selected_links() {
         let f = Fixture::new("");
-        let sources = [f.0.join("good.sc"), f.0.join("failed.sc"), f.0.join("unselected.sc")];
+        let sources = [f.0.join("good.wcad"), f.0.join("failed.wcad"), f.0.join("unselected.wcad")];
         let mut part = Session::default();
         part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         part.execute("file.save", &json!({"path":sources[0]})).unwrap();
@@ -3716,7 +3716,7 @@ mod native {
 
         for commands in [false, true] {
             let f = Fixture::new("");
-            let source = f.0.join("part.sc");
+            let source = f.0.join("part.wcad");
             let mut part = Session::default();
             part.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
             part.execute("file.save", &json!({"path":source})).unwrap();
@@ -3782,7 +3782,7 @@ mod native {
         design_changed(&mut s, Some(token.clone()));
         let failure = s.plugin_state.listener_entry_failures["sample"]["fail"].clone();
         let diagnostic = s.plugin_state.listener_failures["sample"].clone();
-        let links = [LinkChange { component: 1, name: Some("Bracket".into()), path: "part.sc".into(), read: true, digest: "new".into() }];
+        let links = [LinkChange { component: 1, name: Some("Bracket".into()), path: "part.wcad".into(), read: true, digest: "new".into() }];
         design_notifications(&mut s, Some(token.clone()), false, &links);
         assert!(s.plugin_state.listener_data.contains_key("sample.refresh"), "the other listener succeeded");
         assert_eq!(s.plugin_state.listener_entry_failures["sample"]["fail"], failure);
@@ -4006,7 +4006,7 @@ mod native {
             let f = Fixture::new("call $box");
             let outbox = f.0.join("outbox");
             std::fs::create_dir_all(&outbox).unwrap();
-            let (command, args) = ("file.save_as", r#"{"path":"grant:outbox/part.sc"}"#);
+            let (command, args) = ("file.save_as", r#"{"path":"grant:outbox/part.wcad"}"#);
             let call = format!("      i32.const 2048 i32.const {} i32.const 3072 i32.const {} i32.const 0 call $run\n", command.len(), args.len());
             let source = component_template()
                 .replace("      call $box\n      call $box\n", &call)
@@ -4029,7 +4029,7 @@ mod native {
                     input_folder: false,
                 },
             );
-            let saved = outbox.join("part.sc");
+            let saved = outbox.join("part.wcad");
             let result = f.run(&mut s);
             if write {
                 result.unwrap();
@@ -4113,7 +4113,7 @@ mod native {
         m["runtime"]["commands"] = json!(["solid.box", "doc.info"]);
         m["runtime"]["permissions"] = json!({"command_groups":["doc"]});
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let file = f.0.join("Bracket.sc").to_string_lossy().into_owned();
+        let file = f.0.join("Bracket.wcad").to_string_lossy().into_owned();
         let mut s = Session::default();
         s.execute("file.save_as", &json!({"path": file})).unwrap();
         let bytes = std::fs::read(&file).unwrap();
@@ -4165,7 +4165,7 @@ mod native {
         assert!(missing_group.contains("needs \"doc\" in runtime.permissions.command_groups"), "{missing_group}");
         m["runtime"]["permissions"] = json!({"command_groups":["doc"]});
         std::fs::write(f.0.join("sample/plugin.json"), m.to_string()).unwrap();
-        let file = f.0.join("Saved.sc").to_string_lossy().into_owned();
+        let file = f.0.join("Saved.wcad").to_string_lossy().into_owned();
         let mut s = Session::default();
         s.execute("solid.box", &json!({"length":2,"width":3,"height":4})).unwrap();
         s.execute("file.save_as", &json!({"path": file})).unwrap();
@@ -5421,7 +5421,7 @@ mod importers {
             let error = s.execute("doc.open", &json!({"path": put(&root, "work.smp", &work)})).unwrap_err();
             // It ran to the end: what it wrote (a W before the design) is what SolidCraft refuses.
             assert!(error.host_error().is_none_or(|e| !matches!(e, HostError::Exhausted { .. })), "{stopped}: {error}");
-            assert!(error.to_string().contains("a design SolidCraft can't read"), "{stopped}: {error}");
+            assert!(error.to_string().contains("a design Witness CAD can't read"), "{stopped}: {error}");
         }
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -5457,7 +5457,7 @@ mod importers {
         let (mut s, root) = installed("insert-linked", &[("smp", &["smp"], false)]);
         let file = put(&root, "bracket.smp", &design());
         assert!(crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": file})));
-        assert!(!crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": "part.sc"})));
+        assert!(!crate::cmd::runs_plugin_importer(&s, "component.insert_design", &json!({"path": "part.wcad"})));
         let before = s.doc.name.clone();
         let inserted = s.execute("component.insert_design", &json!({"path": file, "name": "Bracket"})).unwrap();
         assert_eq!(inserted["bodies"].as_array().map(Vec::len), Some(1), "{inserted}");
@@ -5480,7 +5480,7 @@ mod importers {
         // A design has configurations and an importer's file has none; options are for importers.
         let refused = s.execute("component.insert_design", &json!({"path": file, "configuration": "A"})).unwrap_err().to_string();
         assert!(refused.contains("configuration"), "{refused}");
-        let refused = s.execute("component.insert_design", &json!({"path": "part.sc", "options": {}})).unwrap_err().to_string();
+        let refused = s.execute("component.insert_design", &json!({"path": "part.wcad", "options": {}})).unwrap_err().to_string();
         assert!(refused.contains("options"), "{refused}");
         // An importer's file has no components of its own to keep: it comes in as one component.
         assert!(s.doc.links[&comp].tree.is_none());
@@ -5806,7 +5806,7 @@ mod importers {
         let (inside, outside) = (root.join("files"), root.join("outside"));
         std::fs::create_dir_all(inside.join("sub")).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
-        s.path = Some(inside.join("main.sc").to_string_lossy().into_owned());
+        s.path = Some(inside.join("main.wcad").to_string_lossy().into_owned());
         let link = inside.join("part.smp");
         std::fs::write(&link, sized_design(10.0)).unwrap();
         let comp = s.execute("component.insert_design", &json!({"path": link})).unwrap()["component"].as_u64().unwrap();
@@ -6712,10 +6712,10 @@ mod exporters {
         }
         // The flat-face mode is SolidCraft's mesh control too: refused, not dropped (#24520).
         let e = s.execute("file.export", &json!({"path": at(&root, "c.smp"), "flat_faces": "compact"})).unwrap_err().to_string();
-        assert!(e.contains("`flat_faces` is for SolidCraft's own formats"), "{e}");
+        assert!(e.contains("`flat_faces` is for Witness CAD's own formats"), "{e}");
         // So is the curved-face mode (#25950): refused, not dropped; absent or null is accepted.
         let e = s.execute("file.export", &json!({"path": at(&root, "c.smp"), "curved_faces": "chord"})).unwrap_err().to_string();
-        assert!(e.contains("`curved_faces` is for SolidCraft's own formats"), "{e}");
+        assert!(e.contains("`curved_faces` is for Witness CAD's own formats"), "{e}");
         assert_eq!(files(&root), ["bracket.smp", "copy.json", "own.json"]);
         // A disabled plugin writes nothing.
         s.disabled_plugins.insert("smp".into());
@@ -6868,11 +6868,11 @@ mod install_zip {
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
         let limit = crate::plugin::install::MAX_ZIP_BYTES;
         // An app's .zip: one stored entry just past the limit, and no plugin.json.
-        let app = root.join("SolidCraft-app.zip");
+        let app = root.join("Witness CAD-app.zip");
         {
             let mut zip = zip::ZipWriter::new(std::fs::File::create(&app).unwrap());
             let stored = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
-            zip.start_file("SolidCraft/solidcraft.bin", stored).unwrap();
+            zip.start_file("Witness CAD/solidcraft.bin", stored).unwrap();
             let chunk = vec![0u8; 1 << 20];
             for _ in 0..=(limit >> 20) {
                 zip.write_all(&chunk).unwrap();
@@ -6884,7 +6884,7 @@ mod install_zip {
         std::fs::File::create(&data).unwrap().set_len(limit as u64 + 1).unwrap();
         for (path, says) in [(&app, "the .zip has no plugin.json"), (&data, "it is not a .zip file")] {
             let path = path.to_string_lossy();
-            let expected = format!("{path} is not a SolidCraft plugin package: {says}");
+            let expected = format!("{path} is not a Witness CAD plugin package: {says}");
             let installed = s.execute("plugin.install", &json!({"path": path})).unwrap_err().to_string();
             assert!(installed.contains(&expected), "{installed}");
             assert!(!installed.contains("too large"), "{installed}");
@@ -7506,7 +7506,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
             let refused = s.execute("plugin.install", &json!({"path":path,"dry_run":dry_run})).unwrap_err();
             assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
             let text = refused.to_string();
-            assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+            assert!(text.contains("Witness CAD") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
             assert!(!root.join("plugins").exists() && s.plugin_state.grants.is_empty());
         }
         std::fs::remove_dir_all(root).unwrap();
@@ -7930,7 +7930,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
         assert_eq!(unpack(&deep).unwrap_err(), InstallError::NotOnePlugin);
         let newer = unpack(&zip(&[("plugin.json", &manifest_bytes("gears", json!(["commands@0.3"]))[..]), ("plugin.wasm", b"x")])).unwrap_err();
         assert!(matches!(&newer, InstallError::Manifest(HostError::UnsupportedCapability { .. })), "{newer}");
-        assert_eq!(newer.to_string(), "needs commands 0.3; update SolidCraft or the plugin");
+        assert_eq!(newer.to_string(), "needs commands 0.3; update Witness CAD or the plugin");
         // Through the command: refused, and the plugins folder is never created.
         let (mut s, root) = session("refused");
         let path = put(&root, "slip.zip", &zip(&[("plugin.json", good), ("plugin.wasm", b"x"), ("../evil", b"x")]));

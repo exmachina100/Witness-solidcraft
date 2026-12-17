@@ -420,7 +420,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                 |ui| {
                     ui_kit::text(
                         ui,
-                        solidcraft_ui_text::tr_label("SolidCraft closed before these designs were saved. Their last autosave can be opened."),
+                        solidcraft_ui_text::tr_label("Witness CAD closed before these designs were saved. Their last autosave can be opened."),
                         ui_kit::Text::Report("intro", false),
                     );
                     for (index, e) in app.recoverable.iter().take(20).enumerate() {
@@ -795,7 +795,7 @@ mod tests {
     fn a_kept_current_copy_follows_every_change_and_records_the_open_files() {
         let (mut app, dir) = app("every-change", Duration::from_secs(3600));
         app.autosave.as_mut().unwrap().keep_current = true;
-        let file = dir.join("bracket.sc");
+        let file = dir.join("bracket.wcad");
         app.session.execute("file.save", &json!({"path": file})).unwrap();
         for boxes in 1..=3 {
             edit(&mut app);
@@ -829,7 +829,7 @@ mod tests {
             tick(&mut off, &egui::Context::default());
             std::thread::sleep(COPY_GAP);
         }
-        let copies = fs::read_dir(&off_dir).unwrap().filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "sc")).count();
+        let copies = fs::read_dir(&off_dir).unwrap().filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "wcad")).count();
         assert_eq!(copies, 0, "autosave off copies nothing between big operations");
         drop((app, off));
         fs::remove_dir_all(dir).unwrap();
@@ -848,7 +848,7 @@ mod tests {
         let mut theirs = Autosaver::new(&dir, Duration::ZERO).unwrap();
         theirs.save(&other).unwrap();
         let foreign = format!("1700000000-{}-0", std::process::id().wrapping_add(1));
-        for ext in ["json", "sc"] {
+        for ext in ["json", "wcad"] {
             fs::rename(dir.join(format!("{}.{ext}", theirs.id)), dir.join(format!("{foreign}.{ext}"))).unwrap();
         }
         let json_path = dir.join(format!("{foreign}.json"));
@@ -1270,7 +1270,7 @@ mod tests {
         edit(&mut app);
         tick_and_wait(&mut app);
         let id = entries(&dir)[0].id.clone();
-        let blocked = dir.join(format!("{id}.sc"));
+        let blocked = dir.join(format!("{id}.wcad"));
         fs::remove_file(&blocked).unwrap();
         fs::create_dir(&blocked).unwrap();
         edit(&mut app);

@@ -33,7 +33,7 @@ fn choose(h: &mut Harness, formats: &[&str]) {
 fn off_by_default_a_save_writes_only_the_design() {
     let mut h = harness();
     assert!(h.app.session.doc.metadata.also_export().is_empty());
-    let design = save_as(&mut h, "Plain.sc");
+    let design = save_as(&mut h, "Plain.wcad");
     assert!(design.is_file());
     for extension in ["stl", "3mf", "step"] {
         assert!(!beside(&design, extension).exists(), "{extension}");
@@ -46,7 +46,7 @@ fn off_by_default_a_save_writes_only_the_design() {
 fn each_format_the_design_ticked_is_written_beside_it() {
     let mut h = harness();
     choose(&mut h, &["stl"]);
-    let design = save_as(&mut h, "Bracket.sc");
+    let design = save_as(&mut h, "Bracket.wcad");
     assert!(design.is_file());
     assert!(beside(&design, "stl").is_file());
     assert!(!beside(&design, "3mf").exists() && !beside(&design, "step").exists());
@@ -75,7 +75,7 @@ fn a_failed_export_says_why_and_the_save_stands() {
     choose(&mut h, &["stl", "step"]);
     // A folder where the STEP file would go.
     std::fs::create_dir(h.dir.join("Plate.step")).unwrap();
-    let design = save_as(&mut h, "Plate.sc");
+    let design = save_as(&mut h, "Plate.wcad");
     assert!(design.is_file());
     assert!(!h.app.session.is_dirty(), "the save is done");
     assert_eq!(h.app.session.path.as_deref(), Some(design.to_string_lossy().as_ref()));
@@ -96,12 +96,12 @@ fn no_exports_for_an_untitled_design_or_a_save_that_names_its_own() {
     super::after_save(&mut h.app, untitled, None);
     assert!(h.app.also_exports.is_empty());
     let mut named = h.app.session.scratch();
-    named.path = Some(h.dir.join("Named.sc").to_string_lossy().into_owned());
+    named.path = Some(h.dir.join("Named.wcad").to_string_lossy().into_owned());
     super::after_save(&mut h.app, named, Some(&json!({"also_export": ["step"]})));
     assert!(h.app.also_exports.is_empty());
     assert!(!h.dir.join("Named.stl").exists());
     // The window's own save leaves them to the worker after it, and keeps a list it was given.
-    let mut params = json!({"path": "x.sc"});
+    let mut params = json!({"path": "x.wcad"});
     super::not_in_the_save(&mut params);
     assert_eq!(params["also_export"], json!([]));
     let mut given = json!({"also_export": ["stl"]});
@@ -115,7 +115,7 @@ fn no_exports_for_an_untitled_design_or_a_save_that_names_its_own() {
 fn a_newer_save_of_the_same_design_waits_for_the_one_writing() {
     let mut h = harness();
     choose(&mut h, &["stl"]);
-    let path = h.dir.join("Queue.sc").to_string_lossy().into_owned();
+    let path = h.dir.join("Queue.wcad").to_string_lossy().into_owned();
     for _ in 0..3 {
         let mut copy = h.app.session.scratch();
         copy.path = Some(path.clone());
@@ -149,7 +149,7 @@ fn design_properties_sets_the_designs_choice() {
     h.step(&json!({"widget": "OK"})).unwrap();
     assert_eq!(h.app.session.doc.metadata.also_export(), ["stl", "step"]);
     assert_eq!(h.app.session.undo.len(), undo + 1, "one undo step");
-    let design = save_as(&mut h, "Chosen.sc");
+    let design = save_as(&mut h, "Chosen.wcad");
     assert!(beside(&design, "stl").is_file() && beside(&design, "step").is_file() && !beside(&design, "3mf").exists());
     crate::design_properties::open(&mut h.app);
     h.frames(2);

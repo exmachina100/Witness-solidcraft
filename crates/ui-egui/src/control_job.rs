@@ -140,7 +140,7 @@ fn only_reads_a_design(id: &str, params: &Value) -> bool {
     let design = std::path::Path::new(path)
         .extension()
         .and_then(|x| x.to_str())
-        .is_some_and(|x| ["sc", "solidcraft", "json"].iter().any(|d| x.eq_ignore_ascii_case(d)));
+        .is_some_and(|x| solidcraft_engine::io::is_design_ext(x) || x.eq_ignore_ascii_case("json"));
     let reads = match id {
         "component.insert_design" => design && given.get("format").is_none_or(Value::is_null),
         "component.relink" => solidcraft_engine::io::is_design_path(path),

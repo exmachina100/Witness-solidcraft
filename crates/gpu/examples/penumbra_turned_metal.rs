@@ -108,7 +108,7 @@ fn main() -> R<()> {
     let h = turned(&info)?;
     render(&h, out, "turned", 1, scene.clone(), &r, p)?;
     let sc = solidcraft_io::write_design_container(&s.doc)?;
-    fs::write(out.join("turned-disc.sc"), &sc)?;
+    fs::write(out.join("turned-disc.wcad"), &sc)?;
     let mut reload = Session::new(solidcraft_io::read_design(&sc)?);
     let (new, bc) = resolve(&mut reload)?;
     assert_eq!(info.center, bc.center);
@@ -138,7 +138,7 @@ fn main() -> R<()> {
     assert_eq!(mc.center, [x, y, 2.]);
     assert_eq!(mc.normal, info.normal);
     render(&turned(&mc)?, out, "translated-with-rig", 5, moved, &r2, p2)?;
-    fs::write(out.join("turned-disc-translated.sc"), solidcraft_io::write_design_container(&s.doc)?)?;
+    fs::write(out.join("turned-disc-translated.wcad"), solidcraft_io::write_design_container(&s.doc)?)?;
     fs::write(
         out.join("proof.json"),
         serde_json::to_vec_pretty(&json!({"axis_normals":[info.normal,mc.normal],

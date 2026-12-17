@@ -20,7 +20,7 @@ const MESH_TOL: f64 = 0.01;
 /// Relative tolerance on the principal second moments of the two triangulations.
 const INERTIA_REL: f64 = 2e-3;
 
-/// What SolidCraft built: totals over every body.
+/// What Witness CAD built: totals over every body.
 pub(crate) struct Got {
     pub(crate) body_count: usize,
     pub(crate) volume: f64,

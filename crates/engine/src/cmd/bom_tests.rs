@@ -567,7 +567,7 @@ fn a_part_a_configuration_switches_off_leaves_the_bill_of_materials() {
 #[test]
 fn a_linked_assembly_counts_only_the_parts_its_configuration_leaves_on() {
     let dir = scratch("linked-suppression");
-    let (unit, parent) = (dir.join("unit.sc"), dir.join("parent.sc"));
+    let (unit, parent) = (dir.join("unit.wcad"), dir.join("parent.wcad"));
     let mut source = assembly();
     run(&mut source, "component.create", json!({"name": "Empty", "activate": false}));
     run(&mut source, "component.metadata.set", json!({"component": "Empty", "part_number": "EM-1"}));
@@ -620,7 +620,7 @@ fn a_linked_assembly_counts_only_the_parts_its_configuration_leaves_on() {
 #[test]
 fn an_old_link_warns_about_missing_suppressions_until_update_links_reads_the_same_source() {
     let dir = scratch("old-linked-suppression");
-    let (unit, parent) = (dir.join("unit.sc"), dir.join("parent.json"));
+    let (unit, parent) = (dir.join("unit.wcad"), dir.join("parent.json"));
     let mut source = assembly();
     let pin = source.doc.find_component("Pin").unwrap();
     let cylinder = source.doc.features.iter().find(|f| f.component == pin).unwrap().id;
@@ -732,7 +732,7 @@ fn a_components_refusals_speak_of_part_properties() {
     let bogus = refusal(&mut s, json!({"component": "Pin", "values": {"bogus": "x"}}));
     assert!(
         bogus.ends_with(
-            "`bogus` is not a part property: SolidCraft's are project, part_number, revision, author, organization, description, \
+            "`bogus` is not a part property: Witness CAD's are project, part_number, revision, author, organization, description, \
              material, finish, license, bom_type, bom_quantity, virtual; another tool's data goes under a reverse-DNS key such as \
              `com.example.tool`"
         ),

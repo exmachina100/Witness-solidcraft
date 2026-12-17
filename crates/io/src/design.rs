@@ -30,8 +30,13 @@ use solidcraft_format::container::{Limits, Reader, Writer, digest};
 
 use crate::{IoError, Result, design_metadata::replace};
 
-const VERSION: &str = "solidcraft-container/1";
-const LEGACY_VERSION: &str = "solvecraft-container/1";
+const VERSION: &str = "witness-cad-container/1";
+/// What containers of SolidCraft say, and of its first releases: read, never written.
+const LEGACY_VERSIONS: [&str; 2] = ["solidcraft-container/1", "solvecraft-container/1"];
+/// The container format this build writes, under any of its names.
+fn known_version(format: &str) -> bool {
+    format == VERSION || LEGACY_VERSIONS.contains(&format)
+}
 const PREVIEW_VERSION: &str = "solidcraft-preview/2";
 const FORM_DRAFT_ENTRY: &str = "recovery/form.json";
 /// Maximum expanded size of the editor source in a recovery package.
@@ -1072,7 +1077,7 @@ pub fn read_design_provenance_chain_file(path: &str) -> Option<ProvenanceChain> 
 
 fn read_preview<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<DesignPreview> {
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
-    if !matches!(container.get("format").and_then(Value::as_str), Some(VERSION | LEGACY_VERSION)) {
+    if !container.get("format").and_then(Value::as_str).is_some_and(known_version) {
         return Err(invalid("unsupported container version"));
     }
     let manifest: Value = serde_json::from_slice(&reader.limited_part("cache/preview.json", 65_536)?).map_err(invalid)?;
@@ -1382,7 +1387,7 @@ fn hash_plain_json_content(bytes: &[u8]) -> Result<String> {
     // Plain designs have no cache entries. Ignore layout of JSON text and object order.
     let doc: Value = serde_json::from_slice(bytes).map_err(invalid)?;
     if !doc.get("format").and_then(Value::as_str).is_some_and(|f| solidcraft_doc::format::version_of(f).is_some()) {
-        return Err(invalid("this JSON is not a SolidCraft design"));
+        return Err(invalid("this JSON is not a Witness CAD design"));
     }
     let mut hash = Sha256::new();
     hash.update(b"json\0");
@@ -1398,7 +1403,7 @@ pub fn design_content_sha256(bytes: &[u8]) -> Result<String> {
     if is_design_container(bytes) {
         let mut reader = PackageReader::new(Cursor::new(bytes))?;
         if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-            return Err(invalid("this file is a SolidCraft drawing, not a design"));
+            return Err(invalid("this file is a Witness CAD drawing, not a design"));
         }
         let document = reader.document(max_design())?;
         hash_container_content(&mut reader, &document)
@@ -1429,7 +1434,7 @@ impl ComponentLinks {
     fn paths(self) -> Result<Vec<String>> {
         // The design reader also accepts untagged format 1 documents.
         if self.format.as_deref().is_some_and(|tag| solidcraft_doc::format::version_of(tag).is_none_or(|n| n == 0)) {
-            return Err(invalid("this file is not a SolidCraft design"));
+            return Err(invalid("this file is not a Witness CAD design"));
         }
         Ok(self.links.into_values().map(|link| link.path).collect())
     }
@@ -1477,7 +1482,7 @@ pub fn inspect_design_links_and_content_sha256(bytes: &[u8]) -> (Result<Vec<Stri
         };
         let content_sha256 = (|| -> Result<String> {
             if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-                return Err(invalid("this file is a SolidCraft drawing, not a design"));
+                return Err(invalid("this file is a Witness CAD drawing, not a design"));
             }
             let doc = document?;
             hash_container_content(&mut reader, &doc)
@@ -2077,7 +2082,7 @@ fn is_generator_metadata(value: &Value) -> bool {
 fn is_known_container(container: &Value) -> bool {
     container.get("content").is_some_and(|c| c == "drawing")
         || container.as_object().is_some_and(|fields| {
-            matches!(fields.get("format").and_then(Value::as_str), Some(VERSION | LEGACY_VERSION))
+            fields.get("format").and_then(Value::as_str).is_some_and(known_version)
                 && fields.keys().all(|key| matches!(key.as_str(), "format" | "generator"))
                 && fields.get("generator").is_none_or(is_generator_metadata)
         })
@@ -2085,7 +2090,8 @@ fn is_known_container(container: &Value) -> bool {
 
 /// A container format of ours, this build's or a later one's: `solidcraft-container/N`.
 pub(crate) fn is_container_version(format: &str) -> bool {
-    format == LEGACY_VERSION || format.strip_prefix("solidcraft-container/").is_some_and(|n| n.parse::<u32>().is_ok())
+    LEGACY_VERSIONS.contains(&format)
+        || ["witness-cad-container/", "solidcraft-container/"].iter().any(|p| format.strip_prefix(p).is_some_and(|n| n.parse::<u32>().is_ok()))
 }
 
 fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Document> {
@@ -2096,7 +2102,7 @@ fn read_document<R: Read + Seek>(reader: &mut PackageReader<R>) -> Result<Docume
 /// (tests read with fewer than [`MAX_RECORD_BODIES`]).
 fn read_document_within<R: Read + Seek>(reader: &mut PackageReader<R>, record_bodies: usize) -> Result<Document> {
     if drawing::container_kind(reader)? == FileKind::Drawing {
-        return Err(IoError::Invalid("this file is a SolidCraft drawing, not a design: open it as a drawing".into()));
+        return Err(IoError::Invalid("this file is a Witness CAD drawing, not a design: open it as a drawing".into()));
     }
     let bytes = reader.document(max_design())?;
     let container: Value = serde_json::from_slice(&reader.limited_part("container.json", 4096)?).map_err(invalid)?;
@@ -3273,7 +3279,7 @@ mod tests {
 
     #[test]
     fn a_missing_design_file_is_a_check_error_not_an_unsigned_design() {
-        let path = std::env::temp_dir().join(format!("solidcraft-check-missing-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-check-missing-{}.wcad", std::process::id()));
         let _ = std::fs::remove_file(&path);
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).is_err());
     }
@@ -3281,7 +3287,7 @@ mod tests {
     #[test]
     fn a_readable_unsigned_design_has_no_report_and_no_error() {
         let doc = Document::new("Unsigned");
-        let path = std::env::temp_dir().join(format!("solidcraft-check-unsigned-{}.sc", std::process::id()));
+        let path = std::env::temp_dir().join(format!("solidcraft-check-unsigned-{}.wcad", std::process::id()));
         std::fs::write(&path, write_design_container(&doc).unwrap()).unwrap();
         assert!(read_design_provenance_file_checked(&path.to_string_lossy()).unwrap().is_none());
         let _ = std::fs::remove_file(&path);
@@ -4623,7 +4629,7 @@ mod tests {
         }
 
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("scan.sc");
+        let path = dir.path().join("scan.wcad");
         std::fs::write(&path, bytes).unwrap();
         let (opened, cached) = read_design_file(path.to_str().unwrap(), None::<fn(DesignPreview)>).unwrap();
         assert!(opened.point_clouds == doc.point_clouds, "the cloud and its properties round trip");
@@ -4924,7 +4930,7 @@ mod tests {
         );
 
         // Tampering with `measures` in cache/import.json causes a clean cache miss.
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.wcad"));
         let raw = std::fs::read(&path).unwrap();
         let mut archive = zip::ZipArchive::new(Cursor::new(&raw)).unwrap();
         let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
@@ -4965,7 +4971,7 @@ mod tests {
         let key = ImportCache::key(text.as_bytes(), "box.step", &json!({}));
         let reply = json!({"content_sha256": digest(text.as_bytes())});
         cache.write(&key, &doc, &saved, &reply).unwrap();
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.wcad"));
         let original_bytes = std::fs::read(&path).unwrap();
         let (back, saved, out) = cache.read(&key).unwrap();
         assert_eq!(out, reply);
@@ -4994,7 +5000,7 @@ mod tests {
         assert!(cache.read(&key).is_none());
         std::fs::write(&path, &original_bytes).unwrap();
         assert!(cache.read(&key).is_some());
-        let unrelated = dir.join("my-design.sc");
+        let unrelated = dir.join("my-design.wcad");
         std::fs::write(&unrelated, b"leave me").unwrap();
 
         cache.budget = original_bytes.len() as u64 * 2 + 64;
@@ -5020,7 +5026,7 @@ mod tests {
         {
             let outside = dir.join("outside");
             std::fs::create_dir(&outside).unwrap();
-            let target = outside.join("valuable.sc");
+            let target = outside.join("valuable.wcad");
             std::fs::write(&target, b"keep this design").unwrap();
             std::os::unix::fs::symlink(&target, &path).unwrap();
             assert!(cache.read(&key).is_none());
@@ -5050,7 +5056,7 @@ mod tests {
         let saved = model.saved(&doc).unwrap();
         let key = ImportCache::key(text.as_bytes(), "box.step", &json!({}));
         let reply = json!({"content_sha256": digest(text.as_bytes())});
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.wcad"));
         let (release, held) = std::sync::mpsc::channel::<()>();
         cache.write_after(key.clone(), doc, saved, reply.clone(), move |_| {
             let _ = held.recv();
@@ -5113,9 +5119,9 @@ mod tests {
         let mut model = solidcraft_doc::Model::new();
         model.evaluate(doc);
         let saved = model.saved(doc).unwrap();
-        let key = ImportCache::design_key(&doc.to_json(), "/designs/sketched-box.sc");
+        let key = ImportCache::design_key(&doc.to_json(), "/designs/sketched-box.wcad");
         cache.write(&key, doc, &saved, &json!({})).unwrap();
-        let path = dir.join(format!("{key}.sc"));
+        let path = dir.join(format!("{key}.wcad"));
         (key, path)
     }
 
@@ -6010,7 +6016,7 @@ mod tests {
 
         // A plain JSON design can't carry them: saving one is refused, naming them.
         let refused = crate::write_design(&opened).unwrap_err().to_string();
-        assert!(refused.contains("plugin files") && refused.contains(".sc"), "{refused}");
+        assert!(refused.contains("plugin files") && refused.contains(".wcad"), "{refused}");
         assert!(!opened.to_json().contains("plugin_data"), "never written as text");
 
         // An older plain JSON design kept them as base64: it opens with the bytes, and a container
@@ -6177,12 +6183,12 @@ mod tests {
         let mut opened = crate::read_design(&bytes).unwrap();
         assert_eq!(opened.plugin_data["tool/state.bin"].as_bytes(), b"legacy");
         assert!(!opened.plugin_data.warnings().is_empty());
-        opened.plugin_data.protect_sources(["/original.sc".into()]);
+        opened.plugin_data.protect_sources(["/original.wcad".into()]);
         for result in [write_design_container(&opened), write_recovery_container(&opened, None)] {
             let copy = crate::read_design(&result.unwrap()).unwrap();
             assert_eq!(copy.plugin_data["tool/state.bin"].as_bytes(), b"legacy");
             assert_eq!(copy.plugin_data.warnings(), opened.plugin_data.warnings());
-            assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/original.sc"]);
+            assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/original.wcad"]);
         }
     }
 
@@ -6191,15 +6197,15 @@ mod tests {
         let mut doc = Document::new("Partial copy");
         doc.plugin_data.read_omissions(json!({
             "files": {"tool/state.bin": "the original authoritative part was unreadable"},
-            "source_paths": ["/original.sc"]
+            "source_paths": ["/original.wcad"]
         }));
         doc.plugin_data.insert("tool/state.bin".into(), b"fallback bytes".to_vec().into());
         let mut bytes = write_design_container(&doc).unwrap();
         let offset = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap().by_name("plugins/tool/state.bin").unwrap().data_start().unwrap() as usize;
         bytes[offset] ^= 0xff;
         let mut copy = crate::read_design(&bytes).unwrap();
-        copy.plugin_data.protect_sources(["/copy.sc".into()]);
-        assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/copy.sc", "/original.sc"]);
+        copy.plugin_data.protect_sources(["/copy.wcad".into()]);
+        assert_eq!(copy.plugin_data.protected_sources().collect::<Vec<_>>(), vec!["/copy.wcad", "/original.wcad"]);
         assert!(copy.plugin_data.save_error().is_some());
     }
 
@@ -6231,7 +6237,7 @@ mod tests {
         assert_eq!(crate::read_design(&package(&entries)).unwrap(), doc);
 
         let refused = crate::write_design(&doc).unwrap_err().to_string();
-        assert!(refused.contains("images") && refused.contains(".sc"), "{refused}");
+        assert!(refused.contains("images") && refused.contains(".wcad"), "{refused}");
         assert!(!doc.to_json().contains(&solidcraft_doc::canvas::base64_encode(b"original image bytes")), "never written as text");
 
         // An older plain JSON design kept the image as base64 in `data`.
@@ -6671,7 +6677,7 @@ mod tests {
         let mut entries = parts(&write_design_container(&doc).unwrap());
         let marker: Value = serde_json::from_slice(&entries["container.json"]).unwrap();
         assert_eq!(marker["format"], VERSION);
-        entries.insert("container.json".into(), serde_json::to_vec(&json!({"format": LEGACY_VERSION})).unwrap());
+        entries.insert("container.json".into(), serde_json::to_vec(&json!({"format": LEGACY_VERSIONS[0]})).unwrap());
         assert_eq!(crate::read_design(&package(&entries)).unwrap(), doc);
     }
 
@@ -7469,7 +7475,7 @@ mod tests {
         }
         let texture = solidcraft_doc::SURF_027_BASE_COLOR.to_vec();
         let provenance = TextureProvenance {
-            author: "Original SolidCraft test".into(),
+            author: "Original Witness CAD test".into(),
             source: "original bundled diagnostic".into(),
             license: "MIT OR Apache-2.0".into(),
         };
@@ -7509,7 +7515,7 @@ mod tests {
         let resource = TextureResource::new(
             source.clone(),
             TextureProvenance {
-                author: "Original SolidCraft test".into(),
+                author: "Original Witness CAD test".into(),
                 source: "original bundled diagnostic".into(),
                 license: "MIT OR Apache-2.0".into(),
             },
@@ -7555,7 +7561,7 @@ mod tests {
         let entry = &metadata["render"]["texture_resources"][id.to_string()];
         assert_eq!(entry["data"], "");
         assert_eq!(entry["texture_blob"], blob);
-        assert_eq!(entry["provenance"]["author"], "Original SolidCraft test");
+        assert_eq!(entry["provenance"]["author"], "Original Witness CAD test");
         assert!(Document::from_json(&metadata.to_string()).is_err());
         let mut missing = original.clone();
         missing.remove(&blob);
@@ -7642,7 +7648,7 @@ mod tests {
                 solidcraft_kernel::box_solid(corner, corner + Vec3::new(10.0, 10.0, 10.0)).unwrap()
             })
             .collect();
-        let step = solidcraft_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "SolidCraft storage benchmark").unwrap();
+        let step = solidcraft_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "Witness CAD storage benchmark").unwrap();
         let mut doc = Document::new("Generated STEP benchmark");
         doc.add_feature(
             FeatureKind::Import {
@@ -7753,8 +7759,8 @@ mod tests {
     fn inspect_design_links_and_content_sha256_matches_separate_calls() {
         // 1. Packaged `.sc` container with component links and authoritative STEP + mesh blobs.
         let mut doc = document();
-        doc.links.insert(1, solidcraft_doc::DesignLink { path: "parts/bracket.sc".into(), ..Default::default() });
-        doc.links.insert(2, solidcraft_doc::DesignLink { path: "parts/bolt.sc".into(), ..Default::default() });
+        doc.links.insert(1, solidcraft_doc::DesignLink { path: "parts/bracket.wcad".into(), ..Default::default() });
+        doc.links.insert(2, solidcraft_doc::DesignLink { path: "parts/bolt.wcad".into(), ..Default::default() });
         let container = write_design_container(&doc).unwrap();
         let (links_single, sha_single) = inspect_design_links_and_content_sha256(&container);
         assert_eq!(links_single.unwrap(), read_design_link_paths_bytes(&container).unwrap());
@@ -7796,7 +7802,7 @@ mod tests {
         }
 
         // 5. Legacy untagged format-1 plain JSON: link paths succeed while content_sha256 rejects missing format.
-        let untagged = br#"{"links":{"1":{"path":"sub.sc"}}}"#;
+        let untagged = br#"{"links":{"1":{"path":"sub.wcad"}}}"#;
         let (links_single, sha_single) = inspect_design_links_and_content_sha256(untagged);
         assert_eq!(links_single.unwrap(), read_design_link_paths_bytes(untagged).unwrap());
         assert!(sha_single.is_err());
@@ -7894,7 +7900,7 @@ mod tests {
             crate::write_design(&edited).unwrap(),
         ];
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("kept.sc");
+        let path = dir.path().join("kept.wcad");
         // (the name, the old name: the document written out, the bytes read to name it)
         let named: Vec<(String, String, usize)> = files
             .iter()

@@ -49,7 +49,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     use solidcraft_engine::{Session, doc::render_resources::HdrId, product_scene};
     let args: Vec<_> = std::env::args_os().collect();
     if args.len() != 5 {
-        return Err("usage: motion MOTION.sc MASTER.json POSES.json NEW_OUT".into());
+        return Err("usage: motion MOTION.wcad MASTER.json POSES.json NEW_OUT".into());
     }
     let path = Path::new(&args[1]);
     let bytes = fs::read(path)?;

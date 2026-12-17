@@ -109,7 +109,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn another_process_keeps_its_arguments_but_not_the_parents_control_port() {
-        let args = command_line(Path::new("solidcraft"), Path::new("a b.sc"), Some("Render"));
+        let args = command_line(Path::new("solidcraft"), Path::new("a b.wcad"), Some("Render"));
         let command = process_command(Path::new("solidcraft"), &args[1..]);
         assert_eq!(command.get_args().collect::<Vec<_>>(), args[1..].iter().map(OsString::as_os_str).collect::<Vec<_>>());
         let changes: Vec<_> = command.get_envs().collect();
@@ -119,15 +119,15 @@ mod tests {
 
     #[test]
     fn command_line_puts_view_before_design() {
-        let line = command_line(Path::new("sc"), Path::new("a b.sc"), Some("Render"));
-        assert_eq!(line, ["sc", "--view", "render", "a b.sc"].map(OsString::from));
+        let line = command_line(Path::new("sc"), Path::new("a b.wcad"), Some("Render"));
+        assert_eq!(line, ["sc", "--view", "render", "a b.wcad"].map(OsString::from));
     }
 
     #[test]
     fn command_line_drops_unknown_view() {
-        let line = command_line(Path::new("sc"), Path::new("a.sc"), Some("--sample"));
-        assert_eq!(line, ["sc", "a.sc"].map(OsString::from));
-        assert_eq!(command_line(Path::new("sc"), Path::new("a.sc"), None).len(), 2);
+        let line = command_line(Path::new("sc"), Path::new("a.wcad"), Some("--sample"));
+        assert_eq!(line, ["sc", "a.wcad"].map(OsString::from));
+        assert_eq!(command_line(Path::new("sc"), Path::new("a.wcad"), None).len(), 2);
     }
 
     #[test]
@@ -154,8 +154,8 @@ mod tests {
     fn unsaved_designs_save_first() {
         assert!(needs_save_first(None, false));
         assert!(needs_save_first(Some(" "), false));
-        assert!(needs_save_first(Some("a.sc"), true));
-        assert!(!needs_save_first(Some("a.sc"), false));
+        assert!(needs_save_first(Some("a.wcad"), true));
+        assert!(!needs_save_first(Some("a.wcad"), false));
     }
 
     #[test]

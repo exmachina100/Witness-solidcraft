@@ -257,8 +257,8 @@ mod tests {
     #[test]
     fn library_case_only_rename_preserves_bytes_and_requested_spelling() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
-        let destination = f.0.join("part.sc");
+        let source = f.design("Part.wcad");
+        let destination = f.0.join("part.wcad");
         let before = std::fs::read(&source).unwrap();
         let mut s = session();
         if destination.exists() {
@@ -272,8 +272,8 @@ mod tests {
         s.execute("file.move", &json!({"path":source,"destination":destination})).unwrap();
         assert_eq!(std::fs::read(&destination).unwrap(), before);
         let names: Vec<_> = std::fs::read_dir(&f.0).unwrap().map(|e| e.unwrap().file_name()).collect();
-        assert!(names.contains(&std::ffi::OsString::from("part.sc")));
-        assert!(!names.contains(&std::ffi::OsString::from("Part.sc")));
+        assert!(names.contains(&std::ffi::OsString::from("part.wcad")));
+        assert!(!names.contains(&std::ffi::OsString::from("Part.wcad")));
         assert_eq!(names.len(), 1, "successful rename leaves no temporary files");
     }
 
@@ -281,8 +281,8 @@ mod tests {
     #[test]
     fn library_existing_hard_link_is_not_replaced_by_move() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
-        let destination = f.0.join("Existing.sc");
+        let source = f.design("Part.wcad");
+        let destination = f.0.join("Existing.wcad");
         std::fs::hard_link(&source, &destination).unwrap();
         let before = std::fs::read(&source).unwrap();
         assert!(session().execute("file.move", &json!({"path":source,"destination":destination})).is_err());
@@ -293,7 +293,7 @@ mod tests {
     #[test]
     fn library_extension_hint_includes_every_accepted_extension() {
         let f = Fixture::new();
-        let source = f.design("Part.sc");
+        let source = f.design("Part.wcad");
         let error = session().execute("file.copy", &json!({"path":source,"destination":f.0.join("Part.txt")})).unwrap_err().to_string();
         for extension in solidcraft_io::DESIGN_EXTS.iter().copied().chain(["json"]) {
             assert!(error.contains(&format!(".{extension}")), "{error}");
@@ -327,8 +327,8 @@ mod tests {
     #[test]
     fn library_copy_keeps_authored_bytes_and_model_cache_with_a_fresh_session_identity() {
         let f = Fixture::new();
-        let source = f.0.join("Source.sc");
-        let destination = f.0.join("Copy.sc");
+        let source = f.0.join("Source.wcad");
+        let destination = f.0.join("Copy.wcad");
         let mut original = session();
         original.execute("solid.box", &json!({"length": 1, "width": 1, "height": 1})).unwrap();
         let source_bytes = original.design_container(solidcraft_io::DesignCompression::Fast, false, true).unwrap();
@@ -350,8 +350,8 @@ mod tests {
     #[test]
     fn library_rebased_copy_keeps_the_saved_model_and_pictures() {
         let f = Fixture::new();
-        let part = f.0.join("Part.sc");
-        let assembly = f.0.join("Assembly.sc");
+        let part = f.0.join("Part.wcad");
+        let assembly = f.0.join("Assembly.wcad");
         let mut s = session();
         s.execute("solid.box", &json!({"length": 10, "width": 12, "height": 14})).unwrap();
         s.execute("file.save_as", &json!({"path": part})).unwrap();
@@ -370,7 +370,7 @@ mod tests {
         }
         let folder = f.0.join("Project");
         std::fs::create_dir(&folder).unwrap();
-        let copy = folder.join("Assembly.sc");
+        let copy = folder.join("Assembly.wcad");
         session().execute("file.copy", &json!({"path": assembly, "destination": copy})).unwrap();
         let read = |path: &std::path::Path| {
             let bytes = std::fs::read(path).unwrap();
@@ -382,7 +382,7 @@ mod tests {
         let (after, saved, doc) = read(&copy);
         assert!(before.0 && before.1 && before.2.is_some(), "{} {}", before.0, before.1);
         assert!(after == before, "model cache {} preview {} thumbnail {}", after.0, after.1, after.2.is_some());
-        assert_eq!(doc.links.values().next().unwrap().path, "../Part.sc");
+        assert_eq!(doc.links.values().next().unwrap().path, "../Part.wcad");
         assert_eq!(Session::opened(doc, saved.as_ref()).model.last_recomputed, 0, "the saved model is adopted");
     }
 
@@ -396,13 +396,13 @@ mod tests {
             |s: &Session| -> Vec<f64> { s.model.state().bodies.iter().map(|b| solidcraft_kernel::measure(&b.body).unwrap().volume).collect() };
         // An assembly of a part `height` tall.
         let built = |name: &str, height: u32| {
-            let part = f.0.join(format!("{name}.sc"));
+            let part = f.0.join(format!("{name}.wcad"));
             let mut s = session();
             s.execute("solid.box", &json!({"length": 10, "width": 12, "height": height})).unwrap();
             s.execute("file.save_as", &json!({"path": part})).unwrap();
             let mut top = session();
             top.execute("component.insert_design", &json!({"path": part})).unwrap();
-            top.execute("file.save_as", &json!({"path": f.0.join(format!("{name}Assembly.sc"))})).unwrap();
+            top.execute("file.save_as", &json!({"path": f.0.join(format!("{name}Assembly.wcad"))})).unwrap();
             top
         };
         let s = built("Part", 14);
@@ -426,11 +426,11 @@ mod tests {
         zip.start_file("provenance/log.cbor", zip::write::SimpleFileOptions::default()).unwrap();
         zip.write_all(b"unverified").unwrap();
         zip.finish().unwrap();
-        let signed = f.0.join("Signed.sc");
+        let signed = f.0.join("Signed.wcad");
         std::fs::write(&signed, out.into_inner()).unwrap();
         let folder = f.0.join("Project");
         std::fs::create_dir(&folder).unwrap();
-        let copy = folder.join("Signed.sc");
+        let copy = folder.join("Signed.wcad");
         session().execute("file.copy", &json!({"path": signed, "destination": copy})).unwrap();
         let bytes = std::fs::read(&copy).unwrap();
         let reader = solidcraft_io::DesignContainerReader::new(std::io::Cursor::new(bytes)).unwrap();
@@ -474,7 +474,7 @@ mod tests {
         let f = Fixture::new();
         let parts = f.0.join("parts");
         std::fs::create_dir(&parts).unwrap();
-        let part = parts.join("Part.sc");
+        let part = parts.join("Part.wcad");
         std::fs::write(&part, solidcraft_io::write_design(&solidcraft_doc::Document::new("Part")).unwrap()).unwrap();
         let assembly = |path: &std::path::Path, link: &str| {
             let mut doc = solidcraft_doc::Document::new("Assembly");
@@ -482,9 +482,9 @@ mod tests {
             std::fs::write(path, solidcraft_io::write_design(&doc).unwrap()).unwrap();
         };
         // One linking design beside the part, one in the folder above, and one that links another file.
-        assembly(&parts.join("Beside.sc"), "Part.sc");
-        assembly(&f.0.join("Above.sc"), "parts/Part.sc");
-        assembly(&parts.join("Other.sc"), "Elsewhere.sc");
+        assembly(&parts.join("Beside.wcad"), "Part.wcad");
+        assembly(&f.0.join("Above.wcad"), "parts/Part.wcad");
+        assembly(&parts.join("Other.wcad"), "Elsewhere.wcad");
         std::fs::write(parts.join("notes.json"), b"not a design").unwrap();
         let mut s = session();
         let warnings = |reply: &Value| -> Vec<String> {
@@ -495,16 +495,16 @@ mod tests {
                 .unwrap_or_default()
         };
         // A copy leaves the file where it was: no link breaks.
-        let copied = s.execute("file.copy", &json!({"path": part, "destination": parts.join("Copy.sc")})).unwrap();
+        let copied = s.execute("file.copy", &json!({"path": part, "destination": parts.join("Copy.wcad")})).unwrap();
         assert!(warnings(&copied).is_empty(), "{copied}");
-        let moved = s.execute("file.move", &json!({"path": part, "destination": f.0.join("Moved.sc")})).unwrap();
+        let moved = s.execute("file.move", &json!({"path": part, "destination": f.0.join("Moved.wcad")})).unwrap();
         let told = warnings(&moved);
         assert_eq!(told.len(), 2, "{told:?}");
-        assert!(told.iter().any(|w| w.contains("Beside.sc") && w.contains("Part.sc") && w.contains("component.relink")), "{told:?}");
-        assert!(told.iter().any(|w| w.contains("Above.sc")), "{told:?}");
-        assert!(!told.iter().any(|w| w.contains("Other.sc") || w.contains("Copy.sc")), "{told:?}");
+        assert!(told.iter().any(|w| w.contains("Beside.wcad") && w.contains("Part.wcad") && w.contains("component.relink")), "{told:?}");
+        assert!(told.iter().any(|w| w.contains("Above.wcad")), "{told:?}");
+        assert!(!told.iter().any(|w| w.contains("Other.wcad") || w.contains("Copy.wcad")), "{told:?}");
         // A file no design links moves without a word.
-        let quiet = s.execute("file.move", &json!({"path": parts.join("Copy.sc"), "destination": parts.join("Renamed.sc")})).unwrap();
+        let quiet = s.execute("file.move", &json!({"path": parts.join("Copy.wcad"), "destination": parts.join("Renamed.wcad")})).unwrap();
         assert!(warnings(&quiet).is_empty(), "{quiet}");
     }
 
@@ -516,7 +516,7 @@ mod tests {
         let part = f.design("Part.solidcraft");
         let mut s = session();
         s.path = Some(f.0.join("Assembly.solidcraft").to_string_lossy().into_owned());
-        for (id, path) in [(1, r"\\server\share\part.sc"), (2, "//server/share/part.sc"), (3, r"\\?\UNC\server\share\p.sc"), (4, r"\\.\pipe\p.sc")] {
+        for (id, path) in [(1, r"\\server\share\part.wcad"), (2, "//server/share/part.wcad"), (3, r"\\?\UNC\server\share\p.wcad"), (4, r"\\.\pipe\p.wcad")] {
             s.doc_mut().links.insert(id, solidcraft_doc::DesignLink { path: path.into(), feature: 1, ..Default::default() });
         }
         let calls = solidcraft_io::vfs::file_calls();
@@ -525,7 +525,7 @@ mod tests {
         assert_eq!(solidcraft_io::vfs::file_calls() - calls, 2, "a refused link path was resolved");
         // A refused file parameter is not resolved either, to compare it with the open design (#27594).
         let calls = solidcraft_io::vfs::file_calls();
-        for path in [r"\\server\share\part.sc", "//server/share/part.sc", r"\\.\pipe\p.sc"] {
+        for path in [r"\\server\share\part.wcad", "//server/share/part.wcad", r"\\.\pipe\p.wcad"] {
             assert!(!uses_file(&s, path), "{path}");
         }
         assert_eq!(solidcraft_io::vfs::file_calls(), calls, "a refused file parameter was resolved");

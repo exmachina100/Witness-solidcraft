@@ -348,7 +348,7 @@ fn mirror_transferred_hole_into_x_rotated_component_survives_history_and_open() 
     run(&mut s, "edit.redo", json!({}));
     assert_transferred_bores(&s, component, &[8.0, 22.0]);
 
-    let path = std::env::temp_dir().join(format!("solidcraft-transferred-bore-{}.sc", std::process::id()));
+    let path = std::env::temp_dir().join(format!("solidcraft-transferred-bore-{}.wcad", std::process::id()));
     run(&mut s, "file.save_as", json!({"path": path, "cache": false}));
     let mut reopened = Session::default();
     let opened = reopened.execute("doc.open", &json!({"path": path}));

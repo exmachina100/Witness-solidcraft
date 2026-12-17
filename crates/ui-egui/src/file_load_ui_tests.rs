@@ -794,7 +794,7 @@ fn a_control_import_passes_up_and_names_on() {
     src.execute("file.export", &json!({"path": path})).unwrap();
     // Another program's file: SolidCraft's own exports are not offered (#5150).
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+    std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'")).unwrap();
 
     // The reply, the part's height and whether the offer is up, for an import by this window.
     let import = |params: serde_json::Value| {
@@ -844,7 +844,7 @@ fn stand_up_memory_applies_after_an_off_thread_open() {
     let mut src = solidcraft_engine_app::session();
     src.execute("solid.box", &json!({"length": 10, "width": 40, "height": 5})).unwrap();
     src.execute("file.export", &json!({"path": path})).unwrap();
-    let text = std::fs::read_to_string(&path).unwrap().replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'");
+    let text = std::fs::read_to_string(&path).unwrap().replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'");
     std::fs::write(&path, text).unwrap();
     let mut w = Win::new();
     w.app.preferences.stand_up_unknown = crate::prefs::StandUpUnknown::Ask;
@@ -1360,7 +1360,7 @@ fn a_newer_design_opens_with_a_notice_and_no_dialog() {
     app.open_path(&path.to_string_lossy());
 
     let (text, _, error) = app.status.clone().unwrap();
-    assert_eq!(text, format!("Saved by a newer SolidCraft (format {newer}, this version reads up to {reads}). If something's missing, update."));
+    assert_eq!(text, format!("Saved by a newer Witness CAD (format {newer}, this version reads up to {reads}). If something's missing, update."));
     assert!(!error);
     assert!(app.dialog.is_none());
     assert!(app.messages.iter().any(|m| m.text.contains("Lattice1") && m.text.contains("Saving keeps it")));
@@ -1406,7 +1406,7 @@ fn newer_drawing_notices_put_the_name_in_the_translated_sentence() {
         assert!(!error && text.starts_with("Die Zeichnung „Plate {format}“") && text.contains(&expected), "{text}");
         assert!(app.messages.iter().any(|message| {
             !message.error
-                && message.text.starts_with("SolidCraft konnte")
+                && message.text.starts_with("Witness CAD konnte")
                 && message.text.contains("future_ink_type")
                 && message.text.contains("in der Zeichnung „Plate {format}“")
         }));
@@ -1427,7 +1427,7 @@ fn a_design_with_a_missing_plugins_data_opens_and_names_the_plugin() {
     let data = design.doc_mut();
     data.plugin_data.insert("manufacture/meta.json".into(), meta.into());
     data.plugin_data.insert("manufacture/data.json".into(), br#"{"setups":[]}"#.into());
-    let path = dir.join("with-data.sc");
+    let path = dir.join("with-data.wcad");
     std::fs::write(&path, solidcraft_engine::io::write_design_container(&design.doc).unwrap()).unwrap();
 
     app.open_path(&path.to_string_lossy());
@@ -1747,7 +1747,7 @@ fn the_stand_up_offer_waits_beside_the_window_for_the_bodies_meshed_on_open() {
     src.execute("solid.box", &json!({"length": 10, "width": 5, "height": 40})).unwrap();
     src.execute("file.export", &json!({"path": path})).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+    std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'")).unwrap();
     let opened = |w: &mut Win| {
         let result = w.app.session.execute("file.insert_step", &json!({"path": path})).unwrap();
         crate::open_meshing::start(&mut w.app, None);
@@ -1786,7 +1786,7 @@ fn a_waiting_stand_up_offer_follows_the_preferences_when_it_is_made() {
     src.execute("solid.box", &json!({"length": 10, "width": 5, "height": 40})).unwrap();
     src.execute("file.export", &json!({"path": path})).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+    std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'")).unwrap();
     let opened = |w: &mut Win| {
         let result = w.app.session.execute("file.insert_step", &json!({"path": path})).unwrap();
         crate::open_meshing::start(&mut w.app, None);
@@ -1824,7 +1824,7 @@ fn settle_waits_for_the_stand_up_estimate_after_the_bodies_are_meshed() {
     src.execute("solid.box", &json!({"length": 10, "width": 5, "height": 40})).unwrap();
     src.execute("file.export", &json!({"path": path})).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+    std::fs::write(&path, text.replace("'Witness CAD','Witness CAD'", "'Witness CAD','Example CAD'")).unwrap();
     let mut h = crate::scenario::Harness::new();
     // This test is about the estimate, not the import-options window it would ask first.
     h.app.preferences.ask_import_options = false;
@@ -2325,7 +2325,7 @@ fn insert_design_configuration_picker_uses_the_chosen_row_or_the_saved_state() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
         h.app.preferences.language = "en".into();
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.wcad");
         let (source, long) = insert_design_configuration_source(&path);
         let short = source.doc.configs.active_row().unwrap().id;
         let saved = std::fs::read(&path).unwrap();
@@ -2333,7 +2333,7 @@ fn insert_design_configuration_picker_uses_the_chosen_row_or_the_saved_state() {
         let undo = h.app.session.undo.len();
 
         // The real Browse entry point, not a test-only setter or engine command.
-        h.step(&json!({"choose_file": "family.sc"})).unwrap();
+        h.step(&json!({"choose_file": "family.wcad"})).unwrap();
         h.app.start("component.insert_design");
         h.frames(2);
         h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2375,11 +2375,11 @@ fn insert_design_configuration_picker_can_be_used_in_clean_view() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
     h.app.preferences.language = "en".into();
-    let (_, long) = insert_design_configuration_source(&h.dir.join("family.sc"));
+    let (_, long) = insert_design_configuration_source(&h.dir.join("family.wcad"));
     h.app.run("tab.window.clean", json!({"window": 0, "on": true})).unwrap();
     assert!(crate::view_windows::is_clean(&h.app));
 
-    h.step(&json!({"choose_file": "family.sc"})).unwrap();
+    h.step(&json!({"choose_file": "family.wcad"})).unwrap();
     h.app.start("component.insert_design");
     h.frames(2);
     h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2395,7 +2395,7 @@ fn insert_design_configuration_picker_can_be_used_in_clean_view() {
 
     let before = h.app.session.doc.clone();
     let undo = h.app.session.undo.len();
-    h.step(&json!({"choose_file": "family.sc"})).unwrap();
+    h.step(&json!({"choose_file": "family.wcad"})).unwrap();
     h.app.start("component.insert_design");
     h.frames(2);
     h.step(&json!({"click": {"handle": "dialog:ok"}})).unwrap();
@@ -2442,7 +2442,7 @@ fn insert_design_configuration_cancel_and_escape_leave_the_design_and_source_unc
 fn insert_design_configuration_picker_keeps_the_saved_rows_of_an_unsaved_open_source() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.wcad");
     let (mut source, _) = insert_design_configuration_source(&path);
     source.execute("config.row", &json!({"name": "Unsaved", "values": {"L": "40 mm"}})).unwrap();
     crate::documents::open_tab(&mut h.app, source).unwrap();
@@ -2465,7 +2465,7 @@ fn insert_design_configuration_picker_keeps_the_saved_rows_of_an_unsaved_open_so
 fn insert_design_configuration_list_errors_do_not_fall_back_to_inserting() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("bad.sc");
+    let path = h.dir.join("bad.wcad");
     std::fs::write(&path, "not a design").unwrap();
     let before = h.app.session.doc.clone();
     h.app.insert_design_async(&path.to_string_lossy(), None, &[]);
@@ -2479,7 +2479,7 @@ fn insert_design_configuration_list_errors_do_not_fall_back_to_inserting() {
 fn insert_design_configuration_picker_refuses_a_row_replaced_after_it_was_offered() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.wcad");
     let (mut source, _) = insert_design_configuration_source(&path);
     source.execute("config.row", &json!({"name": "Victim", "values": {"L": "35 mm"}})).unwrap();
     let row = source.doc.configs.rows.iter().find(|row| row.name == "Victim").unwrap().id;
@@ -2517,7 +2517,7 @@ fn insert_design_configuration_picker_preserves_user_row_names_in_a_translated_w
         h.app.home.open = false;
         h.app.preferences.language = "ja".into();
         h.call("ui.resize", json!({"width": 800, "height": 600}));
-        let path = h.dir.join("family.sc");
+        let path = h.dir.join("family.wcad");
         let (mut source, long) = insert_design_configuration_source(&path);
         source.execute("config.row", &json!({"name": long, "rename": name})).unwrap();
         source.execute("file.save", &json!({"path": path})).unwrap();
@@ -2537,7 +2537,7 @@ fn insert_design_configuration_picker_preserves_user_row_names_in_a_translated_w
 fn insert_design_configuration_programmatic_insertion_never_opens_the_picker() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("family.sc");
+    let path = h.dir.join("family.wcad");
     let (_, long) = insert_design_configuration_source(&path);
     let reply = h.call("engine.execute", json!({"command": "component.insert_design", "params": {"path": path, "configuration": long}}));
     assert_eq!(reply["ok"], true, "{reply}");
@@ -2549,7 +2549,7 @@ fn insert_design_configuration_programmatic_insertion_never_opens_the_picker() {
 fn insert_design_configuration_picker_skips_a_design_without_saved_rows() {
     let mut h = crate::scenario::Harness::new();
     h.app.home.open = false;
-    let path = h.dir.join("ordinary.sc");
+    let path = h.dir.join("ordinary.wcad");
     let mut source = Session::default();
     source.execute("solid.box", &json!({"length": 10, "width": 10, "height": 10})).unwrap();
     source.execute("file.save", &json!({"path": path})).unwrap();
@@ -2573,7 +2573,7 @@ fn importer_folder_prompt_is_reserved_for_interactive_opens() {
 #[test]
 fn opening_a_saved_link_cycle_in_the_background_warns_and_keeps_the_model() {
     let dir = scratch("open-link-cycle");
-    let (a, b, c) = (dir.join("a.sc"), dir.join("b.sc"), dir.join("c.sc"));
+    let (a, b, c) = (dir.join("a.wcad"), dir.join("b.wcad"), dir.join("c.wcad"));
     let mut part = solidcraft_engine_app::session();
     part.execute("solid.box", &json!({"length": 2, "width": 3, "height": 4})).unwrap();
     part.execute("file.save", &json!({"path": b})).unwrap();
@@ -2598,7 +2598,7 @@ fn opening_a_saved_link_cycle_in_the_background_warns_and_keeps_the_model() {
     assert!(desktop.app.dialog.is_none());
     let (text, _, is_error) = desktop.app.status.as_ref().expect("opening the design warns about the cycle");
     let diagnostic = text.to_ascii_lowercase();
-    assert!(!is_error && diagnostic.contains("cycl") && diagnostic.contains("a.sc") && diagnostic.contains("b.sc"), "{text}");
+    assert!(!is_error && diagnostic.contains("cycl") && diagnostic.contains("a.wcad") && diagnostic.contains("b.wcad"), "{text}");
     // Reject the import-warning wrapper for every count: render it with a marker in place of
     // the count, then check its longest count-free wording is absent from this status.
     let marker = "\u{1}";
@@ -2650,7 +2650,7 @@ fn meshes_dropped_at_once_join_the_empty_design_instead_of_opening_tabs() {
     let bodies: Vec<String> = h.app.session.world_state().unwrap().bodies.iter().map(|b| b.name.clone()).collect();
     assert_eq!(bodies.len(), 2, "both meshes are bodies of the one design: {bodies:?}");
 
-    let design = h.dir.join("plate.sc");
+    let design = h.dir.join("plate.wcad");
     let mut saved = solidcraft_engine_app::session();
     saved.execute("solid.box", &json!({"length": 40, "width": 30, "height": 2})).unwrap();
     saved.execute("file.save_as", &json!({"path": design})).unwrap();
@@ -2868,7 +2868,7 @@ fn read_only_inspection_requests_bypass_hold_while_file_load_waits() {
     let (sketch_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "sketch.inspect", "params": {}}));
     let (joint_inspect, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "joint.inspect", "params": {}}));
     let (mutate_box, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "solid.box", "params": {}}));
-    let (open_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "doc.open", "params": {"path": "a.sc"}}));
+    let (open_req, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "doc.open", "params": {"path": "a.wcad"}}));
     let (plugin_cmd, _) = crate::control::ControlRequest::new("engine.execute", json!({"command": "acme.gear", "params": {}}));
 
     assert!(crate::control_job::is_read_only_request(&inspect_exec));
@@ -3360,15 +3360,15 @@ fn each_file_kind_opens_at_its_own_starting_point() {
         let mut s = solidcraft_engine_app::session();
         s.execute("solid.box", &json!({"length": 20, "width": 10, "height": 5})).unwrap();
         s.execute("file.save_as", &json!({"path": path})).unwrap();
-        if name.ends_with(".scprt") {
+        if name.ends_with(".wcadprt") {
             s.execute("drawing.create", &json!({})).unwrap();
-            s.execute("drawing.save_file", &json!({"path": dir.join("plate.scdwg").to_string_lossy()})).unwrap();
+            s.execute("drawing.save_file", &json!({"path": dir.join("plate.wcaddwg").to_string_lossy()})).unwrap();
             s.execute("file.save", &json!({})).unwrap();
         }
         path
     };
-    let (plain, part, assembly) = (save("plain.sc"), save("plate.scprt"), save("frame.SCASM"));
-    let drawing = dir.join("plate.scdwg").to_string_lossy().into_owned();
+    let (plain, part, assembly) = (save("plain.wcad"), save("plate.wcadprt"), save("frame.SCASM"));
+    let drawing = dir.join("plate.wcaddwg").to_string_lossy().into_owned();
     let open = |path: &str| {
         let mut w = Win::new();
         w.app.home.open = false;
@@ -3383,8 +3383,8 @@ fn each_file_kind_opens_at_its_own_starting_point() {
     };
 
     let w = open(&plain);
-    assert!(!w.app.session.assembling() && !crate::drawing_workspace::active(&w.app), "a .sc starts as before");
-    assert_eq!(w.app.ui.tab, "INSPECT", "a .sc keeps the tab it found");
+    assert!(!w.app.session.assembling() && !crate::drawing_workspace::active(&w.app), "a .wcad starts as before");
+    assert_eq!(w.app.ui.tab, "INSPECT", "a .wcad keeps the tab it found");
 
     let w = open(&part);
     assert!(!w.app.session.assembling() && !crate::drawing_workspace::active(&w.app));

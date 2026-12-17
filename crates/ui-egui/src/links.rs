@@ -40,7 +40,11 @@ pub struct Link {
     pub pref: &'static str,
 }
 
-pub const LINKS: &[Link] = &[
+/// The links this build shows. The ones below are the SolidCraft project's own pages, so Witness CAD
+/// shows none until it has its own; the tests keep the places that show them working.
+pub const LINKS: &[Link] = if cfg!(test) { PROJECT_LINKS } else { &[] };
+
+const PROJECT_LINKS: &[Link] = &[
     Link {
         id: "kofi",
         url: KOFI_URL,

@@ -74,6 +74,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
             let reopen = crate::policy::row(ui, locked, |ui| {
                 ui_kit::checkbox(
                     ui,
+                    // The message's id; the text shown has the program's own name (`own_names.rs`).
                     tr!(app, "Reopen the designs that were open when SolidCraft was last closed"),
                     &mut app.preferences.reopen_designs,
                 )
@@ -215,6 +216,8 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                 setting::dialog_first_letter_buttons(app, ui).backing_on_hover_text(tr!(app, "prefs.dialog_first_letter_buttons_help"));
             crate::scenario::publish_target("prefs:dialog_first_letter_buttons", first_letter.rect);
         });
+        // Without community pages of its own, the program has no switches for their buttons.
+        if !crate::links::LINKS.is_empty() {
         ui_kit::settings_section(ui, "community", tr!(app, "prefs.community"), |ui| {
             let locked = app.policy.locks("show_donate_button");
             let donate = crate::policy::row(ui, locked, |ui| setting::show_donate_button(app, ui))
@@ -225,6 +228,7 @@ pub(super) fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
                 .backing_on_hover_text(tr!(app, "prefs.show_discord_button_help"));
             crate::scenario::publish_target("prefs:show_discord_button", discord.rect);
         });
+        }
         // The Mac App Store updates the store build itself: no Updates section there.
         if !crate::update::STORE_BUILD {
             ui_kit::settings_section(ui, "updates", tr!(app, "prefs.updates"), |ui| {

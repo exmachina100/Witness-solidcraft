@@ -67,9 +67,9 @@ fn strict_keeps_todays_errors() {
         ("component.insert_design", json!({"path": "plate.solidcraft", "translate": [1, 2]})),
         ("component.insert_design", json!({"path": "plate.solidcraft", "translate": null})),
         ("component.insert_design", json!({"path": "plate.solidcraft", "translate": [1e9, 0, 0]})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration_identity": 1})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration": null, "configuration_identity": null})),
-        ("component.insert_design", json!({"path": "plate.sc", "configuration": 1, "configuration_identity": true})),
+        ("component.insert_design", json!({"path": "plate.wcad", "configuration_identity": 1})),
+        ("component.insert_design", json!({"path": "plate.wcad", "configuration": null, "configuration_identity": null})),
+        ("component.insert_design", json!({"path": "plate.wcad", "configuration": 1, "configuration_identity": true})),
         ("component.update_links", json!({"component": 0, "components": [0]})),
         ("component.update_links", json!({"component": true})),
         ("component.update_links", json!({"component": null})),
@@ -187,8 +187,8 @@ fn the_schemas_take_what_the_handlers_read() {
 #[test]
 fn configuration_selectors_accept_names_ids_and_null() {
     for (command, schema, base) in [
-        ("component.insert_design", input_schema_for::<InsertDesignParams>(), json!({"path": "bolt.sc"})),
-        ("component.relink", input_schema_for::<RelinkParams>(), json!({"component": 1, "path": "bolt.sc"})),
+        ("component.insert_design", input_schema_for::<InsertDesignParams>(), json!({"path": "bolt.wcad"})),
+        ("component.relink", input_schema_for::<RelinkParams>(), json!({"component": 1, "path": "bolt.wcad"})),
     ] {
         for (selection, accepted) in [
             (json!("M6x20"), true),
@@ -212,8 +212,8 @@ fn configuration_selectors_accept_names_ids_and_null() {
             }
         }
     }
-    let name: InsertDesignParams = serde_json::from_value(json!({"path": "bolt.sc", "configuration": "17"})).unwrap();
-    let id: RelinkParams = serde_json::from_value(json!({"component": 1, "path": "bolt.sc", "configuration": 17})).unwrap();
+    let name: InsertDesignParams = serde_json::from_value(json!({"path": "bolt.wcad", "configuration": "17"})).unwrap();
+    let id: RelinkParams = serde_json::from_value(json!({"component": 1, "path": "bolt.wcad", "configuration": 17})).unwrap();
     assert_eq!(name.configuration, Some(super::RowRef::Name("17".into())));
     assert_eq!(id.configuration, Some(super::RowRef::Id(17)));
 }
@@ -223,7 +223,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
     let schema = input_schema_for::<InsertDesignParams>();
     let schema = schema.as_value();
     for (identity, expected) in [(None, None), (Some(Value::Null), Some(None)), (Some(json!(u64::MAX)), Some(Some(u64::MAX)))] {
-        let mut params = json!({"path": "bolt.sc", "configuration": 17});
+        let mut params = json!({"path": "bolt.wcad", "configuration": 17});
         if let Some(identity) = identity {
             params["configuration_identity"] = identity;
         }
@@ -233,7 +233,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
         assert_eq!(parsed.configuration_identity, expected);
     }
     for identity in [json!(-1), json!(1.5), json!(true), json!("17"), json!([]), json!({})] {
-        let params = json!({"path": "bolt.sc", "configuration": 17, "configuration_identity": identity});
+        let params = json!({"path": "bolt.wcad", "configuration": 17, "configuration_identity": identity});
         assert!(!conforms(schema, schema, &params), "{params}");
         let issues = crate::schema::issues("component.insert_design", &params);
         assert_eq!(issues.len(), 1, "{params}");
@@ -241,7 +241,7 @@ fn insert_configuration_identity_distinguishes_absent_legacy_and_fixed_identitie
     }
     for configuration in [None, Some(Value::Null)] {
         for identity in [Value::Null, json!(17)] {
-            let mut params = json!({"path": "bolt.sc", "configuration_identity": identity});
+            let mut params = json!({"path": "bolt.wcad", "configuration_identity": identity});
             if let Some(configuration) = &configuration {
                 params["configuration"] = configuration.clone();
             }

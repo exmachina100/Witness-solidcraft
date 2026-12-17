@@ -1162,7 +1162,7 @@ fn where_used_and_propagate_run_beside_the_window() {
     let dir = std::env::temp_dir().join(format!("solidcraft-where-used-ui-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let (child, sub, master) = (dir.join("child.sc"), dir.join("sub.sc"), dir.join("master.sc"));
+    let (child, sub, master) = (dir.join("child.wcad"), dir.join("sub.wcad"), dir.join("master.wcad"));
     let save = |path: &std::path::Path, id: &str, params: serde_json::Value| {
         let mut s = solidcraft_engine::Session::default();
         s.execute(id, &params).unwrap();

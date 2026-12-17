@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct OpenFileParams {
-    /// The drawing file: a `.scdwg` path, at most 4096 bytes long.
+    /// The drawing file: a `.wcaddwg` path, at most 4096 bytes long.
     pub path: String,
 }
 
@@ -36,7 +36,7 @@ pub struct OpenFileResult {
 #[serde(deny_unknown_fields)]
 #[schemars(deny_unknown_fields)]
 pub struct SaveFileParams {
-    /// The drawing file to write: a `.scdwg` path, at most 4096 bytes long.
+    /// The drawing file to write: a `.wcaddwg` path, at most 4096 bytes long.
     pub path: String,
     /// The drawing, by id or name (`drawing.list`). Default: the drawing open.
     #[serde(default)]

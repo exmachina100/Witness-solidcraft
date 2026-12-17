@@ -68,7 +68,7 @@ fn the_inserted_part_stays_parametric_and_stays_within_its_limits() {
 fn parameters_are_kept_by_the_link_and_saved_with_the_design() {
     let dir = nut_package(None);
     let out = tempfile::tempdir().unwrap();
-    let file = out.path().join("assembly.sc");
+    let file = out.path().join("assembly.wcad");
     let mut s = crate::session();
     run(&mut s, "generator.insert", json!({"generator": path(&dir), "parameters": {"size": "M6", "length": 80}}));
     let want = 10.0 * 5.0 * 80.0 + 4.0 * 8.0;
@@ -293,11 +293,11 @@ fn write_rail_package(folder: &std::path::Path, id: &str, name: &str, pattern: &
     let mut part = crate::session();
     run(&mut part, "parameters.add", json!({"name": "length", "expression": "100 mm"}));
     run(&mut part, "solid.box", json!({"length": "length", "width": 12, "height": 8, "body_name": "Rail"}));
-    run(&mut part, "file.save", json!({"path": folder.join("rail.sc")}));
+    run(&mut part, "file.save", json!({"path": folder.join("rail.wcad")}));
     std::fs::write(
         folder.join("generator.toml"),
         format!(
-            "format = \"solidcraft-generator/2\"\nid = \"{id}\"\nname = \"{name}\"\nmodel = \"rail.sc\"\n\
+            "format = \"solidcraft-generator/2\"\nid = \"{id}\"\nname = \"{name}\"\nmodel = \"rail.wcad\"\n\
              [parameters]\nsize = {{ type = \"choice\", values = [\"12\", \"15\"] }}\n\
              length = {{ type = \"int\", min = 40, max = 500, step = 10, unit = \"mm\" }}\n\
              [[template]]\npattern = \"{pattern}\"\n"

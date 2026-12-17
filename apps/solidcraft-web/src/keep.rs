@@ -260,11 +260,11 @@ mod tests {
     /// the file asked for, counts; a refusal, a Cancel or another design open leaves it offered.
     #[test]
     fn a_staged_restore_counts_only_when_its_file_is_in() {
-        let copy = "/opfs/.kept/a.sc";
+        let copy = "/opfs/.kept/a.wcad";
         assert!(opened(&json!({"ok": true}), Some(copy), copy));
         assert!(!opened(&json!({"ok": false, "error": "cancelled"}), Some(copy), copy));
         assert!(!opened(&json!({"ok": false, "error": "not a design"}), None, copy));
-        assert!(!opened(&json!({"ok": true}), Some("/opfs/other.sc"), copy));
+        assert!(!opened(&json!({"ok": true}), Some("/opfs/other.wcad"), copy));
         assert!(!opened(&json!({}), Some(copy), copy));
         let after = AfterOpen::KeptCopy { opened: copy.into(), id: "a".into(), path: None, name: "Bracket".into(), drop: true };
         assert_eq!(after.opened(), copy);
@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn an_earlier_revision_saved_later_does_not_supersede_a_kept_copy() {
-        let mut copy = entry("p1-1", 2000.0, Some("/opfs/Bracket.sc"));
+        let mut copy = entry("p1-1", 2000.0, Some("/opfs/Bracket.wcad"));
         assert_eq!(fate(&copy, &[], Some(3000.0)), Fate::Drop);
         copy.preserve_from_save = true;
         let restored = Entry::parse(&copy.id, copy.to_json().as_bytes()).unwrap();
@@ -295,9 +295,9 @@ mod tests {
 
     #[test]
     fn a_design_counts_as_opened_only_at_its_own_path() {
-        assert!(is_open(Some("a.sc"), "a.sc"));
-        assert!(!is_open(Some("b.sc"), "a.sc"));
-        assert!(!is_open(None, "a.sc"));
+        assert!(is_open(Some("a.wcad"), "a.wcad"));
+        assert!(!is_open(Some("b.wcad"), "a.wcad"));
+        assert!(!is_open(None, "a.wcad"));
     }
 
     #[test]
@@ -309,7 +309,7 @@ mod tests {
         assert_eq!(page_of(&id), Some(page.as_str()));
         assert_eq!(parse_name(&design_file(&id)), Some((id.as_str(), Part::Design)));
         assert_eq!(parse_name(&meta_file(&id)), Some((id.as_str(), Part::Meta)));
-        for other in ["part.sc", "recovery.sc", "recovery.json", "keep-.sc", "keep-x.sc", "keep-a/b-1.sc", "keep-a-1.step", "keep-a-1sc"] {
+        for other in ["part.wcad", "recovery.wcad", "recovery.json", "keep-.wcad", "keep-x.wcad", "keep-a/b-1.wcad", "keep-a-1.step", "keep-a-1sc"] {
             assert_eq!(parse_name(other), None, "{other}");
         }
         // Hostile clocks still give a usable id.
@@ -320,7 +320,7 @@ mod tests {
 
     #[test]
     fn metadata_round_trips_and_hostile_metadata_is_no_copy() {
-        let e = entry("a1-3", 1234.0, Some("/opfs/Bracket.sc"));
+        let e = entry("a1-3", 1234.0, Some("/opfs/Bracket.wcad"));
         assert_eq!(Entry::parse("a1-3", e.to_json().as_bytes()), Some(e.clone()));
         let never_saved = entry("a1-4", 99.0, None);
         assert_eq!(Entry::parse("a1-4", never_saved.to_json().as_bytes()), Some(never_saved));
@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn a_copy_newer_than_the_last_save_is_offered_an_older_one_dropped_an_open_pages_left() {
-        let e = entry("p1-1", 2000.0, Some("/opfs/Bracket.sc"));
+        let e = entry("p1-1", 2000.0, Some("/opfs/Bracket.wcad"));
         // Changed after the file was last written: offered.
         assert_eq!(fate(&e, &[], Some(1000.0)), Fate::Offer);
         // Saved since (in this tab or another): nothing to offer.
@@ -399,11 +399,11 @@ mod tests {
 
     #[test]
     fn restore_open_saved_and_discard_each_do_one_thing_and_always_remove_the_copy() {
-        let saved = entry("p-1", 5.0, Some("/opfs/Bracket.sc"));
+        let saved = entry("p-1", 5.0, Some("/opfs/Bracket.wcad"));
         assert_eq!(plan(Answer::Restore, &saved, true), Some(Plan { open_copy: true, open_saved: None, drop_copy: true }));
         assert_eq!(
             plan(Answer::OpenSaved, &saved, true),
-            Some(Plan { open_copy: false, open_saved: Some("/opfs/Bracket.sc".into()), drop_copy: true })
+            Some(Plan { open_copy: false, open_saved: Some("/opfs/Bracket.wcad".into()), drop_copy: true })
         );
         assert_eq!(plan(Answer::Discard, &saved, true), Some(Plan { open_copy: false, open_saved: None, drop_copy: true }));
         assert_eq!(answers(&saved, true), [Answer::Restore, Answer::OpenSaved, Answer::Discard]);

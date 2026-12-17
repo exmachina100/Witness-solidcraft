@@ -508,7 +508,7 @@ fn split_to_files_writes_a_subassembly_that_shares_all_its_parts() {
     let r = run(&mut s, "file.insert_step", json!({"path": path.to_string_lossy(), "split_to_files": true, "split_folder": out.to_string_lossy()}));
     assert_eq!(r["split_files"].as_array().map(Vec::len), Some(5), "{r}");
     let mut sub = Session::default();
-    run(&mut sub, "doc.open", json!({"path": out.join("S1.sc").to_string_lossy()}));
+    run(&mut sub, "doc.open", json!({"path": out.join("S1.wcad").to_string_lossy()}));
     assert_eq!(sub.world_state().unwrap().bodies.len(), 1, "S1 links P");
     assert_eq!(s.world_state().unwrap().bodies.len(), 3, "P twice and Q");
     let _ = std::fs::remove_dir_all(&dir);
@@ -630,7 +630,7 @@ fn a_flattened_step_assembly_is_one_component_of_bodies_where_the_file_places_th
     assert!(s.model.state().bodies.is_empty() && s.doc.components.is_empty(), "undo takes it away");
     run(&mut s, "edit.redo", json!({}));
     assert_eq!(again(&s), before, "redone");
-    let design = dir.join("flat.sc").to_string_lossy().to_string();
+    let design = dir.join("flat.wcad").to_string_lossy().to_string();
     run(&mut s, "file.save_as", json!({"path": design}));
     let mut opened = Session::default();
     run(&mut opened, "doc.open", json!({"path": design}));
@@ -1020,7 +1020,7 @@ fn a_mesh_moved_to_the_origin_sits_on_the_active_components_origin() {
     let r = run(&mut s, "doc.open", json!({"path": stl, "origin": true}));
     assert_eq!(r["moved_to_origin"], json!([-105.0, -60.0, -7.0]), "{r}");
     assert_eq!(only_box(&s), [-5_000, -10_000, 0, 5_000, 10_000, 30_000]);
-    let e = s.execute("doc.open", &json!({"path": dir.join("x.sc").to_string_lossy(), "origin": true})).unwrap_err().to_string();
+    let e = s.execute("doc.open", &json!({"path": dir.join("x.wcad").to_string_lossy(), "origin": true})).unwrap_err().to_string();
     assert!(e.contains("`origin` applies to"), "{e}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1369,7 +1369,7 @@ fn step_source_link_is_recorded_saved_relative_updated_and_broken() {
     assert!(std::path::Path::new(&s.doc.links[&comp].path).is_absolute());
     assert_eq!(run(&mut s, "component.links", json!({}))["links"][0]["changed"], false);
     assert_eq!(run(&mut s, "component.links", json!({}))["links"][0]["importer"], json!({"format": "step"}));
-    let saved = dir.join("assembly.sc");
+    let saved = dir.join("assembly.wcad");
     run(&mut s, "file.save", json!({"path": saved}));
     let (doc, _) = solidcraft_io::read_design_file(&saved.to_string_lossy(), None::<fn(solidcraft_io::DesignPreview)>).unwrap();
     assert_eq!(doc.links[&comp].path, "bracket.step");
@@ -1505,7 +1505,7 @@ fn step_source_link_update_rebuilds_downstream_features() {
     let component = *s.doc.links.keys().next().unwrap();
     run(&mut s, "component.break_link", json!({"component": component}));
     assert!(s.model.result(cut).unwrap().error.is_none());
-    let saved = dir.join("attached.sc");
+    let saved = dir.join("attached.wcad");
     run(&mut s, "file.save", json!({"path": saved}));
     let mut opened = Session::default();
     run(&mut opened, "doc.open", json!({"path": saved}));
@@ -1769,14 +1769,14 @@ fn a_link_names_its_importer_and_older_designs_load_without_one() {
     let mut s = Session::default();
     run(&mut s, "solid.box", json!({"length": 10, "width": 10, "height": 10}));
     s.doc_mut().links.insert(1, DesignLink { path: "board.kic".into(), feature: 1, importer: Some(importer.clone()), ..Default::default() });
-    s.doc_mut().links.insert(2, DesignLink { path: "part.sc".into(), feature: 2, ..Default::default() });
+    s.doc_mut().links.insert(2, DesignLink { path: "part.wcad".into(), feature: 2, ..Default::default() });
     let text = solidcraft_io::write_design(&s.doc).unwrap();
     let read = solidcraft_io::read_design(&text).unwrap();
     assert_eq!(read.links[&1].importer, Some(importer));
     assert!(read.links[&1].path == "board.kic" && !read.links[&1].is_design());
     assert!(read.links[&2].importer.is_none() && read.links[&2].is_design());
     // A link saved before the field has no importer, is a design link, and saves without one.
-    let old: DesignLink = serde_json::from_value(json!({"path": "part.sc", "feature": 3})).unwrap();
+    let old: DesignLink = serde_json::from_value(json!({"path": "part.wcad", "feature": 3})).unwrap();
     assert!(old.importer.is_none() && old.is_design());
     assert!(serde_json::to_value(&old).unwrap().get("importer").is_none());
     // A build that does not know the field ignores it: the design opens with its linked bodies.
@@ -1811,7 +1811,7 @@ fn split_to_files_writes_leaves_once_and_nested_assemblies() {
     assert_eq!(names.iter().filter(|n| *n == "Pin").count(), 1, "Pin once: {names:?}");
     // The design holds a link to the top assembly, not a live STEP Import of the whole tree.
     assert!(s.doc.links.values().any(|l| l.path.contains("rig")), "{:?}", s.doc.links);
-    let arm = out.join("Arm.sc");
+    let arm = out.join("Arm.wcad");
     let mut arm_s = Session::default();
     run(&mut arm_s, "doc.open", json!({"path": arm.to_string_lossy()}));
     assert_eq!(arm_s.doc.links.len(), 2, "Arm links Beam and Pin: {:?}", arm_s.doc.links);
@@ -1823,7 +1823,7 @@ fn split_to_files_writes_leaves_once_and_nested_assemblies() {
     }
     assert!(
         !arm_s.doc.components.iter().any(|c| c.parent == 0 && !arm_s.doc.links.contains_key(&c.id)),
-        "Arm.sc has no extra envelope component: {:?}",
+        "Arm.wcad has no extra envelope component: {:?}",
         arm_s.doc.components.iter().map(|c| (c.id, c.parent, c.name.as_str())).collect::<Vec<_>>()
     );
 
@@ -1851,7 +1851,7 @@ fn split_to_files_structure_false_flattens_a_linked_subassembly() {
         "file.insert_step",
         json!({"path": path, "split_to_files": true, "split_folder": out.to_string_lossy(), "overwrite": true, "structure": false}),
     );
-    let arm = out.join("Arm.sc");
+    let arm = out.join("Arm.wcad");
     let mut arm_s = Session::default();
     run(&mut arm_s, "doc.open", json!({"path": arm.to_string_lossy()}));
     for id in arm_s.doc.links.keys() {
@@ -1943,7 +1943,7 @@ fn split_to_files_writes_metadata_from_step() {
     let mut s = Session::default();
     let r = run(&mut s, "file.insert_step", json!({"path": path, "split_to_files": true, "split_folder": out.to_string_lossy(), "overwrite": true}));
     assert!(r["split_files"].is_array(), "{r}");
-    let file = out.join("bracket.sc");
+    let file = out.join("bracket.wcad");
     let mut part = Session::default();
     run(&mut part, "doc.open", json!({"path": file.to_string_lossy()}));
     assert_eq!(part.doc.metadata.text("part_number"), Some("BR-1042"));
@@ -1976,7 +1976,7 @@ fn split_to_files_metadata_placeholders_are_ignored() {
     let r = run(&mut s, "file.insert_step", json!({"path": path, "split_to_files": true, "split_folder": out.to_string_lossy(), "overwrite": true}));
     assert!(r["split_files"].is_array(), "{r}");
     let mut part = Session::default();
-    run(&mut part, "doc.open", json!({"path": out.join("bracket.sc").to_string_lossy()}));
+    run(&mut part, "doc.open", json!({"path": out.join("bracket.wcad").to_string_lossy()}));
     for key in ["part_number", "revision", "material", "finish"] {
         assert_eq!(part.doc.metadata.text(key), None, "{key}: {:?}", part.doc.metadata);
     }
@@ -2020,7 +2020,7 @@ fn split_to_files_metadata_limits_and_bad_properties_warn() {
     assert!(text.contains("too_long"), "{text}");
     assert!(text.contains("not usable"), "{text}");
     assert!(text.contains("no text value"), "{text}");
-    assert!(out.join("bracket.sc").exists(), "the file is written anyway");
+    assert!(out.join("bracket.wcad").exists(), "the file is written anyway");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2123,7 +2123,7 @@ fn split_to_files_keeps_bodies_owned_by_an_assembly_with_children() {
     assert_eq!(names.iter().filter(|n| *n == "Pin").count(), 1, "Pin once: {names:?}");
 
     let mut arm = Session::default();
-    run(&mut arm, "doc.open", json!({"path": out.join("Arm.sc").to_string_lossy()}));
+    run(&mut arm, "doc.open", json!({"path": out.join("Arm.wcad").to_string_lossy()}));
     assert_eq!(arm.doc.links.len(), 1, "Arm links Pin: {:?}", arm.doc.links);
     assert!(arm.doc.links.values().any(|l| l.path.contains("Pin")), "{:?}", arm.doc.links);
     assert!(!arm.model.state().bodies.is_empty(), "Arm keeps its own Bracket body: {:?}", body_names(&arm));
@@ -2150,7 +2150,7 @@ fn split_to_files_rolls_back_created_files_on_mid_write_failure() {
     let path = rig_file(&dir);
     let out = dir.join("parts");
     std::fs::create_dir_all(&out).unwrap();
-    let other = out.join("Other.sc");
+    let other = out.join("Other.wcad");
     std::fs::write(&other, b"keep-me").unwrap();
     let before = std::fs::read(&other).unwrap();
 
@@ -2169,7 +2169,7 @@ fn split_to_files_rolls_back_created_files_on_mid_write_failure() {
         .unwrap()
         .filter_map(|e| e.ok())
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n != "Other.sc")
+        .filter(|n| n != "Other.wcad")
         .collect();
     assert!(leftover.is_empty(), "created files must be removed, leftover {leftover:?}; {err}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -2182,13 +2182,13 @@ fn split_to_files_refuses_when_one_planned_file_already_exists() {
     let path = rig_file(&dir);
     let out = dir.join("parts");
     std::fs::create_dir_all(&out).unwrap();
-    std::fs::write(out.join("Arm.sc"), b"stale").unwrap();
+    std::fs::write(out.join("Arm.wcad"), b"stale").unwrap();
     let mut s = Session::default();
     let err =
         s.execute("file.insert_step", &json!({"path": path, "split_to_files": true, "split_folder": out.to_string_lossy()})).unwrap_err().to_string();
     assert!(err.contains("already exists") || err.contains("overwrite"), "{err}");
     let names: Vec<_> = std::fs::read_dir(&out).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, vec!["Arm.sc".to_string()], "only the pre-existing file: {names:?}");
+    assert_eq!(names, vec!["Arm.wcad".to_string()], "only the pre-existing file: {names:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2307,7 +2307,7 @@ fn split_to_files_keeps_names_that_differ_by_accent_case_or_form_distinct() {
 /// is not replaced: with `overwrite` the new part takes `_1`; without it the split is refused.
 #[test]
 fn split_to_files_does_not_replace_a_file_that_differs_by_accent_case_or_form() {
-    for (stale, step_name) in [("\u{c9}TAG\u{c8}RE.sc", "\u{e9}tag\u{e8}re.step"), ("cafe\u{301}.sc", "caf\u{e9}.step")] {
+    for (stale, step_name) in [("\u{c9}TAG\u{c8}RE.wcad", "\u{e9}tag\u{e8}re.step"), ("cafe\u{301}.wcad", "caf\u{e9}.step")] {
         let dir = temp_dir("split-accent-disk");
         let pin = box_solid(Vec3::ZERO, Vec3::new(2.0, 2.0, 8.0)).unwrap();
         let products = vec![ExportProduct {
@@ -2329,7 +2329,7 @@ fn split_to_files_does_not_replace_a_file_that_differs_by_accent_case_or_form() 
         let r = run(&mut s, "file.insert_step", with);
         let written = std::path::Path::new(r["split_files"][0].as_str().unwrap());
         let stem = step_name.trim_end_matches(".step");
-        assert_eq!(written.file_name().and_then(|n| n.to_str()), Some(format!("{stem}_1.sc").as_str()), "{stale}: {r}");
+        assert_eq!(written.file_name().and_then(|n| n.to_str()), Some(format!("{stem}_1.wcad").as_str()), "{stale}: {r}");
         assert_eq!(std::fs::read(out.join(stale)).unwrap(), b"do-not-touch", "{stale} must stay");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -2347,7 +2347,7 @@ fn split_to_files_case_clash_on_disk_takes_suffix_with_overwrite() {
     std::fs::write(&path, text).unwrap();
     let out = dir.join("parts");
     std::fs::create_dir_all(&out).unwrap();
-    let stale = out.join("PIN.sc");
+    let stale = out.join("PIN.wcad");
     std::fs::write(&stale, b"do-not-touch").unwrap();
     let before = std::fs::read(&stale).unwrap();
     let mut s = Session::default();
@@ -2361,7 +2361,7 @@ fn split_to_files_case_clash_on_disk_takes_suffix_with_overwrite() {
     assert_eq!(files.len(), 1, "{r}");
     let written = std::path::Path::new(files[0].as_str().unwrap());
     // Single-part stem comes from the STEP file name (`pin.step` → `pin`), not the product label.
-    assert_eq!(written.file_name().and_then(|s| s.to_str()), Some("pin_1.sc"), "{r}");
+    assert_eq!(written.file_name().and_then(|s| s.to_str()), Some("pin_1.wcad"), "{r}");
     assert!(written.is_file(), "{r}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -2378,17 +2378,17 @@ fn split_to_files_refuses_case_clash_on_disk_without_overwrite() {
     std::fs::write(&path, text).unwrap();
     let out = dir.join("parts");
     std::fs::create_dir_all(&out).unwrap();
-    std::fs::write(out.join("PIN.sc"), b"stale").unwrap();
+    std::fs::write(out.join("PIN.wcad"), b"stale").unwrap();
     let mut s = Session::default();
     let err = s
         .execute("file.insert_step", &json!({"path": path.to_string_lossy(), "split_to_files": true, "split_folder": out.to_string_lossy()}))
         .unwrap_err()
         .to_string();
     assert!(err.contains("letter case") || err.contains("collides") || err.contains("already exists"), "{err}");
-    assert_eq!(std::fs::read(out.join("PIN.sc")).unwrap(), b"stale");
+    assert_eq!(std::fs::read(out.join("PIN.wcad")).unwrap(), b"stale");
     // By listed name: on a case-insensitive disk (Windows, macOS) `Pin.sc` also opens `PIN.sc`.
     let names: Vec<_> = std::fs::read_dir(&out).unwrap().map(|entry| entry.unwrap().file_name()).collect();
-    assert_eq!(names, [std::ffi::OsString::from("PIN.sc")]);
+    assert_eq!(names, [std::ffi::OsString::from("PIN.wcad")]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2494,8 +2494,8 @@ fn split_to_files_refuses_a_dangling_symlink_target() {
     let outside = dir.join("outside");
     std::fs::create_dir_all(&out).unwrap();
     std::fs::create_dir_all(&outside).unwrap();
-    let link = out.join("Gear.sc");
-    symlink(outside.join("leak.sc"), &link).unwrap();
+    let link = out.join("Gear.wcad");
+    symlink(outside.join("leak.wcad"), &link).unwrap();
     assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
 
     let gear = box_solid(Vec3::ZERO, Vec3::new(5.0, 5.0, 5.0)).unwrap();
@@ -2524,13 +2524,13 @@ fn split_to_files_refuses_a_dangling_symlink_target() {
             err.contains("symlink") || err.contains("not a regular file") || err.contains("link") || err.contains("directory or device"),
             "overwrite={overwrite}: {err}"
         );
-        assert!(!outside.join("leak.sc").exists(), "overwrite={overwrite}: wrote through the link");
+        assert!(!outside.join("leak.wcad").exists(), "overwrite={overwrite}: wrote through the link");
         assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "overwrite={overwrite}: link replaced");
         let extras: Vec<_> = std::fs::read_dir(&out)
             .unwrap()
             .filter_map(|e| e.ok())
             .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n != "Gear.sc")
+            .filter(|n| n != "Gear.wcad")
             .collect();
         assert!(extras.is_empty(), "overwrite={overwrite}: unexpected files {extras:?}");
         assert!(std::fs::read_dir(&outside).unwrap().next().is_none(), "overwrite={overwrite}: outside not empty");
@@ -2677,7 +2677,7 @@ fn old_design_cut_at_ten_thousand_step_bodies_keeps_cut_warning_on_open_and_resa
         }
         skip.retain(|&idx| idx < 10_000);
     }
-    let old_path = dir.path().join("cut-at-10000.sc");
+    let old_path = dir.path().join("cut-at-10000.wcad");
     std::fs::write(&old_path, solidcraft_io::write_design(&old_doc).unwrap()).unwrap();
 
     // Opening the 0.64.0 design re-reads the STEP text (12,000 bodies) while placements stay at
@@ -2689,7 +2689,7 @@ fn old_design_cut_at_ten_thousand_step_bodies_keeps_cut_warning_on_open_and_resa
     assert!(warn.contains("cut at 10000 bodies") && warn.contains("insert it again"), "{warn}");
 
     // Re-saving and reopening must keep the warning intact as well.
-    let resaved_path = dir.path().join("resaved.sc");
+    let resaved_path = dir.path().join("resaved.wcad");
     run(&mut reopened, "file.save_as", json!({"path": resaved_path.to_string_lossy()}));
     let mut reopened_again = Session::default();
     run(&mut reopened_again, "doc.open", json!({"path": resaved_path.to_string_lossy()}));

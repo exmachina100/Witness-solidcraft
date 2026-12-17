@@ -9,7 +9,7 @@ use serde_json::json;
 fn reviewed_box() -> Harness {
     let mut h = Harness::new();
     h.app.run("solid.box", json!({"length": 40, "width": 30, "height": 10})).unwrap();
-    h.app.session.path = Some(h.dir.join("plate.sc").to_string_lossy().into_owned());
+    h.app.session.path = Some(h.dir.join("plate.wcad").to_string_lossy().into_owned());
     h.app.run("view.home", json!({})).unwrap();
     h.frames(30);
     h.app.run("view.review", json!({"visible": true})).unwrap();

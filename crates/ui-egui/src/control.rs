@@ -5459,7 +5459,7 @@ pub(crate) mod tests {
         for _ in 1..crate::documents::MAX_OPEN {
             crate::documents::new_tab(&mut h.app);
         }
-        h.app.session.path = Some("occupied.sc".into());
+        h.app.session.path = Some("occupied.wcad".into());
         let r = h.call("ui.recover", json!({"action": "recover", "id": id}));
         assert_eq!(r["ok"], false, "{r}");
         assert!(r["error"].as_str().is_some_and(|e| e.contains("too many open designs")), "{r}");
@@ -6590,8 +6590,8 @@ pub(crate) mod tests {
         for id in ["component.finish_edit", "COMPONENT.FINISH_EDIT"] {
             let mut h = crate::scenario::Harness::new();
             h.frames(4);
-            let part_path = h.dir.join("part.sc");
-            let assembly_path = h.dir.join("assembly.sc");
+            let part_path = h.dir.join("part.wcad");
+            let assembly_path = h.dir.join("assembly.wcad");
             let mut part = solidcraft_engine_app::session();
             part.execute("solid.box", &json!({"length":80,"width":50,"height":12,"body_name":"Subject"})).unwrap();
             part.execute("file.save", &json!({"path":part_path})).unwrap();
@@ -6815,8 +6815,8 @@ pub(crate) mod tests {
         let (dir_a, dir_b) = (base.join("dirA"), base.join("dirB"));
         std::fs::create_dir_all(&dir_a).unwrap();
         std::fs::create_dir_all(&dir_b).unwrap();
-        let file_a = dir_a.join("a.sc").to_string_lossy().to_string();
-        let file_b = dir_b.join("b.sc").to_string_lossy().to_string();
+        let file_a = dir_a.join("a.wcad").to_string_lossy().to_string();
+        let file_b = dir_b.join("b.wcad").to_string_lossy().to_string();
 
         let call_as = |app: &mut SolveApp, allow: &std::path::Path, method: &str, mut params: Value| {
             params["allow_paths"] = json!([allow.to_string_lossy()]);
@@ -6864,7 +6864,7 @@ pub(crate) mod tests {
             let err_text = reply["error"].as_str().unwrap_or("");
             assert_eq!(reply["ok"], false, "{method} should be refused: {reply}");
             assert!(err_text.contains("outside the folders this caller may use"), "{method}: {reply}");
-            assert!(!err_text.contains("dirB") && !err_text.contains("b.sc"), "error must not leak hidden path: {reply}");
+            assert!(!err_text.contains("dirB") && !err_text.contains("b.wcad"), "error must not leak hidden path: {reply}");
         }
         assert!(!dir_b.join("leak.step").exists());
 
@@ -7431,7 +7431,7 @@ pub(crate) mod tests {
         h.app.session.selection = vec![face_sel.clone()];
         let combined = h.call("document.selection", json!({}));
         let combined_text = combined["result"]["selection"].as_str().expect("viewport selection");
-        assert!(combined_text.starts_with("[Selected in SolidCraft right now:"), "{combined_text}");
+        assert!(combined_text.starts_with("[Selected in Witness CAD right now:"), "{combined_text}");
         assert!(!combined_text.contains("Picked context in Assistant composer:"), "{combined_text}");
         assert!(combined["result"].get("picked_context").is_some(), "{combined}");
 
@@ -7441,7 +7441,7 @@ pub(crate) mod tests {
             panic!("expected synchronous outcome");
         };
         let turn_text2 = turn_reply2["result"]["selection"].as_str().expect("viewport selection");
-        assert!(turn_text2.starts_with("[Selected in SolidCraft right now:"), "{turn_text2}");
+        assert!(turn_text2.starts_with("[Selected in Witness CAD right now:"), "{turn_text2}");
         assert!(!turn_text2.contains("Picked context in Assistant composer:"), "{turn_text2}");
         assert!(turn_reply2["result"].get("picked_context").is_none(), "{turn_reply2}");
         h.app.session.selection.clear();

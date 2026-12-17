@@ -69,7 +69,7 @@ const FAMILY: Family<'static, AppError> = Family {
     app: "App",
     noun: "design",
     prefix: "app/",
-    legacy_prefix: Some("old/"),
+    legacy_prefixes: &["old/"],
     untagged: Some(1),
     aliases: &ALIASES,
     formats: Formats { hand: &HAND, folded: &FOLDED, pending: &PENDING },

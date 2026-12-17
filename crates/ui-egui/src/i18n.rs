@@ -493,7 +493,7 @@ fn save_limit_guidance(locale: Locale, after: &str) -> String {
     if after.is_empty() {
         return String::new();
     }
-    const DESKTOP: &str = " Raise the limit in Preferences > General > Largest file to open, or start SolidCraft with --max-file-size (for example --max-file-size 2GB).";
+    const DESKTOP: &str = " Raise the limit in Preferences > General > Largest file to open, or start Witness CAD with --max-file-size (for example --max-file-size 2GB).";
     const WEB_TAB: &str = " the web app can't open larger files: a browser tab can't hold them";
     const WEB_DESKTOP: &str = " The web app can't open larger files; the desktop app can raise the limit.";
     if let Some(rest) = after.strip_prefix(DESKTOP) {
@@ -764,6 +764,8 @@ pub(crate) fn panel_direction(preference: &str) -> solidcraft_engine::panels::Di
 
 #[cfg(test)]
 mod tests {
+    include!("../own_names.rs");
+
     use super::install;
     use solidcraft_ui_text::*;
     use std::collections::BTreeMap;
@@ -1086,9 +1088,9 @@ mod tests {
                 for (id, text) in messages {
                     // The catalogs hand right-to-left text out in display order (`solidcraft_ui_text::bidi`);
                     // pending files hold it in reading order, as the catalogs do (#7527).
-                    // The build gives the program its own name in them (`build.rs`, `own_name`).
+                    // The build gives the program and its file types their own names in them (`own_names.rs`).
                     let shown = Locale::for_language(&locale).text(&id);
-                    let own = text.replace("SolidCraft", solidcraft_look::brand::NAME);
+                    let own = own_text(&id, &text);
                     let same = [&text, &own].map(|text| shown == solidcraft_ui_text::bidi::visual_template(text)).contains(&true);
                     assert!(same, "{locale}: {id}: {shown}");
                 }
@@ -1225,12 +1227,11 @@ mod tests {
             "Model cache not saved: feature Fillet {1} has an error; opening this design will rebuild its model.",
             "Model cache saved partially: feature Fillet {1} has an error and was left out of the cache; opening this design will re-evaluate only that feature.",
             "Model cache saved partially: 3 features with errors (including Fillet {1}) were left out of the cache; opening this design will re-evaluate only those features.",
-            "Saved, but the design is 12 MB, over the 10 MB \"Largest file to open\" limit: Raise the limit in Preferences > General > Largest file to open, or start SolidCraft with --max-file-size (for example --max-file-size 2GB).",
+            "Saved, but the design is 12 MB, over the 10 MB \"Largest file to open\" limit: Raise the limit in Preferences > General > Largest file to open, or start Witness CAD with --max-file-size (for example --max-file-size 2GB).",
             "Design saved. Reopening it requires a higher file-size limit for its unpacked contents. The web app can't open larger files; the desktop app can raise the limit.",
         ];
         for message in messages {
-            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
-            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
+            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: the save warning must be translated");
@@ -1268,8 +1269,7 @@ mod tests {
             "Model cache saved partially: body 'Boss {1}' could not be stored exactly: native body encoding failed; 2 features left without a cached state, which opening this design will evaluate again. 3 features with errors (including Fillet {1}) were left out of the cache; opening this design will re-evaluate only those features.",
         ];
         for message in refusals {
-            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
-            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
+            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: the body-refusal warning must be translated");
@@ -1290,8 +1290,7 @@ mod tests {
             "Model cache saved partially: body 'Boss {1}' in feature 'A left without a cached state, which opening this design will evaluate again' could not be stored exactly: native body encoding failed; 1 feature left without a cached state, which opening this design will evaluate again. feature Pocket {2} has an error and was left out of the cache; opening this design will re-evaluate only that feature.",
         ];
         for message in embedded {
-            let own = message.replace("SolidCraft", solidcraft_look::brand::NAME);
-            assert_eq!(Locale::for_language("en").diagnostic(message), own, "English stays unchanged but for the program's name");
+            assert_eq!(Locale::for_language("en").diagnostic(message), message, "English stays unchanged");
             for language in ["ar", "de", "he", "ja", "ko", "vi", "zh"] {
                 let translated = Locale::for_language(language).diagnostic(message);
                 assert_ne!(translated, message, "{language}: a terminal clause inside a feature name must not block translation: {translated}");

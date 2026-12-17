@@ -435,19 +435,19 @@ mod tests {
     #[test]
     fn a_transaction_waits_for_a_slow_holder_and_keeps_both_designs() {
         let dir = folder("slow-holder");
-        remember(&dir, "a.sc", ViewSet::new().to_json()).unwrap();
+        remember(&dir, "a.wcad", ViewSet::new().to_json()).unwrap();
         let busy = watch_busy(&dir);
         let held = lock_memory(&dir).unwrap();
         let waiter = {
             let dir = dir.clone();
-            std::thread::spawn(move || remember(&dir, "b.sc", ViewSet::new().to_json()))
+            std::thread::spawn(move || remember(&dir, "b.wcad", ViewSet::new().to_json()))
         };
         busy.recv().unwrap();
         // Longer than any wall-clock budget the waiter used to give the holder (2 s).
         std::thread::sleep(std::time::Duration::from_millis(2500));
         drop(held);
         waiter.join().unwrap().unwrap();
-        assert!(recall(&dir, "a.sc").is_some() && recall(&dir, "b.sc").is_some());
+        assert!(recall(&dir, "a.wcad").is_some() && recall(&dir, "b.wcad").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -459,7 +459,7 @@ mod tests {
     fn quitting_waits_for_a_held_view_memory_only_for_the_quit_bound() {
         let dir = folder("quit-bound");
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("held.sc").to_string_lossy().into_owned();
+        let path = dir.join("held.wcad").to_string_lossy().into_owned();
         let busy = watch_busy(&dir);
         let held = lock_memory(&dir).unwrap();
         remember_async(dir.clone(), path.clone(), ViewSet::new().to_json()).unwrap();
@@ -482,7 +482,7 @@ mod tests {
     fn concurrent_cache_transactions_preserve_both_designs() {
         let dir = folder("concurrent");
         let barrier = std::sync::Arc::new(std::sync::Barrier::new(3));
-        let jobs: Vec<_> = ["a.sc", "b.sc"]
+        let jobs: Vec<_> = ["a.wcad", "b.wcad"]
             .into_iter()
             .map(|path| {
                 let (dir, barrier) = (dir.clone(), barrier.clone());
@@ -496,7 +496,7 @@ mod tests {
         for job in jobs {
             job.join().unwrap();
         }
-        assert!(recall(&dir, "a.sc").is_some() && recall(&dir, "b.sc").is_some());
+        assert!(recall(&dir, "a.wcad").is_some() && recall(&dir, "b.wcad").is_some());
         assert!(dir.join("view-memory.lock").is_file(), "the persistent lock is never unlinked");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -507,13 +507,13 @@ mod tests {
         let dir = folder("async");
         std::fs::create_dir_all(&dir).unwrap();
         let held = lock_memory(&dir).unwrap();
-        remember_async(dir.clone(), "a.sc".into(), ViewSet::new().to_json()).unwrap();
-        remember_async(dir.clone(), "b.sc".into(), ViewSet::new().to_json()).unwrap();
+        remember_async(dir.clone(), "a.wcad".into(), ViewSet::new().to_json()).unwrap();
+        remember_async(dir.clone(), "b.wcad".into(), ViewSet::new().to_json()).unwrap();
         assert!(pending(), "the caller returned while the file is still held");
-        assert!(recall(&dir, "a.sc").is_none());
+        assert!(recall(&dir, "a.wcad").is_none());
         drop(held);
         wait_for_pending().unwrap();
-        assert!(recall(&dir, "a.sc").is_some() && recall(&dir, "b.sc").is_some());
+        assert!(recall(&dir, "a.wcad").is_some() && recall(&dir, "b.wcad").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -524,10 +524,10 @@ mod tests {
         let first = ViewSet::new();
         let mut last = ViewSet::new();
         last.open(ViewKind::Render, None, false);
-        remember_async(dir.clone(), "a.sc".into(), first.to_json()).unwrap();
-        remember_async(dir.clone(), "a.sc".into(), last.to_json()).unwrap();
+        remember_async(dir.clone(), "a.wcad".into(), first.to_json()).unwrap();
+        remember_async(dir.clone(), "a.wcad".into(), last.to_json()).unwrap();
         wait_for_pending().unwrap();
-        assert_eq!(recall(&dir, "a.sc"), Some(last.to_json()));
+        assert_eq!(recall(&dir, "a.wcad"), Some(last.to_json()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -569,31 +569,31 @@ mod tests {
     #[test]
     fn a_host_keeps_the_views_and_another_pages_too() {
         let mut store = Store::Host(Host::load(None));
-        assert_eq!(store.recall("/opfs/a.sc"), None, "nothing yet");
+        assert_eq!(store.recall("/opfs/a.wcad"), None, "nothing yet");
         let host = host_of(&mut store).unwrap();
         assert!(!host.changed() && host.pending_text(None).is_none(), "nothing to keep");
-        store.remember("/opfs/a.sc", set_with_render().to_json()).unwrap();
-        assert_eq!(ViewSet::from_json(&store.recall("/opfs/a.sc").unwrap()), Some(set_with_render()), "shown again in this page at once");
+        store.remember("/opfs/a.wcad", set_with_render().to_json()).unwrap();
+        assert_eq!(ViewSet::from_json(&store.recall("/opfs/a.wcad").unwrap()), Some(set_with_render()), "shown again in this page at once");
         // Another page stored its own design meanwhile, and the storage is full.
-        let other = to_text(&[("/opfs/b.sc".to_owned(), ViewSet::new().to_json())]);
+        let other = to_text(&[("/opfs/b.wcad".to_owned(), ViewSet::new().to_json())]);
         let host = host_of(&mut store).unwrap();
         assert!(host.changed());
         assert!(host.pending_text(Some(&other)).is_some());
         host.saved(false);
         assert!(!host.changed(), "not tried again every frame");
         // The next change tries again, with the one the storage refused.
-        store.remember("/opfs/c.sc", ViewSet::new().to_json()).unwrap();
+        store.remember("/opfs/c.wcad", ViewSet::new().to_json()).unwrap();
         let host = host_of(&mut store).unwrap();
         assert!(host.changed());
         let kept = host.pending_text(Some(&other)).unwrap();
         host.saved(true);
         assert!(!host.changed() && host.pending_text(Some(&kept)).is_none(), "kept once");
         let next = Store::Host(Host::load(Some(&kept)));
-        assert_eq!(ViewSet::from_json(&next.recall("/opfs/a.sc").unwrap()), Some(set_with_render()), "the next page gets them back");
-        assert!(next.recall("/opfs/c.sc").is_some(), "with the later change");
-        assert!(next.recall("/opfs/b.sc").is_some(), "the other page's stay");
+        assert_eq!(ViewSet::from_json(&next.recall("/opfs/a.wcad").unwrap()), Some(set_with_render()), "the next page gets them back");
+        assert!(next.recall("/opfs/c.wcad").is_some(), "with the later change");
+        assert!(next.recall("/opfs/b.wcad").is_some(), "the other page's stay");
         for hostile in ["", "not json", "{\"path\": 1}", "[1, null]"] {
-            assert_eq!(Store::Host(Host::load(Some(hostile))).recall("/opfs/a.sc"), None, "{hostile}");
+            assert_eq!(Store::Host(Host::load(Some(hostile))).recall("/opfs/a.wcad"), None, "{hostile}");
         }
     }
 

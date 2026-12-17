@@ -51,10 +51,10 @@ fn textconv_prints_a_json_design_as_saved_and_a_container_as_text() {
     assert_eq!(output.stdout, [saved, b"\n".to_vec()].concat());
 
     let container = solidcraft_engine::io::write_design_container(&doc).unwrap();
-    let output = textconv(&[&dir.file("plate.sc", &container)]);
+    let output = textconv(&[&dir.file("plate.wcad", &container)]);
     assert!(output.status.success() && output.stderr.is_empty(), "{}", says(&output));
     let text = String::from_utf8(output.stdout).unwrap();
-    assert!(text.starts_with("# SolidCraft container {") && text.contains("\n# document.json\n{\n"), "{text}");
+    assert!(text.starts_with("# Witness CAD container {") && text.contains("\n# document.json\n{\n"), "{text}");
 }
 
 /// A file textconv can read but not show prints one line with its size and SHA-256 and exits 0, so
@@ -64,7 +64,7 @@ fn textconv_prints_a_json_design_as_saved_and_a_container_as_text() {
 #[test]
 fn textconv_never_stops_git_diff_for_a_file_it_can_read() {
     let dir = Scratch::new("unreadable");
-    for (name, bytes) in [("notes.txt", &b"not a design"[..]), ("broken.sc", &b"PK\x03\x04broken"[..])] {
+    for (name, bytes) in [("notes.txt", &b"not a design"[..]), ("broken.wcad", &b"PK\x03\x04broken"[..])] {
         let output = textconv(&[&dir.file(name, bytes)]);
         assert!(output.status.success() && output.stderr.is_empty(), "{name}: {}", says(&output));
         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -74,7 +74,7 @@ fn textconv_never_stops_git_diff_for_a_file_it_can_read() {
     // Two sparse files just over the default 256 MB limit, the second with one byte set.
     let size = (256u64 << 20) + 1;
     let mut lines = Vec::new();
-    for (name, set) in [("big.sc", false), ("big-changed.sc", true)] {
+    for (name, set) in [("big.wcad", false), ("big-changed.wcad", true)] {
         let path = dir.0.join(name);
         let file = std::fs::File::create(&path).unwrap();
         file.set_len(size).unwrap();
@@ -92,7 +92,7 @@ fn textconv_never_stops_git_diff_for_a_file_it_can_read() {
     }
     assert_ne!(lines[0], lines[1], "the changed byte shows");
 
-    let output = textconv(&[&dir.0.join("missing.sc").to_string_lossy()]);
+    let output = textconv(&[&dir.0.join("missing.wcad").to_string_lossy()]);
     assert_eq!(output.status.code(), Some(1), "{}", says(&output));
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("error: "), "{}", says(&output));
 }
@@ -101,7 +101,7 @@ fn textconv_never_stops_git_diff_for_a_file_it_can_read() {
 /// passes a working tree file by its own name, which may start with `--`.
 #[test]
 fn textconv_takes_one_file_whatever_its_name() {
-    for args in [&[][..], &["a.sc", "b.sc"][..], &["--json", "a.sc"][..]] {
+    for args in [&[][..], &["a.wcad", "b.wcad"][..], &["--json", "a.wcad"][..]] {
         let output = textconv(args);
         assert_eq!(output.status.code(), Some(1), "{args:?}: {}", says(&output));
         assert!(String::from_utf8_lossy(&output.stderr).starts_with("error: "), "{args:?}: {}", says(&output));

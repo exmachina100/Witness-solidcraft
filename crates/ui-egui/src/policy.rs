@@ -20,7 +20,7 @@ use crate::SolveApp;
 use std::collections::BTreeMap;
 
 /// The registry key of the mandatory values, under either hive.
-pub const KEY: &str = r"Software\Policies\SolidCraft";
+pub const KEY: &str = r"Software\Policies\Witness CAD";
 
 /// The subkey of [`KEY`] with the recommended values.
 pub const RECOMMENDED: &str = "Recommended";
@@ -1195,7 +1195,7 @@ mod tests {
     #[test]
     fn the_log_folder_is_a_full_path_on_one_line_and_anything_else_is_not_set() {
         let folder = |v: Value| layer(&[(LOG_FOLDER, v)]).log_folder;
-        let full = if cfg!(windows) { r"C:\ProgramData\ACME\SolidCraft logs" } else { "/var/log/acme/solidcraft" };
+        let full = if cfg!(windows) { r"C:\ProgramData\ACME\Witness CAD logs" } else { "/var/log/acme/solidcraft" };
         assert_eq!(folder(Value::Text(format!("  {full} "))).as_deref(), Some(std::path::Path::new(full)));
         for hostile in [
             Value::Text(String::new()),

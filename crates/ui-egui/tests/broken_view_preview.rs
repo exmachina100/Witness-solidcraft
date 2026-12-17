@@ -79,7 +79,7 @@ fn render_saved_broken_view_on_sheet() {
     capture(&mut h, "sheet-break-tool.png", full, true);
     capture(&mut h, "sheet-break-tool-small.png", egui::vec2(960.0, 640.0), true);
 
-    let design = dir.join("broken-rail.sc");
+    let design = dir.join("broken-rail.wcad");
     let drawing = solidcraft_engine::doc::ids::encode(h.app.session.open_drawing.unwrap());
     h.app.run("file.save_as", json!({"path":design})).unwrap();
     let mut reopened = Harness::new();

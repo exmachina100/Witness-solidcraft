@@ -327,7 +327,7 @@ fn thinned_sc_bytes(source: &Session) -> Vec<u8> {
     let (thinned, _, _) = saved.thinned_without(&pieces, 0, &[]).expect("thin intermediate states");
     assert_eq!(thinned.records["states"].as_array().unwrap().len(), 1, "only the final state is kept");
     solidcraft_io::write_design_container_with_cache(&source.doc, solidcraft_io::DesignCompression::Fast, None, Some(&thinned))
-        .expect("write thinned .sc")
+        .expect("write thinned .wcad")
 }
 
 #[test]
@@ -338,16 +338,16 @@ fn thinned_cache_linked_design_load_matches_full_and_skips_reevaluation() {
 
     let source = build_synthetic_multi_feature_assembly(1);
     let thinned_bytes = thinned_sc_bytes(&source);
-    let uncached_bytes = solidcraft_io::write_design_container(&source.doc).expect("write uncached .sc");
+    let uncached_bytes = solidcraft_io::write_design_container(&source.doc).expect("write uncached .wcad");
 
-    let thinned_path = dir.join("thinned_part.sc");
-    let uncached_path = dir.join("uncached_part.sc");
+    let thinned_path = dir.join("thinned_part.wcad");
+    let uncached_path = dir.join("uncached_part.wcad");
     std::fs::write(&thinned_path, &thinned_bytes).unwrap();
     std::fs::write(&uncached_path, &uncached_bytes).unwrap();
 
     let shown = thinned_path.display().to_string();
     let validation = solidcraft_kernel::Validation::default();
-    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .wcad");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
 
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(&shown), validation);
@@ -403,7 +403,7 @@ fn thinned_cache_linked_design_load_matches_full_and_skips_reevaluation() {
     let updated = run(&mut top_fast, "component.update_links", json!({}));
     assert_eq!(updated["updated"].as_array().map(Vec::len), Some(1), "{updated}");
     let mut top_ref_v2 = Session::default();
-    let uncached_v2_path = dir.join("uncached_part_v2.sc");
+    let uncached_v2_path = dir.join("uncached_part_v2.wcad");
     std::fs::write(&uncached_v2_path, solidcraft_io::write_design_container(&source_v2.doc).unwrap()).unwrap();
     run(&mut top_ref_v2, "component.insert_design", json!({"path": &uncached_v2_path, "name": "AssemblyPart", "structure": true}));
     let (vol_fast_v2, area_fast_v2) = measure(&mut top_fast);
@@ -443,11 +443,11 @@ fn thinned_cache_final_only_restores_configuration_body_names() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .wcad");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_needs_configuration_body_name_restoration(&parsed_doc));
 
-    let shown = "config_restore_thinned.sc";
+    let shown = "config_restore_thinned.wcad";
     let validation = solidcraft_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -486,11 +486,11 @@ fn thinned_cache_final_only_pins_dropped_link_names_like_full_path() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .wcad");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_has_dropped_link_names(&parsed_doc));
 
-    let shown = "dropped_link_thinned.sc";
+    let shown = "dropped_link_thinned.wcad";
     let validation = solidcraft_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -519,11 +519,11 @@ fn thinned_cache_final_only_pins_legacy_unpinned_body_names_like_full_path() {
     source.refresh();
 
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (parsed_doc, parsed_saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .wcad");
     let parsed_saved = parsed_saved.expect("thinned cache must be Current");
     assert!(Session::doc_needs_body_name_pinning(&parsed_doc));
 
-    let shown = "legacy_unpinned_thinned.sc";
+    let shown = "legacy_unpinned_thinned.wcad";
     let validation = solidcraft_kernel::Validation::default();
     let (full_part, full_repairs) = Session::opened_at_validating_with_repairs(parsed_doc.clone(), Some(&parsed_saved), Some(shown), validation);
     let (fast_part, fast_repairs) = Session::opened_at_validating_with_repairs_final_only(parsed_doc, Some(&parsed_saved), Some(shown), validation);
@@ -542,10 +542,10 @@ fn thinned_cache_final_only_pins_legacy_unpinned_body_names_like_full_path() {
 fn bench_thinned_cache_linked_load_ab() {
     let source = build_synthetic_multi_feature_assembly(4);
     let thinned_bytes = thinned_sc_bytes(&source);
-    let (doc, saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .sc");
+    let (doc, saved) = solidcraft_io::read_design_with_model(&thinned_bytes).expect("read thinned .wcad");
     let saved = saved.expect("thinned cache must be Current");
     let validation = solidcraft_kernel::Validation::default();
-    let shown = "synthetic_thinned_part.sc";
+    let shown = "synthetic_thinned_part.wcad";
 
     // Warmup + correctness check
     let (warm_a, _) = Session::opened_at_validating_with_repairs(doc.clone(), Some(&saved), Some(shown), validation);
@@ -696,7 +696,7 @@ mod digests_keep {
     }
 
     fn path_of(name: usize) -> PathBuf {
-        absolute(Path::new(&format!("model-28206/name-{name}.sc")))
+        absolute(Path::new(&format!("model-28206/name-{name}.wcad")))
     }
 
     fn stamp(disk: Disk) -> (std::time::SystemTime, u64) {
@@ -878,9 +878,9 @@ mod digests_keep {
     #[test]
     fn a_written_file_goes_under_every_name_and_other_files_stay() {
         let at = |tick: u64, len: u64| (UNIX_EPOCH + Duration::from_millis(tick), len);
-        let written = absolute(Path::new("edge-28206/design.sc"));
+        let written = absolute(Path::new("edge-28206/design.wcad"));
         let names =
-            ["design.sc", "hard-link.sc", "same-length.sc", "other-length.sc", "other-time.sc"].map(|n| absolute(&Path::new("edge-28206").join(n)));
+            ["design.wcad", "hard-link.wcad", "same-length.wcad", "other-length.wcad", "other-time.wcad"].map(|n| absolute(&Path::new("edge-28206").join(n)));
         let stamps = [at(5, 40), at(5, 40), at(1, 40), at(5, 41), at(9, 7)];
         let mut cache = new_cache();
         for (name, stamp) in names.iter().zip(stamps) {
@@ -1013,10 +1013,10 @@ mod digests_keep {
     /// An assembly of `parts` linked parts, saved twice (so its `.bak` is there), and the files the
     /// last save wrote.
     fn assembly(dir: &Path, parts: usize) -> (Session, Vec<(PathBuf, u64)>) {
-        let asm = dir.join("asm.sc");
+        let asm = dir.join("asm.wcad");
         let mut s = Session::default();
         for i in 0..parts {
-            let part = dir.join(format!("part-{i}.sc"));
+            let part = dir.join(format!("part-{i}.wcad"));
             save_box(&part, 5.0 + i as f64);
             run(&mut s, "component.insert_design", json!({"path": part, "name": format!("P{i}"), "translate": [30 * i, 0, 0]}));
         }
@@ -1065,7 +1065,7 @@ mod digests_keep {
     #[test]
     fn a_part_saved_again_shows_as_changed_and_the_other_part_does_not() {
         let dir = tempfile::tempdir().unwrap();
-        let (a, b) = (dir.path().join("a.sc"), dir.path().join("b.sc"));
+        let (a, b) = (dir.path().join("a.wcad"), dir.path().join("b.wcad"));
         save_box(&a, 5.0);
         save_box(&b, 6.0);
         let mut s = Session::default();
@@ -1202,7 +1202,7 @@ fn warnings_of(reply: &Value) -> Vec<String> {
 fn update_links_allows_failing_features_only_when_requested() {
     let _failed_guard = super::FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = scratch("allow-failing-features");
-    let part_path = dir.join("part.sc");
+    let part_path = dir.join("part.wcad");
 
     save_part(&part_path, 10.0, false, true);
     let mut top = Session::default();
@@ -1243,8 +1243,8 @@ fn update_links_allows_failing_features_only_when_requested() {
     assert!(reread_warnings.iter().any(|w| w.contains("Round")), "{reread_warnings:?}");
 
     // Nested left-out sub-assembly linking a broken leaf also updates when requested.
-    let leaf_path = dir.join("leaf.sc");
-    let sub_path = dir.join("sub.sc");
+    let leaf_path = dir.join("leaf.wcad");
+    let sub_path = dir.join("sub.wcad");
     save_part(&leaf_path, 10.0, false, true);
     {
         let mut sub = Session::default();
@@ -1272,8 +1272,8 @@ fn update_links_allows_failing_features_only_when_requested() {
 fn a_save_without_linked_bodies_keeps_bodies_taken_with_a_failing_feature() {
     let _failed_guard = super::FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = scratch("allow-failing-features-save");
-    let part_path = dir.join("part.sc");
-    let top_path = dir.join("top.sc");
+    let part_path = dir.join("part.wcad");
+    let top_path = dir.join("top.wcad");
     save_part(&part_path, 10.0, false, true);
     let mut top = Session::default();
     let insert = json!({"path": &part_path, "name": "Part", "structure": false});
@@ -1305,8 +1305,8 @@ fn a_save_without_linked_bodies_keeps_bodies_taken_with_a_failing_feature() {
 fn update_links_allows_failing_features_for_several_links() {
     let _failed_guard = super::FAILED_DESIGN_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = scratch("allow-failing-features-two");
-    let broken_path = dir.join("broken.sc");
-    let healthy_path = dir.join("healthy.sc");
+    let broken_path = dir.join("broken.wcad");
+    let healthy_path = dir.join("healthy.wcad");
     save_part(&broken_path, 10.0, false, true);
     save_part(&healthy_path, 10.0, false, true);
     let mut top = Session::default();
@@ -1332,7 +1332,7 @@ fn update_links_allows_failing_features_for_several_links() {
     assert_eq!(updated["failed"], json!([]), "{updated}");
     let warnings = warnings_of(&updated);
     let round = |file: &str| warnings.iter().any(|w| w.contains(file) && w.contains("`Round`"));
-    assert!(round("broken.sc") && !round("healthy.sc"), "{warnings:?}");
+    assert!(round("broken.wcad") && !round("healthy.wcad"), "{warnings:?}");
     let expected = 9500.0 + each + 500.0;
     let volume = total_volume(&mut top);
     assert!((volume - expected).abs() < 1e-6, "expected {expected}, got {volume}");

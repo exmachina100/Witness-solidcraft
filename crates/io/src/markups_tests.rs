@@ -45,17 +45,17 @@ fn a_format_1_set_reads_as_it_is_and_writes_back_the_same() {
 #[test]
 fn a_newer_set_is_refused_and_left_as_it_was() {
     let dir = scratch("newer");
-    let set = dir.join("part.sc.markups.json").to_string_lossy().to_string();
+    let set = dir.join("part.wcad.markups.json").to_string_lossy().to_string();
     let newer = FORMAT_1.replacen("\"format\":1", "\"format\":2", 1);
     std::fs::write(&set, &newer).unwrap();
     let e = read(&set).unwrap_err();
-    assert!(e.contains("newer SolidCraft"), "{e}");
+    assert!(e.contains("newer Witness CAD"), "{e}");
     let e = update(&set, |s| {
         s.next_id += 1;
         Ok(())
     })
     .unwrap_err();
-    assert!(e.contains("newer SolidCraft"), "{e}");
+    assert!(e.contains("newer Witness CAD"), "{e}");
     assert_eq!(std::fs::read_to_string(&set).unwrap(), newer);
 }
 
@@ -107,10 +107,10 @@ fn a_reply_too_long_says_the_limit_its_length_and_how_far_over() {
 
 #[test]
 fn a_set_path_names_its_folder_and_pictures_are_entry_names() {
-    assert_eq!(beside("/d/part.sc"), "/d/part.sc.markups.json");
-    assert_eq!(folder("/d/part.sc.markups.json").unwrap(), "/d/part.sc.markups");
+    assert_eq!(beside("/d/part.wcad"), "/d/part.wcad.markups.json");
+    assert_eq!(folder("/d/part.wcad.markups.json").unwrap(), "/d/part.wcad.markups");
     assert!(folder("/d/part.json").is_err());
-    assert!(folder("/d/part.sc").is_err());
+    assert!(folder("/d/part.wcad").is_err());
     assert!(is_image_file(&format!("{GUID_A}.png")));
     for bad in ["../a.png", "a.png", &format!("{GUID_A}.gif"), &format!("../{GUID_A}.png"), ""] {
         assert!(!is_image_file(bad), "{bad}");
@@ -124,7 +124,7 @@ fn a_set_path_names_its_folder_and_pictures_are_entry_names() {
 #[test]
 fn two_writers_at_once_lose_nothing() {
     let dir = scratch("writers");
-    let set = dir.join("part.sc.markups.json").to_string_lossy().to_string();
+    let set = dir.join("part.wcad.markups.json").to_string_lossy().to_string();
     const EACH: u64 = 40;
     let writer = |who: &'static str, set: String| {
         std::thread::spawn(move || {
@@ -155,7 +155,7 @@ fn two_writers_at_once_lose_nothing() {
 #[test]
 fn a_refused_change_leaves_the_file_as_it_was() {
     let dir = scratch("refused");
-    let set = dir.join("part.sc.markups.json").to_string_lossy().to_string();
+    let set = dir.join("part.wcad.markups.json").to_string_lossy().to_string();
     update(&set, |s| {
         s.markups.push(markup(1, GUID_A, "R"));
         s.next_id = 2;

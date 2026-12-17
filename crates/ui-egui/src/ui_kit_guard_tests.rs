@@ -1896,8 +1896,8 @@ fn package_tool_description_drives_export_options_without_desktop_widgets() {
     describe(&mut app, &mut dialog, &mut ExportBody);
     let crate::dialogs::Kind::Package(form) = &dialog.kind else { panic!("expected Package") };
     assert_eq!(
-        crate::dialogs_package::params(form, "assembly.sc"),
-        serde_json::json!({"path":"assembly.sc","keep_history":false,"as_mesh":["Cube"]})
+        crate::dialogs_package::params(form, "assembly.wcad"),
+        serde_json::json!({"path":"assembly.wcad","keep_history":false,"as_mesh":["Cube"]})
     );
 }
 

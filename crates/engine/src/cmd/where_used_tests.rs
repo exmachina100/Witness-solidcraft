@@ -73,7 +73,7 @@ impl Drop for Tree {
 
 fn tree(case: &str) -> Tree {
     let root = folder(case);
-    let (child, sub, master) = (root.join("parts/child.sc"), root.join("parts/sub.sc"), root.join("asm/master.sc"));
+    let (child, sub, master) = (root.join("parts/child.wcad"), root.join("parts/sub.wcad"), root.join("asm/master.wcad"));
     save_box(&child, 30.0);
     assembly(&sub, &[&child]);
     assembly(&master, &[&sub]);
@@ -85,33 +85,33 @@ fn where_used_lists_direct_and_transitive_parents_children_first() {
     let t = tree("chain");
     let mut s = Session::default();
     let r = run(&mut s, "inspect.where_used", json!({"path": t.child, "root": t.root}));
-    assert_eq!(leaves(&r["order"]), ["sub.sc", "master.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["sub.wcad", "master.wcad"], "{r}");
     let parents = r["parents"].as_array().unwrap();
     assert_eq!(parents.len(), 2, "{r}");
-    assert_eq!((leaf(&parents[0]["path"]), &parents[0]["depth"]), ("sub.sc".to_string(), &json!(1)), "{r}");
-    assert_eq!((leaf(&parents[1]["path"]), &parents[1]["depth"]), ("master.sc".to_string(), &json!(2)), "{r}");
-    assert_eq!(leaves(&parents[1]["uses"]), ["sub.sc"], "{r}");
+    assert_eq!((leaf(&parents[0]["path"]), &parents[0]["depth"]), ("sub.wcad".to_string(), &json!(1)), "{r}");
+    assert_eq!((leaf(&parents[1]["path"]), &parents[1]["depth"]), ("master.wcad".to_string(), &json!(2)), "{r}");
+    assert_eq!(leaves(&parents[1]["uses"]), ["sub.wcad"], "{r}");
     assert_eq!((&r["scanned"], &r["truncated"], &r["unreadable_count"]), (&json!(3), &json!(false), &json!(0)), "{r}");
     // Seen from the subassembly, only the master is above it; nothing is above the master.
     let r = run(&mut s, "inspect.where_used", json!({"path": t.sub, "root": t.root}));
-    assert_eq!(leaves(&r["order"]), ["master.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["master.wcad"], "{r}");
     assert_eq!(r["parents"][0]["depth"], 1, "{r}");
     let r = run(&mut s, "inspect.where_used", json!({"path": t.master, "root": t.root}));
     assert_eq!((&r["parents"], &r["order"]), (&json!([]), &json!([])), "{r}");
     // One level only: the master is left out, and the reply says so.
     let r = run(&mut s, "inspect.where_used", json!({"path": t.child, "root": t.root, "max_depth": 1}));
-    assert_eq!(leaves(&r["order"]), ["sub.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["sub.wcad"], "{r}");
     assert!(r["warnings"][0].as_str().unwrap().contains("max_depth"), "{r}");
     // A folder without the master does not see it.
     let r = run(&mut s, "inspect.where_used", json!({"path": t.child, "root": t.root.join("parts")}));
-    assert_eq!(leaves(&r["order"]), ["sub.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["sub.wcad"], "{r}");
 }
 
 #[test]
 fn a_diamond_lists_each_design_once_after_what_it_links() {
     let t = tree("diamond");
-    let sub2 = t.root.join("parts/sub2.sc");
-    let top = t.root.join("asm/top.sc");
+    let sub2 = t.root.join("parts/sub2.wcad");
+    let top = t.root.join("asm/top.wcad");
     assembly(&sub2, &[&t.child]);
     // The master links both subassemblies; the top links the master and the first subassembly, so
     // it is two levels above the child by one chain and three by the other.
@@ -122,10 +122,10 @@ fn a_diamond_lists_each_design_once_after_what_it_links() {
     let order = leaves(&r["order"]);
     assert_eq!(order.len(), 4, "{r}");
     let at = |name: &str| order.iter().position(|n| n == name).unwrap_or_else(|| panic!("{name} missing: {r}"));
-    assert!(at("sub.sc") < at("master.sc") && at("sub2.sc") < at("master.sc") && at("master.sc") < at("top.sc"), "{r}");
+    assert!(at("sub.wcad") < at("master.wcad") && at("sub2.wcad") < at("master.wcad") && at("master.wcad") < at("top.wcad"), "{r}");
     let parents = r["parents"].as_array().unwrap();
     let depth = |name: &str| parents.iter().find(|p| leaf(&p["path"]) == name).map(|p| p["depth"].clone()).unwrap();
-    assert_eq!((depth("sub.sc"), depth("sub2.sc"), depth("master.sc"), depth("top.sc")), (json!(1), json!(1), json!(2), json!(2)), "{r}");
+    assert_eq!((depth("sub.wcad"), depth("sub2.wcad"), depth("master.wcad"), depth("top.wcad")), (json!(1), json!(1), json!(2), json!(2)), "{r}");
     assert_eq!(parents.len(), 4, "no design twice: {r}");
 }
 
@@ -153,13 +153,13 @@ fn a_cycle_is_visited_once_and_comes_last() {
 #[test]
 fn a_design_that_cannot_be_read_is_named_and_the_scan_goes_on() {
     let t = tree("unreadable");
-    std::fs::write(t.root.join("asm/broken.sc"), b"not a design").unwrap();
+    std::fs::write(t.root.join("asm/broken.wcad"), b"not a design").unwrap();
     std::fs::write(t.root.join("asm/notes.json"), b"{}").unwrap();
     let mut s = Session::default();
     let r = run(&mut s, "inspect.where_used", json!({"path": t.child, "root": t.root}));
-    assert_eq!(leaves(&r["order"]), ["sub.sc", "master.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["sub.wcad", "master.wcad"], "{r}");
     assert_eq!(r["unreadable_count"], 1, "{r}");
-    assert_eq!(leaf(&r["unreadable"][0]["path"]), "broken.sc", "{r}");
+    assert_eq!(leaf(&r["unreadable"][0]["path"]), "broken.wcad", "{r}");
     assert_eq!(r["scanned"], 3, "a file that is not a design is not counted: {r}");
 }
 
@@ -197,7 +197,7 @@ fn the_folder_scope_decides_what_is_read() {
     // Inside it, the designs there are found; the master, outside, is not looked at.
     let r = solidcraft_io::vfs::scoped(Some(scope()), || s.execute("inspect.where_used", &json!({"path": t.child, "root": t.root.join("parts")})))
         .unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(leaves(&r["order"]), ["sub.sc"], "{r}");
+    assert_eq!(leaves(&r["order"]), ["sub.wcad"], "{r}");
 }
 
 #[test]
@@ -215,7 +215,7 @@ fn a_dry_run_changes_nothing() {
         assert_eq!(r["dry_run"], true, "{r}");
         let steps = r["steps"].as_array().unwrap();
         assert_eq!(steps.iter().map(|step| step["status"].as_str().unwrap()).collect::<Vec<_>>(), ["planned", "planned"], "{r}");
-        assert_eq!(leaves(&json!(steps.iter().map(|step| step["path"].clone()).collect::<Vec<_>>())), ["sub.sc", "master.sc"], "{r}");
+        assert_eq!(leaves(&json!(steps.iter().map(|step| step["path"].clone()).collect::<Vec<_>>())), ["sub.wcad", "master.wcad"], "{r}");
         assert_eq!((&r["direct"], &r["transitive"], &r["saved"], &r["problems"]), (&json!(1), &json!(1), &json!(0), &json!(0)), "{r}");
     }
     let after: Vec<_> = files.iter().map(|p| stamp(p.as_path())).collect();
@@ -236,8 +236,8 @@ fn propagating_brings_the_subassembly_and_the_master_up_to_date() {
     let steps = r["steps"].as_array().unwrap();
     let status =
         |i: usize| (leaf(&steps[i]["path"]), steps[i]["status"].as_str().unwrap().to_string(), steps[i]["updated"].as_array().unwrap().len());
-    assert_eq!(status(0), ("sub.sc".to_string(), "updated".to_string(), 1), "{r}");
-    assert_eq!(status(1), ("master.sc".to_string(), "updated".to_string(), 1), "{r}");
+    assert_eq!(status(0), ("sub.wcad".to_string(), "updated".to_string(), 1), "{r}");
+    assert_eq!(status(1), ("master.wcad".to_string(), "updated".to_string(), 1), "{r}");
     assert_eq!((&r["saved"], &r["problems"], &r["dry_run"]), (&json!(2), &json!(0), &json!(false)), "{r}");
     // The files hold the taller plate, all the way up.
     assert!((volume(&mut open(&t.sub)) - 9000.0).abs() < 1e-6);
@@ -294,7 +294,7 @@ use super::newly_failing;
 /// subassembly cannot be updated whole, and the master above it would read it as it is.
 fn tree_with_a_subassembly_that_cannot_update(case: &str) -> Tree {
     let t = tree(case);
-    let other = t.root.join("parts/other.sc");
+    let other = t.root.join("parts/other.wcad");
     save_box(&other, 12.0);
     assembly(&t.sub, &[&t.child, &other]);
     std::fs::write(&other, b"not a design").unwrap();
@@ -327,13 +327,13 @@ fn the_designs_above_a_failed_one_are_not_updated() {
     let r = run(&mut s, "assembly.propagate", json!({"path": t.child, "root": t.root, "dry_run": false}));
     assert_eq!(statuses(&r), ["failed", "skipped"], "{r}");
     let master = &r["steps"][1];
-    assert_eq!(leaf(&master["path"]), "master.sc", "{r}");
+    assert_eq!(leaf(&master["path"]), "master.wcad", "{r}");
     assert!(master["error"].as_str().unwrap().contains("not updated"), "{r}");
-    assert!(master["error"].as_str().unwrap().contains("sub.sc"), "{r}");
+    assert!(master["error"].as_str().unwrap().contains("sub.wcad"), "{r}");
     assert_eq!((&r["saved"], &r["problems"]), (&json!(0), &json!(2)), "{r}");
     // The stopped ancestor is named in a warning, and nothing was written.
     let warnings: Vec<&str> = r["warnings"].as_array().unwrap().iter().map(|w| w.as_str().unwrap()).collect();
-    assert!(warnings.iter().any(|w| w.contains("above a design that failed") && w.contains("master.sc")), "{r}");
+    assert!(warnings.iter().any(|w| w.contains("above a design that failed") && w.contains("master.wcad")), "{r}");
     assert_eq!(std::fs::read(&t.master).unwrap(), master_before);
     assert_eq!(std::fs::read(&t.sub).unwrap(), sub_before);
 }
@@ -385,11 +385,11 @@ fn designs_that_cannot_be_read_are_named_in_the_propagation() {
     let mut s = Session::default();
     let r = run(&mut s, "assembly.propagate", json!({"path": t.child, "root": t.root}));
     assert!(r.get("unreadable").is_none() && r.get("unreadable_count").is_none(), "{r}");
-    std::fs::write(t.root.join("asm/broken.sc"), b"not a design").unwrap();
+    std::fs::write(t.root.join("asm/broken.wcad"), b"not a design").unwrap();
     for dry_run in [true, false] {
         let r = run(&mut s, "assembly.propagate", json!({"path": t.child, "root": t.root, "dry_run": dry_run}));
         assert_eq!(r["unreadable_count"], 1, "{r}");
-        assert_eq!(leaf(&r["unreadable"][0]["path"]), "broken.sc", "{r}");
+        assert_eq!(leaf(&r["unreadable"][0]["path"]), "broken.wcad", "{r}");
         assert!(r["unreadable"][0]["error"].as_str().is_some_and(|e| !e.is_empty()), "{r}");
         let warnings: Vec<&str> = r["warnings"].as_array().unwrap().iter().map(|w| w.as_str().unwrap()).collect();
         assert!(warnings.iter().any(|w| w.contains("could not be read")), "{r}");

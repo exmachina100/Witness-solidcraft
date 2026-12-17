@@ -105,7 +105,7 @@ fn a_side_on_an_inner_occurrence_names_it_through_its_subassembly() {
     doc.links.insert(
         1,
         crate::DesignLink {
-            path: "unit.sc".into(),
+            path: "unit.wcad".into(),
             feature: 0,
             configuration: None,
             configuration_identity: None,
@@ -178,7 +178,7 @@ fn two_flexible() -> Document {
     doc.links.insert(
         1,
         crate::DesignLink {
-            path: "unit.sc".into(),
+            path: "unit.wcad".into(),
             feature: 0,
             configuration: None,
             configuration_identity: None,
@@ -360,7 +360,7 @@ fn two_hinges_in_a_unit() -> Document {
     doc.links.insert(
         1,
         crate::DesignLink {
-            path: "unit.sc".into(),
+            path: "unit.wcad".into(),
             feature: 0,
             configuration: None,
             configuration_identity: None,
@@ -485,7 +485,7 @@ fn an_arm_on_a_carriage_that_moves() -> Document {
     doc.links.insert(
         1,
         crate::DesignLink {
-            path: "unit.sc".into(),
+            path: "unit.wcad".into(),
             feature: 0,
             configuration: None,
             configuration_identity: None,

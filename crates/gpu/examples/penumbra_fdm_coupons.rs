@@ -32,7 +32,7 @@ fn run(host: &ImageHost, out: &Path, key: &str, num: u64, r: ImageRequest, o: Jo
 fn main() -> R<()> {
     solidcraft_engine_app::install();
     let mut a = std::env::args_os().skip(1);
-    let input = a.next().ok_or("missing .sc input folder")?;
+    let input = a.next().ok_or("missing .wcad input folder")?;
     let input = Path::new(&input);
     let out = a.next().ok_or("missing new output folder")?;
     let out = Path::new(&out);
@@ -47,7 +47,7 @@ fn main() -> R<()> {
     let r: ImageRequest = serde_json::from_value(json!({"width":256,"height":256,"transparent_background":true,"background":[0,0,0],
    "camera":{"target":[0,0,2],"yaw":0.0,"pitch":std::f64::consts::FRAC_PI_2,"distance":8.0,"fov":0.0}}))?;
     for (i, key) in ["pla_x", "pla_y", "pla_double"].into_iter().enumerate() {
-        let bits = fs::read(input.join(format!("{key}.sc")))?;
+        let bits = fs::read(input.join(format!("{key}.wcad")))?;
         let mut s = Session::new(solidcraft_io::read_design(&bits)?);
         let inv = s.execute("render.scene", &json!({}))?;
         let b = s.doc.render.setups.get(key).ok_or("missing material setup")?.surfaces.iter().next().ok_or("missing surface assignment")?;

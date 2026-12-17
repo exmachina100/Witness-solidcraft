@@ -12,7 +12,7 @@ struct TempDir(PathBuf);
 
 impl TempDir {
     fn new(tag: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("solidcraft-mcp-http-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("witness-cad-mcp-http-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -272,12 +272,12 @@ fn http_session_designs_preserve_each_clients_model_and_save_path() {
     };
     let first = open();
     make_box(&first, 10);
-    let a = dir.path().join("a.sc");
+    let a = dir.path().join("a.wcad");
     run(&first, "execute", json!({"command":"file.save_as","params":{"path":a}}));
     let second = open();
     assert_eq!(run(&second, "measure", json!({}))["body_count"], 0);
     make_box(&second, 20);
-    let b = dir.path().join("b.sc");
+    let b = dir.path().join("b.wcad");
     run(&second, "execute", json!({"command":"file.save_as","params":{"path":b}}));
     for (client, path, volume) in [(&first, a, 6000.0), (&second, b, 12000.0)] {
         let measured = run(client, "measure", json!({}));

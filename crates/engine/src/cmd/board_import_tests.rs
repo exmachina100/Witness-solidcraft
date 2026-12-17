@@ -593,8 +593,8 @@ fn a_linked_board_outside_the_design_folder_explains_how_to_update_a_copy() {
     let project = board.parent().unwrap();
     let designs = project.join("designs");
     std::fs::create_dir(&designs).unwrap();
-    let original = designs.join("assembly.sc");
-    let copy = project.join("copy.sc");
+    let original = designs.join("assembly.wcad");
+    let copy = project.join("copy.wcad");
     {
         let mut s = Session::default();
         s.execute("file.insert_gerber", &json!({"set": board})).unwrap();

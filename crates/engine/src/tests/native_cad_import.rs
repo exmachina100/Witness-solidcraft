@@ -482,7 +482,10 @@ fn either_reader_names_the_program_and_its_up_axis() {
         ("SolidWorks", ("SolidWorks", Some(("y", "SolidWorks")))),
         ("ExampleCAD", ("ExampleCAD", None)),
     ] {
-        files.push(("igs", iges.replacen(native, &format!("{}H{system},20H", system.len()), 1), want));
+        // As long as the field it replaces: an IGES record is 80 columns, and a blank before a field is nothing.
+        let field = format!("{}H{system},", system.len());
+        let field = format!("{field:<width$}20H", width = native.len() - 3);
+        files.push(("igs", iges.replacen(native, &field, 1), want));
     }
     for (k, (ext, contents, (system, up))) in files.into_iter().enumerate() {
         let path = dir.join(format!("part{k}.{ext}"));
